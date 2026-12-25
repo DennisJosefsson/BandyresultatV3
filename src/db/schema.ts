@@ -887,7 +887,7 @@ export const parentchildseriesRelations = relations(
       relationName: 'parent',
     }),
     child: one(series, {
-      fields: [parentchildseries.parentId],
+      fields: [parentchildseries.childId],
       references: [series.serieId],
       relationName: 'child',
     }),
