@@ -1,6 +1,7 @@
 import { db } from '@/db'
 import type { errors } from '@/db/schema'
 import Error404 from '@/lib/middlewares/errors/404Error'
+import { authMiddleware } from '@/lib/middlewares/auth/authMiddleware'
 import { catchError } from '@/lib/middlewares/errors/catchError'
 import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
 import { zd } from '@/lib/utils/zod'
@@ -20,7 +21,7 @@ export const getSingleError = createServerFn({
   method: 'GET',
 })
   .validator(validateId)
-  .middleware([errorMiddleware])
+  .middleware([authMiddleware, errorMiddleware])
   .handler(
     async ({ data: { errorId } }): Promise<ErrorReturn> => {
       try {

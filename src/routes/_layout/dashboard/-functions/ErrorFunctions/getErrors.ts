@@ -1,5 +1,6 @@
 import { db } from '@/db'
 import { errors } from '@/db/schema'
+import { authMiddleware } from '@/lib/middlewares/auth/authMiddleware'
 import { catchError } from '@/lib/middlewares/errors/catchError'
 import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
 import { createServerFn } from '@tanstack/react-start'
@@ -35,7 +36,7 @@ type ErrorReturn =
 export const getErrors = createServerFn({
   method: 'GET',
 })
-  .middleware([errorMiddleware])
+  .middleware([authMiddleware, errorMiddleware])
   .handler(async (): Promise<ErrorReturn> => {
     try {
       const backendProduction = await db
