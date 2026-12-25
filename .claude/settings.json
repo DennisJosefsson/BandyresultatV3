@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(*PRODUCTION*)",
+      "Bash(*.scripts/*)",
+      "Bash(pnpm start*)",
+      "Bash(pnpm run start*)",
+      "Bash(npm start*)",
+      "Bash(npm run start*)",
+      "Bash(pnpm serve*)",
+      "Bash(pnpm run serve*)",
+      "Bash(npm run serve*)",
+      "Bash(*.env.local*)",
+      "Bash(*.env.production.local*)",
+      "Read(./.env.local)",
+      "Read(./.env.production.local)",
+      "Edit(./.env.local)",
+      "Edit(./.env.production.local)"
+    ],
+    "ask": [
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(rsync *)"
+    ]
+  }
+}

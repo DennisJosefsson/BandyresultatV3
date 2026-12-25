@@ -1,0 +1,83 @@
+# BandyresultatV3
+
+Version 3 of https://www.bandyresultat.se: game results, league tables and statistics from the Swedish bandy leagues, for men and women.
+
+Stack: React 19 (with React Compiler), TanStack Start/Router/Query/Table/Form, Drizzle on PostgreSQL 17, Clerk auth, Tailwind 4, Base UI components.
+
+## Safety
+
+- Never run the `*PRODUCTION` package scripts or anything in `.scripts/`. They act on remote servers over SSH.
+- Never read `.env.local` or `.env.production.local`. `.env.local` holds secrets, including production settings. For variable names, use `src/lib/env/`.
+- `src/db/index.ts` uses the `DB_DEVELOPMENT_URL` database only when `NODE_ENV` is `development`. Any other mode uses the `DB_HOST` settings, so do not run the built app (`pnpm start`, `pnpm serve`). Use `pnpm dev`.
+- Ask before running any `db:*` or `database:*` script. `database:dev` takes down and recreates the dev container.
+
+## Commands
+
+Use pnpm. `npm-shrinkwrap.json` is only for the deploy scripts; do not update it unless asked.
+
+- `pnpm dev`: dev server on port 3000
+- `pnpm lint:types`: lint and type check. Run this after every change; it passes on a clean checkout.
+- `pnpm exec oxfmt <files>`: format specific files
+
+Do not run `pnpm check` or `pnpm format`. Most of the repo does not match the current oxfmt config, so they rewrite around 600 files. Keep formatting changes out of unrelated diffs.
+
+There are no tests yet, and `pnpm test` currently fails with a module error before it could run any.
+
+## Code layout
+
+- `src/routes/_layout/<section>/`: file-based routes. Folders prefixed with `-` (`-components`, `-functions`, `-hooks`) are not routes; keep code next to the section that uses it.
+- `src/components/base/ui/`: shared UI primitives
+- `src/lib/`: shared types, middleware, env, contexts, Drizzle helpers
+- `src/db/schema.ts` and `src/db/views/`: tables and views
+- `src/routeTree.gen.ts`: generated, never edit
+
+## Conventions
+
+- Data access goes through `createServerFn` with a Zod `.validator()`, `errorMiddleware`, and a `try`/`catch` that calls `catchError(error)`.
+- Every server function that changes data must also use `authMiddleware`. The dashboard route's `beforeLoad` check protects the page, not the server function.
+- Import Zod as `zd` from `@/lib/utils/zod`, which sets the Swedish locale.
+- Import from `src` with `@/`. Write array types as `Array<T>`.
+- All text shown to users is in Swedish. Code and commit messages are in English.
+
+## Domain
+
+- Men's and women's data share tables and are separated by a `women` boolean. It is also a URL search param; filter on it and keep it in links.
+- A season spans two calendar years, and `intYear` is the later one: the women's first season, 1972/1973, is 1973.
+- A `serie` is one group within a season, identified by its `group` code (`elitserien`, `AllsvNorr`, `Q1`). Display names are in `groupConstant` in `src/lib/utils/constants.ts`.
+- Each game has one row in `games` and two in `teamgames`, one from each team's perspective. Any write to a game must keep all three in sync.
+- A win gives 2 points and a draw 1. Some series also have bonus points.
+- League tables come from materialized views, so new results do not show until the views are refreshed (`refreshMaterializedViews.ts`).
+- The views are declared with `.existing()`: their SQL lives in the database, not in this repo. Changing the TypeScript declaration does not change the view.
+
+### Levels
+
+`series.level` is the display order of series within a season; lower comes first. Use it for new sorting. The `sortOrder` array in `constants.ts` is the older approach and is still used in some places.
+
+- 100s: playoffs, in the order final, bronze, semifinals, quarterfinals, round of 16
+- 200s: regular series in the highest division; 300s: second highest, and so on
+- x50: qualification to that division (250 to the highest, 350 to the second highest). Small steps separate stages: 250 is the final qualification series, 251 pre-qualification.
+
+`playoffseries` are groups from some 1960s seasons that had no ordinary playoffs. Each group had a league table and its winner went to the final. They have the same level as the semifinals.
+
+### Parent and child series
+
+Some series do not start from zero but build on games from earlier series in the same season. The earlier serie is the parent, the new one the child. Example: the top halves of series A and B form a new serie where A teams only play B teams, and their earlier games within A and B still count.
+
+- `allParentGames` on the child decides which parent games count in its league table. If true, all of them, including those against teams that are not in the child serie. If false, only those between teams in the child serie.
+- Parent games count in the child's table but are never shown in its games list. `mix` is the exception.
+- Relations are stored in the `parentchildseries` table, and the child has `hasParent` set. Do not use `series.parentSerieId`: it appears abandoned, and only unused code reads it.
+
+### Mix games
+
+In a few 1980s seasons, teams in geographically divided series also played teams from the other serie. Example: North and South had 8 teams each. Every team played 14 games within its own serie and 8 against the other, 22 in total.
+
+- The games between the two series are stored in a separate serie with the group code `mix`. North and South have `hasMix` set and the `mix` serie as their parent.
+- Mix games count in the tables of both series and are shown in both games lists. The 1985 North serie shows all games between North teams plus all North against South games.
+- Never show `mix` as a serie or league table of its own. If it is rendered, something is wrong.
+
+### Static tables
+
+`hasStatic` means the final table is known and stored in `tables`, but the serie's games are not in the database, or only a few of them are.
+
+- Totals can still be used for statistics, such as the number of goals in a serie or season, or a team's overall record. Take them from `tables`, and do not also count any individual games from the same serie.
+- Anything that needs individual games is unavailable: home and away tables, table development, streaks, biggest wins and most other statistics.
