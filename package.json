@@ -24,7 +24,7 @@
     "db:push": "drizzle-kit push",
     "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",
-    "database:dev": "docker compose --profile dev down && docker compose --profile dev up -d",
+    "database:dev": "docker compose --profile dev down -v && docker compose --profile dev up -d --wait",
     "database:test": "docker compose --profile test up -d --wait",
     "database:schema": "bash ./tests/db/exportSchema.sh",
     "database:alldown": "docker compose --profile '*' down",

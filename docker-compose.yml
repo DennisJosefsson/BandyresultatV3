@@ -8,6 +8,13 @@ services:
       - '55555:5432'
     env_file:
       - './devDatabase.env'
+    # Loading the dump takes about 40 seconds. Until it is done, the database
+    # only listens on its Unix socket, so check over TCP.
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER"
+      start_period: 3m
+      start_interval: 1s
+      interval: 30s
     profiles:
       - 'dev'
     networks:
