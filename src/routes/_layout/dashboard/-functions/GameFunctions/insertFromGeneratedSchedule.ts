@@ -17,45 +17,47 @@ export const insertFromGeneratedSchedule = createServerFn({
     try {
       const newTeamGames: Array<TeamGame> = []
 
-      await db
-        .insert(games)
-        .values(gameArray)
-        .returning()
-        .then((res) => {
-          res.forEach((game) => {
-            const homeTeamGame = {
-              gameId: game.gameId,
-              teamId: game.homeTeamId,
-              opponentId: game.awayTeamId,
-              seasonId: game.seasonId,
-              date: game.date,
-              women: game.women,
-              serieId: game.serieId,
-              played: game.played,
-              playoff: game.playoff,
-              homeGame: true,
-            } satisfies TeamGame
+      await db.transaction(async (tx) => {
+        await tx
+          .insert(games)
+          .values(gameArray)
+          .returning()
+          .then((res) => {
+            res.forEach((game) => {
+              const homeTeamGame = {
+                gameId: game.gameId,
+                teamId: game.homeTeamId,
+                opponentId: game.awayTeamId,
+                seasonId: game.seasonId,
+                date: game.date,
+                women: game.women,
+                serieId: game.serieId,
+                played: game.played,
+                playoff: game.playoff,
+                homeGame: true,
+              } satisfies TeamGame
 
-            newTeamGames.push(homeTeamGame)
+              newTeamGames.push(homeTeamGame)
 
-            const awayTeamGame = {
-              gameId: game.gameId,
-              teamId: game.awayTeamId,
-              opponentId: game.homeTeamId,
-              seasonId: game.seasonId,
-              date: game.date,
-              women: game.women,
-              serieId: game.serieId,
-              played: game.played,
-              playoff: game.playoff,
-              homeGame: false,
-            } satisfies TeamGame
+              const awayTeamGame = {
+                gameId: game.gameId,
+                teamId: game.awayTeamId,
+                opponentId: game.homeTeamId,
+                seasonId: game.seasonId,
+                date: game.date,
+                women: game.women,
+                serieId: game.serieId,
+                played: game.played,
+                playoff: game.playoff,
+                homeGame: false,
+              } satisfies TeamGame
 
-            newTeamGames.push(awayTeamGame)
+              newTeamGames.push(awayTeamGame)
+            })
           })
-        })
 
-      await db.insert(teamgames).values(newTeamGames)
+        await tx.insert(teamgames).values(newTeamGames)
+      })
 
       return { status: 200, message: 'Matcher inlagda.' }
     } catch (error) {

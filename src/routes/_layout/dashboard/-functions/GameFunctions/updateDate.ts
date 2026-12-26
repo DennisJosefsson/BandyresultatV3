@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { TransactionRollbackError, eq } from 'drizzle-orm'
 import { createServerFn } from '@tanstack/react-start'
 import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
 import { catchError } from '@/lib/middlewares/errors/catchError'
@@ -12,43 +12,51 @@ export const updateDate = createServerFn({ method: 'POST' })
   .validator(parseUpdateDate)
   .handler(async ({ data }) => {
     try {
-      const updatedGame = await db
-        .update(games)
-        .set({
-          date: data.date,
-        })
-        .where(eq(games.gameId, data.gameId))
-        .returning({ gameId: games.gameId })
+      return await db.transaction(async (tx) => {
+        const updatedGame = await tx
+          .update(games)
+          .set({
+            date: data.date,
+          })
+          .where(eq(games.gameId, data.gameId))
+          .returning({ gameId: games.gameId })
 
-      if (updatedGame.length === 0) {
-        return { status: 404, message: 'Match saknas' }
-      }
+        if (updatedGame.length === 0) {
+          return {
+            status: 404 as const,
+            message: 'Match saknas',
+          }
+        }
 
-      const updatedHomeTeamGame = await db
-        .update(teamgames)
-        .set({
-          date: data.date,
-        })
-        .where(eq(teamgames.teamGameId, data.homeTeamGameId))
-        .returning()
+        const updatedHomeTeamGame = await tx
+          .update(teamgames)
+          .set({
+            date: data.date,
+          })
+          .where(eq(teamgames.teamGameId, data.homeTeamGameId))
+          .returning()
 
-      const updatedAwayTeamGame = await db
-        .update(teamgames)
-        .set({
-          date: data.date,
-        })
-        .where(eq(teamgames.teamGameId, data.awayTeamGameId))
-        .returning()
+        const updatedAwayTeamGame = await tx
+          .update(teamgames)
+          .set({
+            date: data.date,
+          })
+          .where(eq(teamgames.teamGameId, data.awayTeamGameId))
+          .returning()
 
-      if (updatedHomeTeamGame.length === 0 || updatedAwayTeamGame.length === 0) {
+        if (updatedHomeTeamGame.length === 0 || updatedAwayTeamGame.length === 0) {
+          tx.rollback()
+        }
+
+        return {
+          status: 200 as const,
+          message: `Matchdatum ändrat till ${data.date}`,
+        }
+      })
+    } catch (error) {
+      if (error instanceof TransactionRollbackError) {
         return { status: 404, message: 'Teamgames saknas.' }
       }
-
-      return {
-        status: 200,
-        message: `Matchdatum ändrat till ${data.date}`,
-      }
-    } catch (error) {
       catchError(error)
     }
   })

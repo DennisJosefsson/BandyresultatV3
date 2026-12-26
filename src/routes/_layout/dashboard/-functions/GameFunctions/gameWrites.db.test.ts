@@ -12,6 +12,9 @@ import {
 import { isRedirect } from '@tanstack/react-router'
 import { db } from '@/db'
 import { updateResult } from './updateResult'
+import { updateGameArrayResult } from './updateGameArrayResult'
+import { updateDate } from './updateDate'
+import { insertFromGeneratedSchedule } from './insertFromGeneratedSchedule'
 import { deleteGame } from './deleteGame'
 import { bulkResults } from './bulkResults'
 import { addSingleGame } from './addSingleGame'
@@ -87,6 +90,17 @@ const updateInput = (
   overrides: Parameters<typeof gameInput>[4] = {},
 ) => ({ ...gameInput(serie, a, b, result, overrides), ...ids })
 
+const scheduledGame = (homeTeamId: number, awayTeamId: number) => ({
+  homeTeamId,
+  awayTeamId,
+  date: '2025-02-01',
+  played: false,
+  playoff: false,
+  women: false,
+  serieId: serie.serieId,
+  seasonId: serie.season.seasonId,
+})
+
 describe('as admin', () => {
   test('addSingleGame stores the game for both teams', async () => {
     const result = await callServerFn(
@@ -139,6 +153,76 @@ describe('as admin', () => {
     ])
   })
 
+  test('updateGameArrayResult changes every given game', async () => {
+    const first = await playGame(serie, a, b, '3-1')
+    const second = await playGame(serie, a, b, '5-5')
+    await playGame(serie, b, c, '0-1')
+
+    const result = await callServerFn(
+      () =>
+        updateGameArrayResult({
+          data: {
+            gameArray: [updateInput(first, '1-2'), updateInput(second, '6-5')],
+          },
+        }),
+      asAdmin,
+    )
+
+    expect(result).toEqual({
+      status: 200,
+      message: '2 matcher inskickade, 2 resultat uppdaterade.',
+    })
+    const { games } = await expectInSync()
+    expect(games.map((game) => game.result)).toEqual(['1-2', '6-5', '0-1'])
+  })
+
+  test('updateDate moves the game for both teams', async () => {
+    const ids = await playGame(serie, a, b, '3-1')
+    await playGame(serie, b, c, '5-5')
+
+    const result = await callServerFn(
+      () => updateDate({ data: { ...ids, date: '2025-02-01' } }),
+      asAdmin,
+    )
+
+    expect(result?.status).toBe(200)
+    const { games } = await expectInSync()
+    expect(games.map((game) => game.date)).toEqual(['2025-02-01', '2025-01-15'])
+  })
+
+  test('insertFromGeneratedSchedule stores unplayed games for both teams', async () => {
+    const result = await callServerFn(
+      () =>
+        insertFromGeneratedSchedule({
+          data: { gameArray: [scheduledGame(a, b), scheduledGame(b, c)] },
+        }),
+      asAdmin,
+    )
+
+    expect(result?.status).toBe(200)
+    const stored = await readAll()
+    expect(stored.games).toMatchObject([
+      { homeTeamId: a, awayTeamId: b, played: false, result: null },
+      { homeTeamId: b, awayTeamId: c, played: false, result: null },
+    ])
+    const [first, second] = stored.games.map(
+      ({ gameId, seasonId, serieId, date, women, played }) => ({
+        gameId,
+        seasonId,
+        serieId,
+        date,
+        women,
+        played,
+      }),
+    )
+    expect(stored.teamgames).toMatchObject([
+      { ...first, teamId: a, opponentId: b, homeGame: true },
+      { ...first, teamId: b, opponentId: a, homeGame: false },
+      { ...second, teamId: b, opponentId: c, homeGame: true },
+      { ...second, teamId: c, opponentId: b, homeGame: false },
+    ])
+  })
+
   test('deleteGame removes the game for both teams', async () => {
     const { gameId } = await playGame(serie, a, b, '3-1')
     await playGame(serie, b, c, '5-5')
@@ -161,6 +245,18 @@ describe('without admin rights', () => {
       updateResult({
         data: updateInput({ gameId: 1, homeTeamGameId: 1, awayTeamGameId: 2 }, '0-9'),
       }),
+    updateGameArrayResult: () =>
+      updateGameArrayResult({
+        data: {
+          gameArray: [updateInput({ gameId: 1, homeTeamGameId: 1, awayTeamGameId: 2 }, '0-9')],
+        },
+      }),
+    updateDate: () =>
+      updateDate({
+        data: { gameId: 1, homeTeamGameId: 1, awayTeamGameId: 2, date: '2025-02-01' },
+      }),
+    insertFromGeneratedSchedule: () =>
+      insertFromGeneratedSchedule({ data: { gameArray: [scheduledGame(a, c)] } }),
     deleteGame: () => deleteGame({ data: { gameId: 1 } }),
   }
 
@@ -222,9 +318,7 @@ describe('when a write fails halfway', () => {
     expect(await readAll()).toEqual({ games: [], teamgames: [] })
   })
 
-  // Known bug: the three rows are written without a transaction. Change
-  // test.fails to test once that is fixed.
-  test.fails('addSingleGame stores nothing', async () => {
+  test('addSingleGame stores nothing', async () => {
     await rejectAwayRow('INSERT')
 
     await expect(
@@ -234,9 +328,26 @@ describe('when a write fails halfway', () => {
     expect(await readAll()).toEqual({ games: [], teamgames: [] })
   })
 
-  // Known bug: the three rows are written without a transaction. Change
-  // test.fails to test once that is fixed.
-  test.fails('updateResult changes nothing', async () => {
+  test('updateResult changes nothing when a teamgame is missing', async () => {
+    const ids = await playGame(serie, a, b, '3-1')
+    const before = await readAll()
+
+    const result = await callServerFn(
+      () =>
+        updateResult({
+          data: updateInput({ ...ids, awayTeamGameId: 999 }, '1-2'),
+        }),
+      asAdmin,
+    )
+
+    expect(result).toEqual({
+      status: 404,
+      message: 'Teamgames saknas.',
+    })
+    expect(await readAll()).toEqual(before)
+  })
+
+  test('updateResult changes nothing', async () => {
     const ids = await playGame(serie, a, b, '3-1')
     const before = await readAll()
     await rejectAwayRow('UPDATE')
@@ -246,5 +357,74 @@ describe('when a write fails halfway', () => {
     ).rejects.toThrow()
 
     expect(await readAll()).toEqual(before)
+  })
+
+  test('updateGameArrayResult changes no game when one of them fails', async () => {
+    const first = await playGame(serie, a, b, '3-1')
+    const second = await playGame(serie, a, b, '5-5')
+    const third = await playGame(serie, a, b, '0-1')
+    const before = await readAll()
+
+    await expect(
+      callServerFn(
+        () =>
+          updateGameArrayResult({
+            data: {
+              gameArray: [
+                updateInput(first, '1-2'),
+                updateInput({ ...second, awayTeamGameId: 999 }, '6-5'),
+                updateInput(third, '7-7'),
+              ],
+            },
+          }),
+        asAdmin,
+      ),
+    ).rejects.toThrow()
+
+    expect(await readAll()).toEqual(before)
+  })
+
+  test('updateDate changes nothing', async () => {
+    const ids = await playGame(serie, a, b, '3-1')
+    const before = await readAll()
+    await rejectAwayRow('UPDATE')
+
+    await expect(
+      callServerFn(() => updateDate({ data: { ...ids, date: '2025-02-01' } }), asAdmin),
+    ).rejects.toThrow()
+
+    expect(await readAll()).toEqual(before)
+  })
+
+  test('updateDate changes nothing when a teamgame is missing', async () => {
+    const ids = await playGame(serie, a, b, '3-1')
+    const before = await readAll()
+
+    const result = await callServerFn(
+      () =>
+        updateDate({
+          data: { ...ids, awayTeamGameId: 999, date: '2025-02-01' },
+        }),
+      asAdmin,
+    )
+
+    expect(result).toEqual({ status: 404, message: 'Teamgames saknas.' })
+    expect(await readAll()).toEqual(before)
+  })
+
+  test('insertFromGeneratedSchedule stores nothing', async () => {
+    await rejectAwayRow('INSERT')
+
+    await expect(
+      callServerFn(
+        () =>
+          insertFromGeneratedSchedule({
+            data: { gameArray: [scheduledGame(a, b), scheduledGame(b, c)] },
+          }),
+        asAdmin,
+      ),
+    ).rejects.toThrow()
+
+    expect(await readAll()).toEqual({ games: [], teamgames: [] })
   })
 })
