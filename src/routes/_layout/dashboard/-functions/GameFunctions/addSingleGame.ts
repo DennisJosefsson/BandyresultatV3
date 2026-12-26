@@ -19,60 +19,63 @@ export const addSingleGame = createServerFn({
         game,
         ...rest
       } = data
-      const newGame = await db
-        .insert(games)
-        .values({ ...game, ...rest })
-        .returning({ gameId: games.gameId })
-        .then((res) => res[0])
 
-      const currChamp = await db.query.teamgames.findFirst({
-        where: (teamgamesSchema, { and, eq }) =>
-          and(
-            eq(teamgamesSchema.currInoffChamp, true),
-            eq(teamgamesSchema.women, game.women),
-          ),
-        orderBy: (teamgamesSchema, { desc }) =>
-          desc(teamgamesSchema.date),
+      await db.transaction(async (tx) => {
+        const newGame = await tx
+          .insert(games)
+          .values({ ...game, ...rest })
+          .returning({ gameId: games.gameId })
+          .then((res) => res[0])
+
+        const currChamp = await tx.query.teamgames.findFirst({
+          where: (teamgamesSchema, { and, eq }) =>
+            and(
+              eq(teamgamesSchema.currInoffChamp, true),
+              eq(teamgamesSchema.women, game.women),
+            ),
+          orderBy: (teamgamesSchema, { desc }) =>
+            desc(teamgamesSchema.date),
+        })
+
+        let currInoffChamp: number | null
+        if (!currChamp) {
+          currInoffChamp = null
+        } else {
+          currInoffChamp = currChamp.teamId
+        }
+
+        const homeTeamNewCurrChamp =
+          data.homeTeamTeamGame.win &&
+          currInoffChamp === data.awayTeamId
+            ? true
+            : false
+
+        const homeTeamGame = {
+          gameId: newGame.gameId,
+          currInoffChamp: homeTeamNewCurrChamp,
+          serieId: data.serieId,
+          seasonId: data.seasonId,
+          women: game.women,
+          ...data.homeTeamTeamGame,
+        }
+        await tx.insert(teamgames).values([homeTeamGame])
+
+        const awayTeamNewCurrChamp =
+          data.awayTeamTeamGame.win &&
+          currInoffChamp === data.homeTeamId
+            ? true
+            : false
+
+        const awayTeamGame = {
+          gameId: newGame.gameId,
+          currInoffChamp: awayTeamNewCurrChamp,
+          serieId: data.serieId,
+          seasonId: data.seasonId,
+          women: game.women,
+          ...data.awayTeamTeamGame,
+        }
+        await tx.insert(teamgames).values([awayTeamGame])
       })
-
-      let currInoffChamp: number | null
-      if (!currChamp) {
-        currInoffChamp = null
-      } else {
-        currInoffChamp = currChamp.teamId
-      }
-
-      const homeTeamNewCurrChamp =
-        data.homeTeamTeamGame.win &&
-        currInoffChamp === data.awayTeamId
-          ? true
-          : false
-
-      const homeTeamGame = {
-        gameId: newGame.gameId,
-        currInoffChamp: homeTeamNewCurrChamp,
-        serieId: data.serieId,
-        seasonId: data.seasonId,
-        women: game.women,
-        ...data.homeTeamTeamGame,
-      }
-      await db.insert(teamgames).values([homeTeamGame])
-
-      const awayTeamNewCurrChamp =
-        data.awayTeamTeamGame.win &&
-        currInoffChamp === data.homeTeamId
-          ? true
-          : false
-
-      const awayTeamGame = {
-        gameId: newGame.gameId,
-        currInoffChamp: awayTeamNewCurrChamp,
-        serieId: data.serieId,
-        seasonId: data.seasonId,
-        women: game.women,
-        ...data.awayTeamTeamGame,
-      }
-      await db.insert(teamgames).values([awayTeamGame])
 
       return { status: 200, message: 'Ny match inlagd.' }
     } catch (error) {

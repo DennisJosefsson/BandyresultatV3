@@ -58,17 +58,20 @@ export const updateGameArrayResult = createServerFn({
         womenCurrInoffChamp = womenCurrChampObject.teamId
       }
 
-      const queries = gameArray.map((game) => {
-        return updateGames({
-          gameObject: game,
-          menCurrInoffChamp,
-          menCurrChampObject,
-          womenCurrInoffChamp,
-          womenCurrChampObject,
-        })
+      // One at a time: with Promise.all, updates still waiting when one
+      // fails would run after the rollback, outside the transaction.
+      await db.transaction(async (tx) => {
+        for (const game of gameArray) {
+          await updateGames({
+            tx,
+            gameObject: game,
+            menCurrInoffChamp,
+            menCurrChampObject,
+            womenCurrInoffChamp,
+            womenCurrChampObject,
+          })
+        }
       })
-
-      const queryReturn = await Promise.all(queries)
 
       //   const updatedGame = await db
       //     .update(games)
@@ -136,14 +139,19 @@ export const updateGameArrayResult = createServerFn({
 
       return {
         status: 200,
-        message: `${gameArray.length} matcher inskickade, ${queryReturn.length} resultat uppdaterade.`,
+        message: `${gameArray.length} matcher inskickade, ${gameArray.length} resultat uppdaterade.`,
       }
     } catch (error) {
       catchError(error)
     }
   })
 
+type Transaction = Parameters<
+  Parameters<typeof db.transaction>[0]
+>[0]
+
 type FunctionProps = {
+  tx: Transaction
   gameObject: GameObject
   menCurrInoffChamp: number | null
   menCurrChampObject:
@@ -156,6 +164,7 @@ type FunctionProps = {
 }
 
 async function updateGames({
+  tx,
   gameObject,
   menCurrInoffChamp,
   menCurrChampObject,
@@ -169,7 +178,7 @@ async function updateGames({
     ? womenCurrChampObject
     : menCurrChampObject
 
-  const updatedGame = await db
+  const updatedGame = await tx
     .update(games)
     .set({
       result: gameObject.game.result,
@@ -197,7 +206,7 @@ async function updateGames({
     new Date(gameObject.game.date) >
       new Date(thisInoffChampObject.date)
 
-  const updatedHomeTeamGame = await db
+  const updatedHomeTeamGame = await tx
     .update(teamgames)
     .set({
       ...gameObject.homeTeamTeamGame,
@@ -217,7 +226,7 @@ async function updateGames({
     throw new Error404({ message: 'homeTeamGame saknas' })
   }
 
-  const updatedAwayTeamGame = await db
+  const updatedAwayTeamGame = await tx
     .update(teamgames)
     .set({
       ...gameObject.awayTeamTeamGame,

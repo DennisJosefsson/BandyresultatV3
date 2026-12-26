@@ -25,6 +25,7 @@ declare global {
     interface ProcessEnv {
       readonly DB_PRODUCTION_URL: string
       readonly DB_DEVELOPMENT_URL: string
+      DB_TEST_URL?: string
       readonly NODE_ENV:
         | 'development'
         | 'production'
@@ -35,7 +36,7 @@ declare global {
       readonly DB_NAME: string
       readonly DB_PASSWORD: string
       readonly DB_USERNAME: string
-      readonly DB_PORT: number
+      readonly DB_PORT: string
     }
   }
 }
