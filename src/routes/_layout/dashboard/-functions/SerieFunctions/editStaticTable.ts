@@ -18,15 +18,20 @@ export const editStaticTable = createServerFn({
         throw new Error('TableArray måste ha data.')
       }
 
-      const queries = tableArray.map((table) => {
-        const { tableId, teamName, ...rest } = table
-        return db
-          .update(tables)
-          .set(rest)
-          .where(eq(tables.tableId, tableId))
-      })
+      await db.transaction(async (tx) => {
+        for (const table of tableArray) {
+          const { tableId, teamName, ...rest } = table
+          const updatedRows = await tx
+            .update(tables)
+            .set(rest)
+            .where(eq(tables.tableId, tableId))
+            .returning({ tableId: tables.tableId })
 
-      await Promise.all(queries)
+          if (updatedRows.length === 0) {
+            throw new Error('Tabellrad saknas.')
+          }
+        }
+      })
 
       return {
         status: 200,

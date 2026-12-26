@@ -14,9 +14,25 @@ export const addStaticTable = createServerFn({
   .validator(newStaticTableArray)
   .handler(async ({ data }) => {
     try {
-      await db.insert(tables).values(data.tableArray)
+      if (data.tableArray.length === 0) {
+        throw new Error('TableArray måste ha data.')
+      }
+
       const serieId = data.tableArray[0].serieId
-      await db.update(series).set({ hasStatic: true }).where(eq(series.serieId, serieId))
+
+      await db.transaction(async (tx) => {
+        // Updating the serie first locks it, so a second request sent at the
+        // same time waits here and then finds the stored table.
+        await tx.update(series).set({ hasStatic: true }).where(eq(series.serieId, serieId))
+
+        const storedRows = await tx.$count(tables, eq(tables.serieId, serieId))
+        if (storedRows > 0) {
+          throw new Error('Serietabell finns redan.')
+        }
+
+        await tx.insert(tables).values(data.tableArray)
+      })
+
       return { status: 200, message: 'Tabeller inlagda.' }
     } catch (error) {
       catchError(error)
