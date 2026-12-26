@@ -4,12 +4,10 @@ import { drizzle } from 'drizzle-orm/node-postgres'
 import { config } from 'dotenv'
 import { sharedEnv } from '@/lib/env/sharedEnv.ts'
 import { serverEnv } from '@/lib/env/serverEnv.ts'
+import { getTestDatabaseUrl } from '@/lib/env/getTestDatabaseUrl.ts'
 import * as schema from './schema.ts'
 
 config()
-
-const dbConnectionString =
-  sharedEnv.NODE_ENV === 'development' ? serverEnv.DB_DEVELOPMENT_URL : undefined
 
 const prodConfig = {
   host: serverEnv.DB_HOST,
@@ -20,12 +18,18 @@ const prodConfig = {
   ssl: { ca: serverEnv.PEM },
 } satisfies PoolConfig
 
-const dbConfig =
-  sharedEnv.NODE_ENV === 'development'
-    ? {
-        connectionString: dbConnectionString,
+const getDbConfig = (): PoolConfig => {
+  switch (sharedEnv.NODE_ENV) {
+    case 'development':
+      return { connectionString: serverEnv.DB_DEVELOPMENT_URL }
+    case 'test':
+      return {
+        connectionString: getTestDatabaseUrl(serverEnv.DB_TEST_URL),
       }
-    : prodConfig
+    default:
+      return prodConfig
+  }
+}
 
-const pool = new Pool(dbConfig)
+const pool = new Pool(getDbConfig())
 export const db = drizzle(pool, { schema })

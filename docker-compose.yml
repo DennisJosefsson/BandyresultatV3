@@ -12,20 +12,27 @@ services:
       - 'dev'
     networks:
       - dev
+  # Holds no data of its own: tests/db/globalSetup.ts loads tests/db/schema.sql.
   testDatabase:
-    container_name: test3Database
-    image: postgres:alpine
-    volumes:
-      - /home/dennis/projekt/database/bandyresultat/init/dev-init20260330.sql:/docker-entrypoint-initdb.d/init.sql
+    container_name: bandyresultatTestDatabase
+    image: postgres:17-alpine
+    command: postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+    tmpfs:
+      - /var/lib/postgresql/data
     ports:
-      - '6666:5432'
-    env_file:
-      - './testDatabase.env'
+      - '127.0.0.1:6666:5432'
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U test
+      interval: 1s
+      timeout: 2s
+      retries: 30
     profiles:
       - 'test'
     networks:
       - test
-    restart: 'unless-stopped'
 
 networks:
   dev:
