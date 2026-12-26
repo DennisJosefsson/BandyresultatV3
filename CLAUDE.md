@@ -8,8 +8,8 @@ Stack: React 19 (with React Compiler), TanStack Start/Router/Query/Table/Form, D
 
 - Never run the `*PRODUCTION` package scripts or anything in `.scripts/`. They act on remote servers over SSH.
 - Never read `.env.local` or `.env.production.local`. `.env.local` holds secrets, including production settings. For variable names, use `src/lib/env/`.
-- `src/db/index.ts` uses the `DB_DEVELOPMENT_URL` database only when `NODE_ENV` is `development`. Any other mode uses the `DB_HOST` settings, so do not run the built app (`pnpm start`, `pnpm serve`). Use `pnpm dev`.
-- Ask before running any `db:*` or `database:*` script. `database:dev` takes down and recreates the dev container.
+- `src/db/index.ts` uses the `DB_DEVELOPMENT_URL` database when `NODE_ENV` is `development`, and a local test database when it is `test`. Any other mode uses the `DB_HOST` settings, so do not run the built app (`pnpm start`, `pnpm serve`). Use `pnpm dev`.
+- Ask before running any `db:*` or `database:*` script, except `database:test`. `database:dev` takes down and recreates the dev container.
 
 ## Commands
 
@@ -21,7 +21,18 @@ Use pnpm. `npm-shrinkwrap.json` is only for the deploy scripts; do not update it
 
 Do not run `pnpm check` or `pnpm format`. Most of the repo does not match the current oxfmt config, so they rewrite around 600 files. Keep formatting changes out of unrelated diffs.
 
-There are no tests yet, and `pnpm test` currently fails with a module error before it could run any.
+## Tests
+
+- `pnpm test:unit`: tests without a database (`*.test.ts`)
+- `pnpm test:db`: tests against the test database (`*.db.test.ts`). Start it first with `pnpm database:test`; it can stay running, holds nothing of value and may be started without asking.
+- `pnpm test`: both. Run it after changing code that has tests.
+
+Tests sit next to the code they test, inside the `-functions` folders. Never put one directly in a route folder, where the router would treat it as a route. Shared helpers and view tests are in `tests/`.
+
+- Call server functions through `callServerFn` (`tests/helpers/`). It supplies the Start request context and runs the real validator and middleware; `{ as: 'admin' }` signs in.
+- Build data with the helpers in `tests/db/helpers.ts`, call `resetDb` before each test, and refresh the views with `refreshTableViews` before reading tables. Work out expected values by hand from the rules under Domain, not from what the code returns.
+- `test.fails` marks a known bug. Change it to `test` when the bug is fixed.
+- `tests/db/schema.sql` is a generated copy of the real schema, including the SQL of the views. When the schema or a view changes in production, update the dev database and run `pnpm database:schema`. Never edit the file.
 
 ## Code layout
 
@@ -47,7 +58,7 @@ There are no tests yet, and `pnpm test` currently fails with a module error befo
 - Each game has one row in `games` and two in `teamgames`, one from each team's perspective. Any write to a game must keep all three in sync.
 - A win gives 2 points and a draw 1. Some series also have bonus points.
 - League tables come from materialized views, so new results do not show until the views are refreshed (`refreshMaterializedViews.ts`).
-- The views are declared with `.existing()`: their SQL lives in the database, not in this repo. Changing the TypeScript declaration does not change the view.
+- The views are declared with `.existing()`: their SQL lives in the database. `tests/db/schema.sql` has a copy to read. Changing the TypeScript declaration or the copy does not change the view.
 
 ### Levels
 
