@@ -8,6 +8,8 @@ import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
 import { eq } from 'drizzle-orm'
 import { parseGameResult } from '../dataParsers/parseGameResults'
+import { findTitleHolder, takesTitle } from './titleHolder'
+import type { Transaction } from './titleHolder'
 
 export const gameEditArray = zd.object({
   gameArray: zd.array(parseGameResult),
@@ -22,54 +24,11 @@ export const updateGameArrayResult = createServerFn({
   .validator(gameEditArray)
   .handler(async ({ data: { gameArray } }) => {
     try {
-      const menCurrChampObject =
-        await db.query.teamgames.findFirst({
-          where: (teamgamesSchema, { and, eq: equal }) =>
-            and(
-              equal(teamgamesSchema.currInoffChamp, true),
-              equal(teamgamesSchema.women, false),
-            ),
-          orderBy: (teamgamesSchema, { desc }) =>
-            desc(teamgamesSchema.date),
-        })
-
-      const womenCurrChampObject =
-        await db.query.teamgames.findFirst({
-          where: (teamgamesSchema, { and, eq: equal }) =>
-            and(
-              equal(teamgamesSchema.currInoffChamp, true),
-              equal(teamgamesSchema.women, true),
-            ),
-          orderBy: (teamgamesSchema, { desc }) =>
-            desc(teamgamesSchema.date),
-        })
-
-      let menCurrInoffChamp: number | null
-      let womenCurrInoffChamp: number | null
-      if (!menCurrChampObject) {
-        menCurrInoffChamp = null
-      } else {
-        menCurrInoffChamp = menCurrChampObject.teamId
-      }
-
-      if (!womenCurrChampObject) {
-        womenCurrInoffChamp = null
-      } else {
-        womenCurrInoffChamp = womenCurrChampObject.teamId
-      }
-
       // One at a time: with Promise.all, updates still waiting when one
       // fails would run after the rollback, outside the transaction.
       await db.transaction(async (tx) => {
         for (const game of gameArray) {
-          await updateGames({
-            tx,
-            gameObject: game,
-            menCurrInoffChamp,
-            menCurrChampObject,
-            womenCurrInoffChamp,
-            womenCurrChampObject,
-          })
+          await updateGames({ tx, gameObject: game })
         }
       })
 
@@ -146,37 +105,20 @@ export const updateGameArrayResult = createServerFn({
     }
   })
 
-type Transaction = Parameters<
-  Parameters<typeof db.transaction>[0]
->[0]
-
 type FunctionProps = {
   tx: Transaction
   gameObject: GameObject
-  menCurrInoffChamp: number | null
-  menCurrChampObject:
-    | typeof teamgames.$inferSelect
-    | undefined
-  womenCurrInoffChamp: number | null
-  womenCurrChampObject:
-    | typeof teamgames.$inferSelect
-    | undefined
 }
 
 async function updateGames({
   tx,
   gameObject,
-  menCurrInoffChamp,
-  menCurrChampObject,
-  womenCurrInoffChamp,
-  womenCurrChampObject,
 }: FunctionProps) {
-  const thisChamp = gameObject.game.women
-    ? womenCurrInoffChamp
-    : menCurrInoffChamp
-  const thisInoffChampObject = gameObject.game.women
-    ? womenCurrChampObject
-    : menCurrChampObject
+  const titleHolder = await findTitleHolder(tx, {
+    women: gameObject.game.women,
+    date: gameObject.game.date,
+    gameId: gameObject.gameId,
+  })
 
   const updatedGame = await tx
     .update(games)
@@ -201,21 +143,14 @@ async function updateGames({
     throw new Error404({ message: 'Match saknas' })
   }
 
-  const correctDate =
-    thisInoffChampObject &&
-    new Date(gameObject.game.date) >
-      new Date(thisInoffChampObject.date)
-
   const updatedHomeTeamGame = await tx
     .update(teamgames)
     .set({
       ...gameObject.homeTeamTeamGame,
-      currInoffChamp:
-        correctDate &&
-        gameObject.homeTeamTeamGame.win &&
-        thisChamp === gameObject.awayTeamId
-          ? true
-          : false,
+      currInoffChamp: takesTitle(
+        gameObject.homeTeamTeamGame,
+        titleHolder,
+      ),
     })
     .where(
       eq(teamgames.teamGameId, gameObject.homeTeamGameId),
@@ -230,12 +165,10 @@ async function updateGames({
     .update(teamgames)
     .set({
       ...gameObject.awayTeamTeamGame,
-      currInoffChamp:
-        correctDate &&
-        gameObject.awayTeamTeamGame.win &&
-        thisChamp === gameObject.homeTeamId
-          ? true
-          : false,
+      currInoffChamp: takesTitle(
+        gameObject.awayTeamTeamGame,
+        titleHolder,
+      ),
     })
     .where(
       eq(teamgames.teamGameId, gameObject.awayTeamGameId),

@@ -5,6 +5,7 @@ import { catchError } from '@/lib/middlewares/errors/catchError'
 import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
 import { createServerFn } from '@tanstack/react-start'
 import { parseNewGameWithResult } from '../dataParsers/parseGameResults'
+import { findTitleHolder, takesTitle } from './titleHolder'
 
 export const addSingleGame = createServerFn({
   method: 'POST',
@@ -27,32 +28,14 @@ export const addSingleGame = createServerFn({
           .returning({ gameId: games.gameId })
           .then((res) => res[0])
 
-        const currChamp = await tx.query.teamgames.findFirst({
-          where: (teamgamesSchema, { and, eq }) =>
-            and(
-              eq(teamgamesSchema.currInoffChamp, true),
-              eq(teamgamesSchema.women, game.women),
-            ),
-          orderBy: (teamgamesSchema, { desc }) =>
-            desc(teamgamesSchema.date),
-        })
-
-        let currInoffChamp: number | null
-        if (!currChamp) {
-          currInoffChamp = null
-        } else {
-          currInoffChamp = currChamp.teamId
-        }
-
-        const homeTeamNewCurrChamp =
-          data.homeTeamTeamGame.win &&
-          currInoffChamp === data.awayTeamId
-            ? true
-            : false
+        const titleHolder = await findTitleHolder(tx, game)
 
         const homeTeamGame = {
           gameId: newGame.gameId,
-          currInoffChamp: homeTeamNewCurrChamp,
+          currInoffChamp: takesTitle(
+            homeTeamTeamGame,
+            titleHolder,
+          ),
           serieId: data.serieId,
           seasonId: data.seasonId,
           women: game.women,
@@ -60,15 +43,12 @@ export const addSingleGame = createServerFn({
         }
         await tx.insert(teamgames).values([homeTeamGame])
 
-        const awayTeamNewCurrChamp =
-          data.awayTeamTeamGame.win &&
-          currInoffChamp === data.homeTeamId
-            ? true
-            : false
-
         const awayTeamGame = {
           gameId: newGame.gameId,
-          currInoffChamp: awayTeamNewCurrChamp,
+          currInoffChamp: takesTitle(
+            awayTeamTeamGame,
+            titleHolder,
+          ),
           serieId: data.serieId,
           seasonId: data.seasonId,
           women: game.women,

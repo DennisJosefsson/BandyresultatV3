@@ -6,6 +6,7 @@ import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
 import { createServerFn } from '@tanstack/react-start'
 import { TransactionRollbackError, eq } from 'drizzle-orm'
 import { parseGameResult } from '../dataParsers/parseGameResults'
+import { findTitleHolder, takesTitle } from './titleHolder'
 
 export const updateResult = createServerFn({
   method: 'POST',
@@ -15,22 +16,11 @@ export const updateResult = createServerFn({
   .handler(async ({ data }) => {
     try {
       return await db.transaction(async (tx) => {
-        const currChamp = await tx.query.teamgames.findFirst({
-          where: (teamgamesSchema, { and, eq: equal }) =>
-            and(
-              equal(teamgamesSchema.currInoffChamp, true),
-              equal(teamgamesSchema.women, data.game.women),
-            ),
-          orderBy: (teamgamesSchema, { desc }) =>
-            desc(teamgamesSchema.date),
+        const titleHolder = await findTitleHolder(tx, {
+          women: data.game.women,
+          date: data.game.date,
+          gameId: data.gameId,
         })
-
-        let currInoffChamp: number | null
-        if (!currChamp) {
-          currInoffChamp = null
-        } else {
-          currInoffChamp = currChamp.teamId
-        }
 
         const updatedGame = await tx
           .update(games)
@@ -62,11 +52,10 @@ export const updateResult = createServerFn({
           .update(teamgames)
           .set({
             ...data.homeTeamTeamGame,
-            currInoffChamp:
-              data.homeTeamTeamGame.win &&
-              currInoffChamp === data.awayTeamId
-                ? true
-                : false,
+            currInoffChamp: takesTitle(
+              data.homeTeamTeamGame,
+              titleHolder,
+            ),
           })
           .where(
             eq(teamgames.teamGameId, data.homeTeamGameId),
@@ -77,11 +66,10 @@ export const updateResult = createServerFn({
           .update(teamgames)
           .set({
             ...data.awayTeamTeamGame,
-            currInoffChamp:
-              data.awayTeamTeamGame.win &&
-              currInoffChamp === data.homeTeamId
-                ? true
-                : false,
+            currInoffChamp: takesTitle(
+              data.awayTeamTeamGame,
+              titleHolder,
+            ),
           })
           .where(
             eq(teamgames.teamGameId, data.awayTeamGameId),
