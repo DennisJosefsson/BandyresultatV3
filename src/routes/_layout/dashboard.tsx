@@ -34,7 +34,6 @@ export const Route = createFileRoute('/_layout/dashboard')({
       throw Route.redirect({
         to: '/unauthorized',
         search: (prev) => ({ women: prev.women ?? false }),
-        statusCode: 401,
         state: {
           redirectCause:
             'Du måste vara inloggad för att se denna sida.',
