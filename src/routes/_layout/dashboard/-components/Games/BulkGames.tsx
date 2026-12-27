@@ -16,6 +16,7 @@ import {
   InputGroupInput,
 } from '@/components/base/ui/input-group'
 import type { BulkGameFileParser } from '@/lib/types/game'
+import { getToday } from '@/lib/utils/getToday'
 import { getRouteApi } from '@tanstack/react-router'
 import { XIcon } from 'lucide-react'
 import { useBulkGameForm } from '../../-hooks/games/useBulkGameForm'
@@ -23,12 +24,6 @@ import { useBulkGameForm } from '../../-hooks/games/useBulkGameForm'
 const route = getRouteApi(
   '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit',
 )
-
-const currDate = new Date().toLocaleDateString('se-SV', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
 
 const BulkGames = ({
   gameData,
@@ -227,7 +222,7 @@ const BulkGames = ({
                                           variant="ghost"
                                           onClick={() =>
                                             subField.setValue(
-                                              currDate,
+                                              getToday(),
                                             )
                                           }
                                           aria-label="Lägg till dagens datum"

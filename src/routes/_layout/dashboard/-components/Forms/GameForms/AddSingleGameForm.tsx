@@ -23,18 +23,13 @@ import {
   SelectValue,
 } from '@/components/base/ui/select'
 import { zd } from '@/lib/utils/zod'
+import { getToday } from '@/lib/utils/getToday'
 import { getRouteApi } from '@tanstack/react-router'
 import { useAddSingleGameForm } from '../../../-hooks/games/useAddSingleGameForm'
 
 const route = getRouteApi(
   '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/singlegame',
 )
-
-const currDate = new Date().toLocaleDateString('se-SV', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
 
 const AddSingleGameForm = () => {
   const teams = route.useLoaderData({
@@ -43,7 +38,7 @@ const AddSingleGameForm = () => {
   const form = useAddSingleGameForm()
 
   const buttonClick = () => {
-    form.setFieldValue('date', currDate)
+    form.setFieldValue('date', getToday())
     form.validateField('date', 'blur')
   }
 

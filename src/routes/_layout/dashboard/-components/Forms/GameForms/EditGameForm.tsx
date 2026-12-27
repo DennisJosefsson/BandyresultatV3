@@ -14,18 +14,13 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '@/components/base/ui/input-group'
+import { getToday } from '@/lib/utils/getToday'
 import { getRouteApi } from '@tanstack/react-router'
 import { useEditGameForm } from '../../../-hooks/games/useEditGameForm'
 
 const route = getRouteApi(
   '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/$gameId',
 )
-
-const currDate = new Date().toLocaleDateString('se-SV', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
 
 const EditGameForm = () => {
   const game = route.useLoaderData()
@@ -42,7 +37,7 @@ const EditGameForm = () => {
   }
 
   const buttonClick = () => {
-    form.setFieldValue('date', currDate)
+    form.setFieldValue('date', getToday())
     form.validateField('date', 'change')
   }
 

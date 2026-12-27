@@ -16,16 +16,11 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '@/components/base/ui/input-group'
+import { getToday } from '@/lib/utils/getToday'
 import { getRouteApi } from '@tanstack/react-router'
 import { useInlineEditGameArrayForm } from '../../-hooks/games/useInlineEditGameArrayForm'
 
 const route = getRouteApi('/_layout/dashboard/games/$today')
-
-const currDate = new Date().toLocaleDateString('se-SV', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
 
 const GamesList = () => {
   const games = route.useLoaderData()
@@ -250,7 +245,7 @@ const GamesList = () => {
                                               variant="secondary"
                                               onClick={() =>
                                                 subField.setValue(
-                                                  currDate,
+                                                  getToday(),
                                                 )
                                               }
                                             >

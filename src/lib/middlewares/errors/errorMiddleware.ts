@@ -4,7 +4,7 @@ import DatabaseConnectionError from './ConnectionError'
 import DbError from './DbError'
 import UnauthorizedError from './UnauthorizedError'
 import ZodParsingError from './ZodParsingError'
-import { logError } from './logError'
+import { insertError } from './insertError'
 
 const logErrorToDatabase = async (error: Error) => {
   const cause =
@@ -18,7 +18,12 @@ const logErrorToDatabase = async (error: Error) => {
     date: new Date().toISOString(),
     backend: false,
   }
-  await logError({ data: errorData })
+  try {
+    await insertError(errorData)
+  } catch (insertFailure) {
+    // The original error matters more than a missing log row.
+    console.error('Could not save error', insertFailure)
+  }
 }
 
 export const errorMiddleware = createMiddleware({
@@ -31,11 +36,11 @@ export const errorMiddleware = createMiddleware({
   } catch (error) {
     if (error) {
       if (error instanceof ZodParsingError) {
-        logErrorToDatabase(error)
+        await logErrorToDatabase(error)
         console.error('Zod parsing error', error.message)
         throw error
       } else if (error instanceof UnauthorizedError) {
-        logErrorToDatabase(error)
+        await logErrorToDatabase(error)
         throw redirect({
           to: '/unauthorized',
           search: { women: false },
@@ -44,7 +49,7 @@ export const errorMiddleware = createMiddleware({
           },
         })
       } else if (error instanceof DbError) {
-        logErrorToDatabase(error)
+        await logErrorToDatabase(error)
         console.error(
           'Database error:',
           error.name,
@@ -59,7 +64,7 @@ export const errorMiddleware = createMiddleware({
         console.error('Connection error', error)
         throw error
       } else if (error instanceof Error) {
-        logErrorToDatabase(error)
+        await logErrorToDatabase(error)
         console.error('Unknown error', error.message)
         throw error
       }

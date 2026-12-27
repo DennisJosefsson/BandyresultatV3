@@ -3,16 +3,13 @@ import { createServerFn } from '@tanstack/react-start'
 import { catchError } from '@/lib/middlewares/errors/catchError'
 import { games, seasons } from '@/db/schema'
 import { db } from '@/db'
+import { getToday } from '@/lib/utils/getToday'
 
 export const getDashboardData = createServerFn({
   method: 'GET',
 }).handler(async () => {
   try {
-    const today = new Date().toLocaleDateString('se-SV', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    })
+    const today = getToday()
 
     const todaysUnplayedGamesCount = await db.$count(
       games,

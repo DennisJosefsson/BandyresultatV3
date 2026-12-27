@@ -19,6 +19,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/base/ui/
 import { Checkbox } from '@/components/base/ui/checkbox'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
 import { Button } from '@/components/base/ui/button'
+import { getToday } from '@/lib/utils/getToday'
 import { useMetadataForm } from '../../../-hooks/useMetadataForm'
 const route = getRouteApi('/_layout/dashboard/season/$seasonId/metadata/')
 
@@ -26,12 +27,6 @@ type TeamSelection = Array<{
   value: string
   label: string
 }>
-
-const currDate = new Date().toLocaleDateString('se-SV', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
 
 const MetadataForm = () => {
   const teams = route.useLoaderData({
@@ -50,7 +45,7 @@ const MetadataForm = () => {
   })
 
   const buttonClick = () => {
-    form.setFieldValue('finalDate', currDate)
+    form.setFieldValue('finalDate', getToday())
     form.validateField('finalDate', 'blur')
   }
 
