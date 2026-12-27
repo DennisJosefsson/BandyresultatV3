@@ -8,6 +8,7 @@ import {
 } from '@/db/schema'
 import { catchError } from '@/lib/middlewares/errors/catchError'
 import type { TeamBaseWithTeamGameId } from '@/lib/types/team'
+import { getToday } from '@/lib/utils/getToday'
 import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
 import type { SQL } from 'drizzle-orm'
@@ -36,14 +37,7 @@ export const getUnplayedGames = createServerFn({
   )
   .handler(async ({ data: { today } }) => {
     try {
-      const currDate = new Date().toLocaleDateString(
-        'se-SV',
-        {
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-        },
-      )
+      const currDate = getToday()
 
       const unplayedGames = await db
         .select({

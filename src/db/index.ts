@@ -16,6 +16,8 @@ const prodConfig = {
   password: serverEnv.DB_PASSWORD,
   database: serverEnv.DB_NAME,
   ssl: { ca: serverEnv.PEM },
+  // Aiven's Free plan allows 20 connections in total.
+  max: 5,
 } satisfies PoolConfig
 
 const getDbConfig = (): PoolConfig => {

@@ -15,6 +15,7 @@ import {
   InputGroupInput,
 } from '@/components/base/ui/input-group'
 import type { InlineEditGame } from '@/lib/types/game'
+import { getToday } from '@/lib/utils/getToday'
 import type { Dispatch, SetStateAction } from 'react'
 import { useInledDateEditForm } from '../../-hooks/games/useInlineDateEditForm'
 import { useInlineEditGameForm } from '../../-hooks/games/useInlineEditGameForm'
@@ -30,12 +31,6 @@ type GamesListItemProps = {
   setEdit: Dispatch<SetStateAction<GameEdit>>
 }
 
-const currDate = new Date().toLocaleDateString('se-SV', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
-
 const GamesListItem = ({
   game,
   edit,
@@ -46,12 +41,12 @@ const GamesListItem = ({
   const dateForm = useInledDateEditForm({ game })
 
   const buttonClick = () => {
-    resultForm.setFieldValue('date', currDate)
+    resultForm.setFieldValue('date', getToday())
     resultForm.validateField('date', 'blur')
   }
 
   const dateFormButtonClick = () => {
-    dateForm.setFieldValue('date', currDate)
+    dateForm.setFieldValue('date', getToday())
     dateForm.validateField('date', 'blur')
   }
 

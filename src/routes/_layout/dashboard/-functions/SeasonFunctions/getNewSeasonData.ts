@@ -7,6 +7,7 @@ import {
   series,
   teamseasons,
 } from '@/db/schema'
+import { getToday } from '@/lib/utils/getToday'
 import { desc, inArray } from 'drizzle-orm'
 
 export async function getNewSeasonData() {
@@ -16,12 +17,13 @@ export async function getNewSeasonData() {
     .orderBy(desc(seasons.seasonId))
     .limit(2)
     .then((res) => {
-      const currYear = new Date().getFullYear()
-      const currMonth = new Date().getMonth()
+      const [currYear, currMonth] = getToday()
+        .split('-')
+        .map(Number)
       const secondYear = parseInt(res[0].year.split('/')[1])
       if (
         secondYear > currYear ||
-        (secondYear === currYear && currMonth < 4)
+        (secondYear === currYear && currMonth < 5)
       ) {
         throw new Error(
           'Du får vänta med att generera ny säsong!',

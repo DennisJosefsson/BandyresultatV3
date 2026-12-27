@@ -16,6 +16,7 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from '@/components/base/ui/input-group'
+import { getToday } from '@/lib/utils/getToday'
 import { getRouteApi } from '@tanstack/react-router'
 import { CopyIcon, XIcon } from 'lucide-react'
 import { useCopyToClipboard } from 'usehooks-ts'
@@ -24,12 +25,6 @@ import { useGeneratedScheduleForm } from '../../-hooks/games/useGeneratedSchedul
 const route = getRouteApi(
   '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/generateschedule',
 )
-
-const currDate = new Date().toLocaleDateString('se-SV', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
 
 const GenerateSchedule = () => {
   const [copiedText, copy] = useCopyToClipboard()
@@ -141,7 +136,7 @@ const GenerateSchedule = () => {
                                           variant="ghost"
                                           onClick={() =>
                                             subField.setValue(
-                                              currDate,
+                                              getToday(),
                                             )
                                           }
                                           aria-label="Lägg till dagens datum"

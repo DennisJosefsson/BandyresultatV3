@@ -25,10 +25,10 @@ vi.mock('@clerk/tanstack-react-start/server', async (importOriginal) => {
   }
 })
 
-// errorMiddleware does not wait for logError, so the real one could write to
-// the database after a test has ended.
-vi.mock('@/lib/middlewares/errors/logError', () => ({
-  logError: vi.fn(() => Promise.resolve(undefined)),
+// Expected errors should not be saved in the test database, and the real
+// function needs Start's request helpers.
+vi.mock('@/lib/middlewares/errors/insertError', () => ({
+  insertError: vi.fn(() => Promise.resolve([])),
 }))
 
 afterAll(async () => {
