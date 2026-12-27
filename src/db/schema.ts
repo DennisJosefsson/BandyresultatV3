@@ -1,4 +1,3 @@
-import { serverEnv } from '@/lib/env/serverEnv'
 import { relations, sql } from 'drizzle-orm'
 import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import {
@@ -902,10 +901,7 @@ export const competitionsRelations = relations(
   }),
 )
 
-const DB_PORT = serverEnv.DB_PORT
-const DB_USERNAME = serverEnv.DB_USERNAME
-const DB_NAME = serverEnv.DB_NAME
-
+// Only read by the site. pg_cron fills in its own defaults.
 export const cronSchema = pgSchema('cron')
 
 export const cronJob = cronSchema.table('job', {
@@ -913,9 +909,9 @@ export const cronJob = cronSchema.table('job', {
   schedule: text('schedule').notNull(),
   command: text('command').notNull(),
   nodeName: text('nodename').notNull().default('localhost'),
-  nodePort: integer('nodeport').notNull().default(DB_PORT),
-  database: text('database').notNull().default(DB_NAME),
-  userName: text('username').notNull().default(DB_USERNAME),
+  nodePort: integer('nodeport').notNull(),
+  database: text('database').notNull(),
+  userName: text('username').notNull(),
   active: boolean().notNull().default(true),
   jobName: text('jobname').unique(),
 })

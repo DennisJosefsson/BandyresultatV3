@@ -4,6 +4,7 @@ import {
   createMiddleware,
   createStart,
 } from '@tanstack/react-start'
+import { clientEnv } from './lib/env/clientEnv'
 import { error404Adapter } from './lib/middlewares/errors/404Error'
 import { compareRequestErrorAdapter } from './lib/middlewares/errors/CompareRequestError'
 import { databaseconnectionErrorAdapter } from './lib/middlewares/errors/ConnectionError'
@@ -35,6 +36,7 @@ export const startInstance = createStart(() => {
       csrfMiddleware,
       clerkMiddleware({
         secretKey: SECRET_KEY,
+        publishableKey: clientEnv.VITE_CLERK_PUBLISHABLE_KEY,
       }),
     ],
     serializationAdapters: [

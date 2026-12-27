@@ -1,10 +1,12 @@
-import { FastResponse } from 'srvx'
-import handler, { createServerEntry } from '@tanstack/react-start/server-entry'
+import handler from '@tanstack/react-start/server-entry'
+import { runWithRequestPool } from './db/requestPool'
 
-globalThis.Response = FastResponse
+type Env = {
+  HYPERDRIVE: { connectionString: string }
+}
 
-export default createServerEntry({
-  fetch(request) {
-    return handler.fetch(request)
+export default {
+  fetch(request: Request, env: Env) {
+    return runWithRequestPool(env.HYPERDRIVE.connectionString, () => handler.fetch(request))
   },
-})
+}

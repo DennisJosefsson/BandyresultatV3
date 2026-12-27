@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bandyresultat",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  // Only these are read from local env files, so that production settings
+  // there never reach the Worker.
+  "secrets": { "required": ["CLERK_SECRET_KEY"] },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // Replaced with the real ID in phase 3 of CLOUDFLARE-MIGRATION.md.
+      "id": "00000000000000000000000000000000",
+    },
+  ],
+}

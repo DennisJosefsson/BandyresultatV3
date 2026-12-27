@@ -2,13 +2,15 @@
 
 Version 3 of https://www.bandyresultat.se: game results, league tables and statistics from the Swedish bandy leagues, for men and women.
 
-Stack: React 19 (with React Compiler), TanStack Start/Router/Query/Table/Form, Drizzle on PostgreSQL 17, Clerk auth, Tailwind 4, Base UI components.
+Stack: React 19 (with React Compiler), TanStack Start/Router/Query/Table/Form, Drizzle on PostgreSQL 17, Clerk auth, Tailwind 4, Base UI components. Built for Cloudflare Workers, with Hyperdrive in front of the database. The move there is in progress, see `CLOUDFLARE-MIGRATION.md`.
 
 ## Safety
 
 - Never run the `*PRODUCTION` package scripts or anything in `.scripts/`. They act on remote servers over SSH.
 - Never read `.env.local` or `.env.production.local`. `.env.local` holds secrets, including production settings. For variable names, use `src/lib/env/`.
-- `src/db/index.ts` uses the `DB_DEVELOPMENT_URL` database when `NODE_ENV` is `development`, and a local test database when it is `test`. Any other mode uses the `DB_HOST` settings, so do not run the built app (`pnpm start`, `pnpm serve`). Use `pnpm dev`.
+- The app gets its database from the `HYPERDRIVE` binding. Locally, `vite.config.ts` points it to `DB_DEVELOPMENT_URL`, which must be a local database. Tests use `DB_TEST_URL`.
+- `secrets.required` in `wrangler.jsonc` limits what the Worker is given from local env files. Do not remove it, as `.env.local` also holds production settings. Do not set `remote` on a binding or turn on `remoteBindings`: that connects local development to production.
+- Never run `wrangler deploy`, or other `wrangler` commands that change something on Cloudflare, unless asked.
 - Ask before running any `db:*` or `database:*` script, except `database:test`. `database:dev` takes down and recreates the dev container.
 
 ## Commands
@@ -44,6 +46,7 @@ Tests sit next to the code they test, inside the `-functions` folders. Never put
 
 ## Conventions
 
+- A Worker cannot reuse a connection from another request. `src/server.ts` gives each request its own pool, and `db` forwards to it. Import `db` as usual, but never run a query when a file loads. Preparing one there is fine.
 - Data access goes through `createServerFn` with a Zod `.validator()`, `errorMiddleware`, and a `try`/`catch` that calls `catchError(error)`.
 - Every server function that changes data must also use `authMiddleware`. The dashboard route's `beforeLoad` check protects the page, not the server function.
 - Import Zod as `zd` from `@/lib/utils/zod`, which sets the Swedish locale.

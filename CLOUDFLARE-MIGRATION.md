@@ -1,6 +1,8 @@
 # Migration to Cloudflare Workers
 
-Written 2026-12-27. Phase 1 is done on the branch `workers-phase-1`, but not released to the old site yet.
+Written 2026-12-27. Phase 1 is merged. Phase 2 is written on the branch `cloudflare-workers`; the checks left are in 2.4.
+
+**Do not merge `cloudflare-workers` before phase 5.** It no longer builds for the old site, which must still be able to get fixes from `main`.
 
 ## Goal
 
@@ -60,7 +62,8 @@ Work on a branch, `cloudflare-workers`. Nothing is deployed.
 
 ### 2.1 Packages and config
 
-- Add `@cloudflare/vite-plugin` and `wrangler` as dev dependencies.
+- Add `@cloudflare/vite-plugin` and `wrangler` as dev dependencies. Use version 1 of the plugin. Version 2 does not read `wrangler.jsonc`, but a new config format that is still in beta.
+- `wrangler` needs Node 22.19 or later. `pnpm dev` and `pnpm build` have worked on 22.17, but the commands in phase 3 will not.
 - In `vite.config.ts`, replace `nitro()` with `cloudflare({ viteEnvironment: { name: 'ssr' } })`, placed before `tanstackStart()`. Leave `vitest.config.ts` alone; it is separate and does not use Nitro.
 - Add `wrangler.jsonc`:
   - `main`: `src/server.ts`
@@ -68,8 +71,8 @@ Work on a branch, `cloudflare-workers`. Nothing is deployed.
   - `compatibility_flags`: `["nodejs_compat"]`
   - a `hyperdrive` binding named `HYPERDRIVE`
   - `observability` enabled and `upload_source_maps` on
-  - `vars`: `NODE_ENV` set to `production`. `sharedEnv.ts` otherwise falls back to `development`.
-- Remove `nitro`, `srvx` and `dotenv`. Also remove `utf-8-validate` if nothing else needs it; the app does not import it.
+  - `secrets.required`: only `CLERK_SECRET_KEY`, see 2.3
+- Remove `nitro`, `srvx`, `dotenv` and the `start` script.
 
 ### 2.2 Database connection (the main change)
 
@@ -81,7 +84,7 @@ Solution: keep one `db`, but give Drizzle a stand-in client that forwards to the
 
 1. `src/server.ts` receives `env` in `fetch(request, env)`. It creates a small `Pool` (up to 5 connections) from `env.HYPERDRIVE.connectionString` and runs the request inside an `AsyncLocalStorage` holding that pool. The `FastResponse` override is removed.
 2. `src/db/index.ts` passes Drizzle a `Proxy` that forwards `query`, `connect` and `end` to the pool in the `AsyncLocalStorage`.
-3. In tests there is no Worker, so the proxy uses a pool built from `getTestDatabaseUrl`. In any other case without a request, it throws. It must never fall back to a real database.
+3. In tests there is no Worker, so the proxy uses a pool built from `DB_TEST_URL`. In any other case without a request, it throws. It must never fall back to a real database.
 
 Details that matter:
 
@@ -92,6 +95,7 @@ Details that matter:
 New tests:
 
 - a transaction that fails halfway leaves nothing behind
+- a transaction keeps its connection while other queries run
 - a prepared query created at load time works in two separate request contexts
 - two simultaneous request contexts use different pools
 - a query with no request context, outside tests, throws
@@ -103,25 +107,25 @@ The files that import `@/db` should not need changes.
 | Variable | Where it goes |
 | --- | --- |
 | `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `PEM` | Removed from the app. Stored in Hyperdrive. |
-| `DB_DEVELOPMENT_URL` | Local Hyperdrive connection string; still used by `drizzle.config.ts` |
+| `DB_DEVELOPMENT_URL` | Local Hyperdrive connection string, set by `vite.config.ts`. Must be a local database. Still used by `drizzle.config.ts` |
 | `DB_TEST_URL` | Unchanged |
 | `CLERK_SECRET_KEY` | Worker secret |
 | `VITE_*` | Build variables; they are compiled into the code |
 
-- Create `.dev.vars` with development values only, and a `.dev.vars.example` without values. **This must exist before the first start.** Without it, Cloudflare's tools can load `.env.local`, which contains production settings.
-- Add `.dev.vars*` to `.gitignore` (it is not ignored today), with an exception for the example file.
-- Point the local Hyperdrive binding to the dev database with `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`. Do not put the connection string in `wrangler.jsonc`, which is committed.
+- Cloudflare's tools read `.env.local`, which also contains production settings. `secrets.required` in `wrangler.jsonc` lets only the listed names through to the Worker. Tested with made-up values: the others were left out. No `.dev.vars` file is needed.
+- `NODE_ENV` does not need to be set on the Worker. The database no longer depends on it, and the build fills it in where errors are logged.
 - Update `serverEnv.ts`, `env.d.ts` and the dummy values in `vitest.config.ts` to match.
 
 ### 2.4 Check locally
 
-- [ ] `pnpm lint:types` and `pnpm test` pass.
-- [ ] `pnpm dev` works against the dev database: season tables, a playoff season, marathon table, team page, team comparison, search and maps.
-- [ ] Reload pages repeatedly and open several at once. Connection reuse errors show up on the second request, not the first.
-- [ ] As admin: save a game, edit it, delete it and refresh the views.
-- [ ] Cookies work: theme, favourite teams and sort order.
-- [ ] A forced error is saved in the `errors` table. Check that `getRequestIP()` still returns an address; if not, read the `CF-Connecting-IP` header.
-- [ ] The built app works in `vite preview`, also against the dev database. The Claude Code settings block `pnpm serve`, so Dennis runs this or changes the rule once the app no longer holds production settings.
+- [x] `pnpm lint:types` and `pnpm test` pass.
+- [x] `pnpm dev` works against the dev database: season tables, playoffs, marathon table, team page, team comparison, search and maps.
+- [x] The same pages load again, five at a time, without connection errors.
+- [x] Errors are saved in the `errors` table. `getRequestIP()` gave no address on Workers, so `insertError.ts` reads the `CF-Connecting-IP` header first.
+- [x] A production build works, and the browser files contain no database code.
+- [ ] As admin: save a game, edit it, delete it and refresh the views. Needs Dennis's login.
+- [x] The theme cookie works in the browser. Favourite teams and sort order use the same functions, but have not been tried.
+- [ ] The built app works in `pnpm serve`. The Claude Code settings block it, so Dennis runs this. It now uses the dev database too.
 
 **Done when:** everything above passes. **If it fails:** the branch is dropped and nothing else is affected.
 
@@ -199,7 +203,7 @@ npx wrangler hyperdrive create bandyresultat \
 
 ### 3.6 Deploy
 
-1. Put the Hyperdrive ID in `wrangler.jsonc`. The ID is not a secret.
+1. Replace the placeholder Hyperdrive ID in `wrangler.jsonc`. The ID is not a secret.
 2. Set `placement.host` in `wrangler.jsonc` to the Aiven host and port, so that the Worker runs near the database. This setting is experimental. A fixed `placement.region` is a poor fit, because Aiven can move a Free service to another cloud or region.
 3. Deploy, then set `CLERK_SECRET_KEY` with `wrangler secret put`.
 
@@ -249,7 +253,7 @@ Do not touch the `MX` or other mail records.
 
 ### After two to four stable weeks
 
-- Remove the old production deploy scripts from `package.json` and `.scripts/`, together with `npm-shrinkwrap.json` and the `start` script. Check whether the `dev` scripts are still needed.
+- Remove the old production deploy scripts from `package.json` and `.scripts/`, together with `npm-shrinkwrap.json`. Also remove `utf-8-validate` if nothing needs it; the app does not import it. Check whether the `dev` scripts are still needed.
 - Update the Safety and Commands sections of `CLAUDE.md`.
 - Remove the web hotel's address from Aiven's IP allowlist, if one is used. Raise Hyperdrive's connection limit from 5 to 10, which the old site's connections make room for.
 - Move email and anything else off the web hotel, then close it. The unused A or CNAME records can then be replaced by Custom Domains.

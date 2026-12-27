@@ -16,12 +16,6 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       CLERK_SECRET_KEY: 'unused',
-      DB_HOST: '127.0.0.1',
-      DB_PORT: '1',
-      DB_USERNAME: 'unused',
-      DB_PASSWORD: 'unused',
-      DB_NAME: 'unused',
-      PEM: 'dW51c2Vk',
       VITE_CLERK_PUBLISHABLE_KEY: 'unused',
       VITE_SITE_DEV_HOST: 'unused',
       VITE_SITE_PROD_URL: 'unused',

@@ -1,4 +1,4 @@
-import { getRequestIP } from '@tanstack/react-start/server'
+import { getRequestHeader, getRequestIP } from '@tanstack/react-start/server'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { errors } from '@/db/schema'
 import { db } from '@/db'
@@ -15,7 +15,8 @@ export const insertError = createServerOnlyFn(async (data: ErrorData) => {
     .insert(errors)
     .values({
       production: process.env.NODE_ENV === 'production',
-      origin: getRequestIP() ?? 'Ingen IP',
+      // Cloudflare passes the visitor's address in this header.
+      origin: getRequestHeader('cf-connecting-ip') ?? getRequestIP() ?? 'Ingen IP',
       ...data,
     })
     .returning()
