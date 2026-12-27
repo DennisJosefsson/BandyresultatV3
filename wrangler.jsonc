@@ -6,14 +6,18 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   "upload_source_maps": true,
+  // Only reachable through the routes. The production keys for Clerk do not
+  // work on workers.dev.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "dev.bandyresultat.se/*", "zone_name": "bandyresultat.se" }],
   // Only these are read from local env files, so that production settings
   // there never reach the Worker.
   "secrets": { "required": ["CLERK_SECRET_KEY"] },
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      // Replaced with the real ID in phase 3 of CLOUDFLARE-MIGRATION.md.
-      "id": "00000000000000000000000000000000",
+      "id": "ceda93fbb329464ea97208a39b32b0ba",
     },
   ],
 }

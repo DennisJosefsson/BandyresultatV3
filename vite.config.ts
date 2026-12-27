@@ -29,7 +29,11 @@ const config = defineConfig(({ command, mode, isPreview }) => {
         transform(code, id) {
           if (id.slice(-3) === '.md') {
             // For .md files, get the raw content
-            return `export default ${JSON.stringify(code)};`
+            return {
+              code: `export default ${JSON.stringify(code)};`,
+              // There is no source map, as there is no code to map to.
+              map: { mappings: '' },
+            }
           }
         },
       },

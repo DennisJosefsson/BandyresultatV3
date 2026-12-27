@@ -1,6 +1,6 @@
 # Migration to Cloudflare Workers
 
-Written 2026-12-27. Phase 1 is merged. Phase 2 is written on the branch `cloudflare-workers`; the checks left are in 2.4.
+Written 2026-12-27. Phases 1 and 2 are done; phase 2 is on the branch `cloudflare-workers`. Phase 3 is done: the Worker runs at `dev.bandyresultat.se` against the live database. Phase 4 is in progress.
 
 **Do not merge `cloudflare-workers` before phase 5.** It no longer builds for the old site, which must still be able to get fixes from `main`.
 
@@ -21,14 +21,14 @@ The old site keeps running until phase 5, and switching back stays possible unti
 ## Phase 0: Answers and accounts (Dennis)
 
 - [x] **Where is the production database hosted?** Aiven. It stays there.
-- [x] **Which Aiven plan is it on?** Free: 20 connections, 1 GB of storage, no SLA or support.
-- [ ] **How much of the 1 GB is used?** Shown in the Aiven console. The disk cannot be expanded on Free.
-- [ ] **Is the IP allowlist changed from the default** (Service settings > Actions > Set IP address allowlist)? The default, `0.0.0.0/0`, lets Hyperdrive in. Otherwise, add Cloudflare's ranges (https://www.cloudflare.com/ips/) and keep the web hotel's address until phase 6.
-- [ ] **Are the `bandyresultat.se` and `www` DNS records proxied** (orange cloud)? The switch in phase 5 relies on it.
-- [ ] **Is email for the domain on the web hotel?** If so, closing that account in phase 6 also closes the mailboxes.
-- [ ] Upgrade to Workers Paid (from $5/month). The free plan's 10 ms of CPU per request is tight for rendering large tables, and it caps Hyperdrive at 100,000 queries a day.
+- [x] **Which Aiven plan is it on?** Free: 20 connections, 1 GB of RAM, 5 GB of storage, no SLA or support.
+- [x] **How much storage is used?** 10.5% of 5 GB.
+- [x] **Is the IP allowlist changed from the default?** No, it is open to all, so Hyperdrive can connect.
+- [x] **Are the `bandyresultat.se` and `www` DNS records proxied?** Yes, and so is `dev.bandyresultat.se`, which has been used for staging.
+- [x] **Is email for the domain on the web hotel?** Yes, but it is hardly used and can be shut down.
+- [x] Upgrade to Workers Paid.
 
-Phases 1 and 2 do not depend on the open questions.
+The web hotel is paid until about the end of July 2027. **The domain name is registered through it too**, so it must be moved or renewed before that account is closed, see phase 6.
 
 ## Phase 1: Prepare the code, still on Node
 
@@ -123,9 +123,9 @@ The files that import `@/db` should not need changes.
 - [x] The same pages load again, five at a time, without connection errors.
 - [x] Errors are saved in the `errors` table. `getRequestIP()` gave no address on Workers, so `insertError.ts` reads the `CF-Connecting-IP` header first.
 - [x] A production build works, and the browser files contain no database code.
-- [ ] As admin: save a game, edit it, delete it and refresh the views. Needs Dennis's login.
+- [x] As admin: save a game, edit it, delete it and refresh the views. Done by Dennis.
 - [x] The theme cookie works in the browser. Favourite teams and sort order use the same functions, but have not been tried.
-- [ ] The built app works in `pnpm serve`. The Claude Code settings block it, so Dennis runs this. It now uses the dev database too.
+- [x] The built app works in `pnpm serve`. Done by Dennis.
 
 **Done when:** everything above passes. **If it fails:** the branch is dropped and nothing else is affected.
 
@@ -144,6 +144,8 @@ Dennis runs the commands that contain secrets, so that they stay out of chat and
 | Left for admin tools and spikes | 4 |
 
 **The Hyperdrive limit must be set.** On Workers Paid the default is 60, three times what Aiven Free allows in total. 5 is the lowest value Hyperdrive accepts, and the limit is soft, so it can briefly go over. Close Drizzle Studio and similar tools when they are not in use.
+
+**Stop the staging app for `dev.bandyresultat.se` on the web hotel first**, if it is running against Aiven. It would take up to 5 more connections, and there is no room for them.
 
 Five connections are shared by all visitors. A connection is only held while a query or transaction runs, so this should be enough for normal traffic. Slow queries and view refreshes hold theirs the longest. Phase 4 tests this.
 
@@ -203,23 +205,26 @@ npx wrangler hyperdrive create bandyresultat \
 
 ### 3.6 Deploy
 
-1. Replace the placeholder Hyperdrive ID in `wrangler.jsonc`. The ID is not a secret.
-2. Set `placement.host` in `wrangler.jsonc` to the Aiven host and port, so that the Worker runs near the database. This setting is experimental. A fixed `placement.region` is a poor fit, because Aiven can move a Free service to another cloud or region.
-3. Deploy, then set `CLERK_SECRET_KEY` with `wrangler secret put`.
+Steps 3.1 to 3.5 are done. The Hyperdrive ID is in `wrangler.jsonc`, along with a route for `dev.bandyresultat.se/*`. The `workers.dev` address and preview addresses are turned off.
+
+1. Set the secret first, since the deploy requires it: `pnpm exec wrangler secret put CLERK_SECRET_KEY`. Use the same production key as the live site. This also creates the Worker.
+2. `pnpm build`, then `pnpm exec wrangler deploy`.
+3. Only if pages are slow: set `placement.host` in `wrangler.jsonc` to the Aiven host and port, so that the Worker runs near the database. This setting is experimental, and it puts the address of the database in a public repository.
 
 **Done when:** one public page on the Worker shows data from Aiven, and the Aiven console shows a connection count within the budget.
 
 ## Phase 4: Test on a subdomain
 
-Use a new subdomain, such as `next.bandyresultat.se`, rather than the `workers.dev` address. Clerk's production keys are tied to the domain; subdomains are accepted by default, unless an allowlist is set in Clerk.
+Use `dev.bandyresultat.se`, the old staging address, rather than the `workers.dev` address. Its DNS record exists and is proxied, so a Worker route for `dev.bandyresultat.se/*` is enough. The 403 it gave before came from the web hotel, which the Worker replaces. Clerk's production keys are tied to the domain; subdomains are accepted by default, unless an allowlist is set in Clerk.
 
-Keep search engines away with a `noindex` header, or put the subdomain behind Cloudflare Access.
+`src/server.ts` adds a `noindex` header on this address. The site there is still open to anyone who knows the address.
 
 **This uses the live database.** Anything saved here changes the real site.
 
-- [ ] Compare the same pages on the old and new site: current season, a season with `mix`, one with parent series, one with `hasStatic`, and both men's and women's data.
-- [ ] Compare response times on the marathon table and team comparison.
-- [ ] Log in, and check that a signed-out visitor cannot reach the dashboard.
+- [x] Compare the same pages on the old and new site: current season, a season with `mix`, one with parent series, one with `hasStatic`, and both men's and women's data. The visible text was identical on all 35 pages.
+- [x] Compare response times. About the same as the old site, often slightly faster, so `placement` is not needed for now.
+- [x] Log in.
+- [ ] Check that a signed-out visitor cannot reach the dashboard.
 - [ ] Save one real result and refresh the views. Each refresh statement must finish within Hyperdrive's 60-second limit.
 - [ ] Look in the Worker logs for errors, CPU time and memory (limit 128 MB).
 - [ ] Check the number of connections in the Aiven console with both sites running, against the budget in 3.1.
@@ -232,11 +237,11 @@ Keep search engines away with a `noindex` header, or put the subdomain behind Cl
 Choose a day without matches.
 
 1. Merge the branch and deploy from `main`.
-2. Add Worker routes for `bandyresultat.se/*` and `www.bandyresultat.se/*`. Leave the DNS records unchanged. This requires that they are proxied.
+2. Add routes for `bandyresultat.se/*` and `www.bandyresultat.se/*` in `wrangler.jsonc`, next to the one for `dev`, and deploy. Leave the DNS records unchanged. This requires that they are proxied.
 3. Check the front page, a table, login and one saved result.
 4. Check that `www` and the bare domain behave as before, including any redirect the web hotel handles today.
 
-**To switch back:** delete the two routes. Traffic then goes to the old site again. Both use the same database, so no results are lost. For a bad release later on, use `wrangler rollback`. It does not undo database changes.
+**To switch back:** delete the two routes in the Cloudflare dashboard, and from `wrangler.jsonc` so that the next deploy does not add them again. Traffic then goes to the old site again. Both use the same database, so no results are lost. For a bad release later on, use `wrangler rollback`. It does not undo database changes.
 
 Do not touch the `MX` or other mail records.
 
@@ -256,7 +261,8 @@ Do not touch the `MX` or other mail records.
 - Remove the old production deploy scripts from `package.json` and `.scripts/`, together with `npm-shrinkwrap.json`. Also remove `utf-8-validate` if nothing needs it; the app does not import it. Check whether the `dev` scripts are still needed.
 - Update the Safety and Commands sections of `CLAUDE.md`.
 - Remove the web hotel's address from Aiven's IP allowlist, if one is used. Raise Hyperdrive's connection limit from 5 to 10, which the old site's connections make room for.
-- Move email and anything else off the web hotel, then close it. The unused A or CNAME records can then be replaced by Custom Domains.
+- Before the web hotel account ends (about the end of July 2027), transfer the `bandyresultat.se` registration to another registrar. If the domain lapses, the site goes down whatever hosts it. The DNS stays at Cloudflare, so the name servers must remain the same.
+- Save anything worth keeping from the mailboxes, then close the web hotel. The unused A or CNAME records can then be replaced by Custom Domains.
 - Consider turning on Hyperdrive caching for public pages, with a second uncached binding for the dashboard.
 - Delete this file.
 
@@ -268,7 +274,8 @@ Do not touch the `MX` or other mail records.
 | Production settings loaded during local work | `.dev.vars` before the first start; production settings removed from the app |
 | Aiven runs out of connections | Connection budget in 3.1, check in phase 4. If it is not enough: turn on Hyperdrive caching for public pages, then consider a larger plan |
 | Aiven powers off the Free service for inactivity | Aiven sends a notification first, and it can be started again in the console. Unlikely while the site has visitors, but make sure the emails are read |
-| The 1 GB disk fills up | Check usage in phase 0 and now and then afterwards |
+| The 5 GB disk fills up | 10.5% used in December 2026. Check now and then |
+| The domain registration ends with the web hotel account | Transfer it to another registrar first, see phase 6 |
 | Aiven rotates its CA and Hyperdrive stops trusting it | Update the certificate when Aiven announces a rotation, see 3.4 |
 | Clerk rejects the test address | Subdomain instead of `workers.dev` |
 | Something fails after the switch | Delete the routes; the old site is still running |
