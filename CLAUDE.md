@@ -15,7 +15,7 @@ Stack: React 19 (with React Compiler), TanStack Start/Router/Query/Table/Form, D
 
 ## Commands
 
-Use pnpm. `npm-shrinkwrap.json` is only for the deploy scripts; do not update it unless asked.
+Use pnpm. Its version is pinned in `package.json` and the Node version in `.nvmrc`; Cloudflare builds with the same ones.
 
 - `pnpm dev`: dev server on port 3000
 - `pnpm lint:types`: lint and type check. Run this after every change; it passes on a clean checkout.

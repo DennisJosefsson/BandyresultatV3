@@ -1,8 +1,6 @@
 # Migration to Cloudflare Workers
 
-Written 2026-12-27. Phases 1 and 2 are done; phase 2 is on the branch `cloudflare-workers`. Phase 3 is done: the Worker runs at `dev.bandyresultat.se` against the live database. Phase 4 is in progress.
-
-**Do not merge `cloudflare-workers` before phase 5.** It no longer builds for the old site, which must still be able to get fixes from `main`.
+Written 2026-12-27. Phases 1 to 5 are done: the live site has run on Workers since 2026-12-28. Phase 6 remains. The old site is still running, so that it is possible to switch back, but `main` no longer builds for it.
 
 ## Goal
 
@@ -241,13 +239,15 @@ Choose a day without matches.
 
 - [x] Turn on Always Use HTTPS in Cloudflare. The web hotel redirected `http://` to `https://`, and the Worker does not.
 
-On the day:
+Done on 2026-12-28:
 
-1. Merge the pull request, switch to `main`, pull and run `pnpm install`.
-2. Run `pnpm build` and then `pnpm exec wrangler deploy`. The output should list all three routes.
-3. Check the front page, a table, login and one saved result.
-4. Check that both `www` and the bare domain work. Neither redirects to the other, the same as before.
-5. Leave the old site running, so that it is possible to switch back.
+- [x] Merge the pull request, build from `main` and deploy.
+- [x] Compare the live site with copies of the old one, saved just before the switch. The visible text was identical on all 35 pages, and the median response time was 0.44 seconds, compared with 0.58 before.
+- [x] Check that both `www` and the bare domain work. Neither redirects to the other, the same as before.
+- [ ] Log in on the live site.
+- [ ] Watch the error list and the Worker logs for a few days.
+
+Leave the old site running, so that it is possible to switch back.
 
 **To switch back:** delete the two routes in the Cloudflare dashboard, and from `wrangler.jsonc` so that the next deploy does not add them again. Traffic then goes to the old site again. Both use the same database, so no results are lost. For a bad release later on, use `wrangler rollback`. It does not undo database changes.
 
@@ -257,16 +257,20 @@ Do not touch the `MX` or other mail records.
 
 ### Workers Builds
 
-- Connect the GitHub repository to the Worker. The name must match `name` in `wrangler.jsonc`.
-- Build command: `pnpm build`. Deploy command: `npx wrangler deploy`.
-- Add the `VITE_*` values as build variables.
-- Pin pnpm with `packageManager` in `package.json`, and Node with `.nvmrc`. Otherwise the build uses Cloudflare's default versions.
-- Leave builds for other branches off at first. A preview would use the live database.
-- The database tests need PostgreSQL, so run them locally before pushing, or add a GitHub Actions workflow later.
+Once this is connected, every push to `main` releases the live site.
+
+- [x] Pin pnpm with `packageManager` in `package.json`, and Node with `.nvmrc`. Otherwise the build uses Cloudflare's default versions. Update them together with the local versions.
+- [ ] Connect the GitHub repository to the Worker `bandyresultat`, with `main` as the production branch.
+- [ ] Leave builds for other branches off. A preview would use the live database.
+- [ ] Build command: `pnpm test:unit && pnpm build`, which also lints and checks types. Deploy command: `pnpm exec wrangler deploy`.
+- [ ] Add these build variables, with the same values as in the local production build: `VITE_CLERK_PUBLISHABLE_KEY` (the production key, `pk_live_`), `VITE_SITE_DEV_HOST`, `VITE_SITE_PROD_URL` and `VITE_IMG_CDN`. The build does not fail if one is missing, but the site does.
+- [x] Remove `npm-shrinkwrap.json`, so that `pnpm-lock.yaml` is the only lockfile. Cloudflare chooses the package manager from the lockfile and installs the packages before the build command.
+- `CLERK_SECRET_KEY` is already stored on the Worker and is not needed in the build.
+- The database tests need PostgreSQL and do not run in the build. Run `pnpm test` locally before merging. GitHub Actions is not needed, but could run them later.
 
 ### After two to four stable weeks
 
-- Remove the old production deploy scripts from `package.json` and `.scripts/`, together with `npm-shrinkwrap.json`. Also remove `utf-8-validate` if nothing needs it; the app does not import it. Check whether the `dev` scripts are still needed.
+- Remove the old production deploy scripts from `package.json` and `.scripts/`. Also remove `utf-8-validate` if nothing needs it; the app does not import it. Check whether the `dev` scripts are still needed.
 - Update the Safety and Commands sections of `CLAUDE.md`.
 - Remove the web hotel's address from Aiven's IP allowlist, if one is used. Raise Hyperdrive's connection limit from 5 to 10, which the old site's connections make room for.
 - Before the web hotel account ends (about the end of July 2027), transfer the `bandyresultat.se` registration to another registrar. If the domain lapses, the site goes down whatever hosts it. The DNS stays at Cloudflare, so the name servers must remain the same.
