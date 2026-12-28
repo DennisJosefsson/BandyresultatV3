@@ -1,12 +1,12 @@
 # Migration to Cloudflare Workers
 
-Written 2026-12-27. Phases 1 to 5 are done: the live site has run on Workers since 2026-12-28. Phase 6 remains. The old site is still running, so that it is possible to switch back, but `main` no longer builds for it.
+Written 2026-12-27. Phases 1 to 5 are done: the live site has run on Workers since 2026-12-28. Since the same day, Cloudflare builds and releases every push to `main`. The cleanup in phase 6 remains. The old site is still running, so that it is possible to switch back, but `main` no longer builds for it.
 
 ## Goal
 
 Run the site on Cloudflare Workers, deployed by a push to GitHub, so that changing packages needs no manual work on a server. PostgreSQL, the R2 images and Clerk stay where they are.
 
-| Part | Today | After |
+| Part | Before | After |
 | --- | --- | --- |
 | App | Node app on the web hotel, built with Nitro | Worker, built with `@cloudflare/vite-plugin` |
 | Database | Aiven for PostgreSQL (Free plan), direct `pg` pool | Same Aiven database, through Hyperdrive |
@@ -14,7 +14,7 @@ Run the site on Cloudflare Workers, deployed by a push to GitHub, so that changi
 | Login | Clerk | Unchanged |
 | Deploy | Scripts over SSH, `npm-shrinkwrap.json` | Workers Builds, from `main` |
 
-The old site keeps running until phase 5, and switching back stays possible until phase 6.
+Switching back stays possible until the cleanup in phase 6.
 
 ## Phase 0: Answers and accounts (Dennis)
 
@@ -235,7 +235,7 @@ Use `dev.bandyresultat.se`, the old staging address, rather than the `workers.de
 
 Choose a day without matches.
 
-`wrangler.jsonc` has routes for `bandyresultat.se/*` and `www.bandyresultat.se/*` next to the one for `dev`. **Any deploy with them moves the live site**, so do not deploy before the chosen day. The DNS records are proxied and stay unchanged.
+`wrangler.jsonc` has routes for `bandyresultat.se/*` and `www.bandyresultat.se/*` next to the one for `dev`. The DNS records are proxied and stay unchanged.
 
 - [x] Turn on Always Use HTTPS in Cloudflare. The web hotel redirected `http://` to `https://`, and the Worker does not.
 
@@ -257,13 +257,13 @@ Do not touch the `MX` or other mail records.
 
 ### Workers Builds
 
-Once this is connected, every push to `main` releases the live site.
+Connected on 2026-12-28. **Every push to `main` releases the live site.** The first build and deploy took 53 seconds, and all 35 compared pages were unchanged.
 
 - [x] Pin pnpm with `packageManager` in `package.json`, and Node with `.nvmrc`. Otherwise the build uses Cloudflare's default versions. Update them together with the local versions.
-- [ ] Connect the GitHub repository to the Worker `bandyresultat`, with `main` as the production branch.
+- [x] Connect the GitHub repository to the Worker `bandyresultat`, with `main` as the production branch.
 - [ ] Leave builds for other branches off. A preview would use the live database.
 - [ ] Build command: `pnpm test:unit && pnpm build`, which also lints and checks types. Deploy command: `pnpm exec wrangler deploy`.
-- [ ] Add these build variables, with the same values as in the local production build: `VITE_CLERK_PUBLISHABLE_KEY` (the production key, `pk_live_`), `VITE_SITE_DEV_HOST`, `VITE_SITE_PROD_URL` and `VITE_IMG_CDN`. The build does not fail if one is missing, but the site does.
+- [x] Add these build variables, with the same values as in the local production build: `VITE_CLERK_PUBLISHABLE_KEY` (the production key, `pk_live_`), `VITE_SITE_DEV_HOST`, `VITE_SITE_PROD_URL` and `VITE_IMG_CDN`. The build does not fail if one is missing, but the site does.
 - [x] Remove `npm-shrinkwrap.json`, so that `pnpm-lock.yaml` is the only lockfile. Cloudflare chooses the package manager from the lockfile and installs the packages before the build command.
 - `CLERK_SECRET_KEY` is already stored on the Worker and is not needed in the build.
 - The database tests need PostgreSQL and do not run in the build. Run `pnpm test` locally before merging. GitHub Actions is not needed, but could run them later.
@@ -271,7 +271,7 @@ Once this is connected, every push to `main` releases the live site.
 ### After two to four stable weeks
 
 - Remove the old production deploy scripts from `package.json` and `.scripts/`. Also remove `utf-8-validate` if nothing needs it; the app does not import it. Check whether the `dev` scripts are still needed.
-- Update the Safety and Commands sections of `CLAUDE.md`.
+- Remove the rule about those scripts from `CLAUDE.md`, and the reference to this file.
 - Remove the web hotel's address from Aiven's IP allowlist, if one is used. Raise Hyperdrive's connection limit from 5 to 10, which the old site's connections make room for.
 - Before the web hotel account ends (about the end of July 2027), transfer the `bandyresultat.se` registration to another registrar. If the domain lapses, the site goes down whatever hosts it. The DNS stays at Cloudflare, so the name servers must remain the same.
 - Save anything worth keeping from the mailboxes, then close the web hotel. The unused A or CNAME records can then be replaced by Custom Domains.
@@ -283,7 +283,7 @@ Once this is connected, every push to `main` releases the live site.
 | Risk | How it is handled |
 | --- | --- |
 | Transactions silently split across connections | The `instanceof Pool` requirement and rollback tests in 2.2 |
-| Production settings loaded during local work | `.dev.vars` before the first start; production settings removed from the app |
+| Production settings loaded during local work | `secrets.required` in `wrangler.jsonc` lets only the listed names through; production settings removed from the app |
 | Aiven runs out of connections | Connection budget in 3.1, check in phase 4. If it is not enough: turn on Hyperdrive caching for public pages, then consider a larger plan |
 | Aiven powers off the Free service for inactivity | Aiven sends a notification first, and it can be started again in the console. Unlikely while the site has visitors, but make sure the emails are read |
 | The 5 GB disk fills up | 10.5% used in December 2026. Check now and then |
