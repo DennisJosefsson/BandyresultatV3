@@ -1,143 +1,65 @@
-import { db } from '@/db'
-import { errors } from '@/db/schema'
-import { authMiddleware } from '@/lib/middlewares/auth/authMiddleware'
-import { catchError } from '@/lib/middlewares/errors/catchError'
-import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
+import { and, count, desc, eq, max, sql } from 'drizzle-orm'
 import { createServerFn } from '@tanstack/react-start'
-import { and, desc, eq, getTableColumns } from 'drizzle-orm'
+import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
+import { catchError } from '@/lib/middlewares/errors/catchError'
+import { authMiddleware } from '@/lib/middlewares/auth/authMiddleware'
+import { errors } from '@/db/schema'
+import { db } from '@/db'
+import { errorGroup, getLoggedAt } from './errorGroup'
 
-type BandyError = typeof errors.$inferSelect
+export type ErrorGroup = Awaited<ReturnType<typeof getErrorGroups>>[number]
 
-type ErrorReturn =
-  | {
-      production: {
-        backend: {
-          errors: Array<BandyError>
-          count: number
-        }
-        frontend: {
-          errors: Array<BandyError>
-          count: number
-        }
-      }
-      development: {
-        backend: {
-          errors: Array<BandyError>
-          count: number
-        }
-        frontend: {
-          errors: Array<BandyError>
-          count: number
-        }
-      }
-    }
-  | undefined
-
+/** The latest groups of equal production errors, and the newest error in each. */
 export const getErrors = createServerFn({
   method: 'GET',
 })
   .middleware([authMiddleware, errorMiddleware])
-  .handler(async (): Promise<ErrorReturn> => {
+  .handler(async () => {
     try {
-      const backendProduction = await db
-        .select({ ...getTableColumns(errors) })
-        .from(errors)
-        .where(
-          and(
-            eq(errors.backend, true),
-            eq(errors.production, true),
-          ),
-        )
-        .orderBy(desc(errors.errorId))
-        .limit(10)
-      const frontendProduction = await db
-        .select({ ...getTableColumns(errors) })
-        .from(errors)
-        .where(
-          and(
-            eq(errors.backend, false),
-            eq(errors.production, true),
-          ),
-        )
-        .orderBy(desc(errors.errorId))
-        .limit(10)
+      const backend = await getErrorGroups({ backend: true })
+      const frontend = await getErrorGroups({ backend: false })
 
-      const backendDevelopment = await db
-        .select({ ...getTableColumns(errors) })
-        .from(errors)
-        .where(
-          and(
-            eq(errors.backend, true),
-            eq(errors.production, false),
-          ),
-        )
-        .orderBy(desc(errors.errorId))
-        .limit(10)
-      const frontendDevelopment = await db
-        .select({ ...getTableColumns(errors) })
-        .from(errors)
-        .where(
-          and(
-            eq(errors.backend, false),
-            eq(errors.production, false),
-          ),
-        )
-        .orderBy(desc(errors.errorId))
-        .limit(10)
-
-      const backendProductionCount = await db.$count(
+      const lastWeekCount = await db.$count(
         errors,
-        and(
-          eq(errors.backend, true),
-          eq(errors.production, true),
-        ),
-      )
-      const frontendProductionCount = await db.$count(
-        errors,
-        and(
-          eq(errors.backend, false),
-          eq(errors.production, true),
-        ),
+        and(eq(errors.production, true), sql`${errors.createdAt} > now() - interval '7 days'`),
       )
 
-      const backendDevelopmentCount = await db.$count(
-        errors,
-        and(
-          eq(errors.backend, true),
-          eq(errors.production, false),
-        ),
-      )
-      const frontendDevelopmentCount = await db.$count(
-        errors,
-        and(
-          eq(errors.backend, false),
-          eq(errors.production, false),
-        ),
-      )
-
-      return {
-        production: {
-          backend: {
-            errors: backendProduction,
-            count: backendProductionCount,
-          },
-          frontend: {
-            errors: frontendProduction,
-            count: frontendProductionCount,
-          },
-        },
-        development: {
-          backend: {
-            errors: backendDevelopment,
-            count: backendDevelopmentCount,
-          },
-          frontend: {
-            errors: frontendDevelopment,
-            count: frontendDevelopmentCount,
-          },
-        },
-      }
+      return { backend, frontend, lastWeekCount }
     } catch (error) {
       catchError(error)
     }
   })
+
+async function getErrorGroups({ backend }: { backend: boolean }) {
+  const groups = db.$with('groups').as(
+    db
+      .select({
+        latestId: max(errors.errorId).as('latest_id'),
+        count: count().as('count'),
+      })
+      .from(errors)
+      .where(and(eq(errors.production, true), eq(errors.backend, backend)))
+      .groupBy(errors.name, errorGroup),
+  )
+
+  const rows = await db
+    .with(groups)
+    .select({
+      errorId: errors.errorId,
+      name: errors.name,
+      message: errorGroup,
+      createdAt: errors.createdAt,
+      date: errors.date,
+      count: groups.count,
+    })
+    .from(errors)
+    .innerJoin(groups, eq(groups.latestId, errors.errorId))
+    .orderBy(desc(errors.errorId))
+    .limit(10)
+
+  return rows.map(({ createdAt, date, ...row }) => ({
+    ...row,
+    backend,
+    loggedAt: getLoggedAt({ createdAt, date }),
+  }))
+}
