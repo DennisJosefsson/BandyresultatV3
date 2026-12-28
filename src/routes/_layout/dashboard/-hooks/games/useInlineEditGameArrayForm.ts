@@ -1,77 +1,76 @@
-import type { zd } from '@/lib/utils/zod'
 import {
   revalidateLogic,
   useForm,
 } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
-import {
-  getRouteApi,
-  useRouter,
-} from '@tanstack/react-router'
+import { useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import {
-  gameEditArray,
-  updateGameArrayResult,
-} from '../../-functions/GameFunctions/updateGameArrayResult'
-
-const route = getRouteApi('/_layout/dashboard/games/$today')
+  getChangedRows,
+  getRowErrors,
+  toResultRow,
+} from '../../-functions/GameFunctions/resultRows'
+import type { UnplayedGame } from '../../-functions/GameFunctions/resultRows'
+import { updateGameArrayResult } from '../../-functions/GameFunctions/updateGameArrayResult'
 
 type Data = Awaited<
   ReturnType<typeof updateGameArrayResult>
 >
 
-export const useInlineEditGameArrayForm = () => {
+/**
+ * Results for several games. Only the rows that have been changed are checked
+ * and sent, so the others can be left empty.
+ */
+export const useInlineEditGameArrayForm = (
+  games: Array<UnplayedGame>,
+) => {
   const router = useRouter()
-  const values = route.useLoaderData()
-  const navigate = route.useNavigate()
   const mutation = useMutation({
     mutationFn: updateGameArrayResult,
     onSuccess: (data) => onSuccessSubmit(data),
     onError: (error) => onErrorFunction(error),
   })
 
-  const defaultValues: zd.input<typeof gameEditArray> = {
-    gameArray: values.map((gameObject) => {
-      return {
-        gameId: gameObject.gameId,
-        result: gameObject.result ?? '',
-        halftimeResult: gameObject.halftimeResult ?? '',
-        date: gameObject.date,
-        women: gameObject.women,
-        homeTeamId: gameObject.homeTeamId,
-        awayTeamId: gameObject.awayTeamId,
-        penalties: gameObject.penalties ?? false,
-        extraTime: gameObject.extraTime ?? false,
-        otResult: gameObject.otResult ?? '',
-        homeTeamGameId: gameObject.home.teamGameId,
-        awayTeamGameId: gameObject.away.teamGameId,
-      }
-    }),
-  }
+  const defaultValues = { gameArray: games.map(toResultRow) }
 
   const form = useForm({
     defaultValues,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: gameEditArray },
+    validators: {
+      onDynamic: ({ value }) => {
+        const fields = getRowErrors(
+          value.gameArray,
+          defaultValues.gameArray,
+        )
+        return Object.keys(fields).length > 0
+          ? { fields }
+          : undefined
+      },
+    },
     onSubmit: ({ value }) =>
-      mutation.mutateAsync({ data: value }),
+      mutation.mutateAsync({
+        data: {
+          gameArray: getChangedRows(
+            value.gameArray,
+            defaultValues.gameArray,
+          ).map(({ row }) => row),
+        },
+      }),
   })
 
   const onSuccessSubmit = (data: Data) => {
+    // The dashboard route has the number of games in the menu.
     router.invalidate({
-      filter: (route2) =>
-        route2.routeId ===
-        '/_layout/dashboard/games/$today',
+      filter: (route) =>
+        route.routeId ===
+          '/_layout/dashboard/games/$today' ||
+        route.routeId === '/_layout/dashboard',
     })
     if (!data) {
       toast.success('Okänt fel.')
     } else {
       toast.success(data.message)
     }
-    navigate({
-      to: '/dashboard',
-      search: (prev) => ({ ...prev }),
-    })
   }
 
   const onErrorFunction = (error: unknown) => {
