@@ -1,12 +1,13 @@
 import { Client } from 'pg'
-import { getTestDatabaseUrl } from '@/lib/env/getTestDatabaseUrl'
+import { getLocalDatabaseUrl } from '@/lib/env/getLocalDatabaseUrl'
 
 /** Must match the testDatabase service in docker-compose.yml. */
 const SERVER_URL = 'postgresql://test:test@127.0.0.1:6666'
 
 export const TEMPLATE_DATABASE = 'bandy_template'
 
-export const databaseUrl = (database: string) => getTestDatabaseUrl(`${SERVER_URL}/${database}`)
+export const databaseUrl = (database: string) =>
+  getLocalDatabaseUrl('DB_TEST_URL', `${SERVER_URL}/${database}`)
 
 export const withClient = async <T>(
   database: string,

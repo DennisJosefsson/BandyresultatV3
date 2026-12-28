@@ -23,7 +23,6 @@ interface ImportMeta {
 declare global {
   namespace NodeJS {
     interface ProcessEnv {
-      readonly DB_PRODUCTION_URL: string
       readonly DB_DEVELOPMENT_URL: string
       DB_TEST_URL?: string
       readonly NODE_ENV:
@@ -31,12 +30,6 @@ declare global {
         | 'production'
         | 'test'
       readonly CLERK_SECRET_KEY: string
-      readonly PEM: string
-      readonly DB_HOST: string
-      readonly DB_NAME: string
-      readonly DB_PASSWORD: string
-      readonly DB_USERNAME: string
-      readonly DB_PORT: string
     }
   }
 }

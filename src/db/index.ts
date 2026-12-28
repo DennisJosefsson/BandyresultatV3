@@ -1,37 +1,41 @@
-import type { PoolConfig } from 'pg'
 import { Pool } from 'pg'
 import { drizzle } from 'drizzle-orm/node-postgres'
-import { config } from 'dotenv'
 import { sharedEnv } from '@/lib/env/sharedEnv.ts'
 import { serverEnv } from '@/lib/env/serverEnv.ts'
-import { getTestDatabaseUrl } from '@/lib/env/getTestDatabaseUrl.ts'
+import { getLocalDatabaseUrl } from '@/lib/env/getLocalDatabaseUrl.ts'
 import * as schema from './schema.ts'
+import { getRequestPool } from './requestPool.ts'
 
-config()
+let testPool: Pool | undefined
 
-const prodConfig = {
-  host: serverEnv.DB_HOST,
-  port: serverEnv.DB_PORT,
-  user: serverEnv.DB_USERNAME,
-  password: serverEnv.DB_PASSWORD,
-  database: serverEnv.DB_NAME,
-  ssl: { ca: serverEnv.PEM },
-  // Aiven's Free plan allows 20 connections in total.
-  max: 5,
-} satisfies PoolConfig
+const getPool = () => {
+  const pool = getRequestPool()
+  if (pool) return pool
 
-const getDbConfig = (): PoolConfig => {
-  switch (sharedEnv.NODE_ENV) {
-    case 'development':
-      return { connectionString: serverEnv.DB_DEVELOPMENT_URL }
-    case 'test':
-      return {
-        connectionString: getTestDatabaseUrl(serverEnv.DB_TEST_URL),
-      }
-    default:
-      return prodConfig
+  if (sharedEnv.NODE_ENV === 'test') {
+    testPool ??= new Pool({
+      connectionString: getLocalDatabaseUrl('DB_TEST_URL', serverEnv.DB_TEST_URL),
+    })
+    return testPool
   }
+
+  throw new Error('The database can only be used during a request.')
 }
 
-const pool = new Pool(getDbConfig())
-export const db = drizzle(pool, { schema })
+/**
+ * Forwards to the pool of the current request. Prepared queries are created
+ * when their file loads and keep the client they were given, so `db` needs
+ * one client that works in every request.
+ *
+ * It must be an instance of Pool. Drizzle checks that before a transaction,
+ * and would otherwise spread its queries over several connections.
+ */
+const client = new Proxy(Object.create(Pool.prototype) as Pool, {
+  get: (_target, property) => {
+    const pool = getPool()
+    const value: unknown = Reflect.get(pool, property, pool)
+    return typeof value === 'function' ? value.bind(pool) : value
+  },
+})
+
+export const db = drizzle({ client, schema })
