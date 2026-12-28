@@ -1,3 +1,9 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+# A team selection in the URL does not change these pages in any way that
+# matters to a crawler, but gives each of them a new URL per pair of teams.
+# /teams/compare is left out on purpose, as its content depends on the selection.
+Disallow: /teams?*teamArray=
+Disallow: /teams/list?*teamArray=
+Disallow: /teams/map?*teamArray=
+Disallow: /teams/*/*teamArray=
