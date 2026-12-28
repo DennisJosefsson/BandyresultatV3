@@ -1,7 +1,21 @@
 import { Button } from '@/components/base/ui/button'
-import { Datum } from '@/components/Common/Date'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/base/ui/card'
+import { DateTime } from '@/components/Common/Date'
 import { zd } from '@/lib/utils/zod'
 import { createFileRoute } from '@tanstack/react-router'
+import {
+  ArrowLeftIcon,
+  CheckIcon,
+  CopyIcon,
+} from 'lucide-react'
+import type { ReactNode } from 'react'
+import { useCopyToClipboard } from 'usehooks-ts'
 import { getSingleError } from '../-functions/ErrorFunctions/getSingleError'
 
 export const Route = createFileRoute(
@@ -29,44 +43,173 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
   const data = Route.useLoaderData()
-  if (data.status === 404) {
-    return (
-      <div className="flex flex-row mt-4 justify-center text-sm">
-        {data.message}
-      </div>
-    )
-  }
-  return (
-    <div className="flex flex-col gap-1 text-sm">
-      <span>
-        {data.error.createdAt ? (
-          <Datum>{data.error.createdAt}</Datum>
-        ) : (
-          <Datum>{data.error.date}</Datum>
-        )}
-      </span>
-      <span>{data.error.name}</span>
-      <span>{data.error.message}</span>
-      <span>
-        {data.error.production === true
-          ? 'Production'
-          : 'Development'}
-      </span>
-      <span>
-        {data.error.backend === true
-          ? 'Backend'
-          : 'Frontend'}
-      </span>
-      <span>{data.error.origin}</span>
-      <span>{data.error.body}</span>
 
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-4 py-2">
       <Route.Link
         to="/dashboard"
         search={(prev) => ({ ...prev })}
-        className="mt-4"
+        className="flex w-fit flex-row items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <Button>Tillbaka</Button>
+        <ArrowLeftIcon
+          className="size-4"
+          aria-hidden="true"
+        />
+        Alla fel
       </Route.Link>
+      {data.status === 404 ? (
+        <p className="mt-4 text-center text-sm">
+          {data.message}
+        </p>
+      ) : (
+        <ErrorDetails
+          key={data.error.errorId}
+          error={data.error}
+          similar={data.similar}
+        />
+      )}
     </div>
+  )
+}
+
+type ErrorData = Extract<
+  Awaited<ReturnType<typeof getSingleError>>,
+  { status: 200 }
+>
+
+function ErrorDetails({
+  error,
+  similar,
+}: Pick<ErrorData, 'error' | 'similar'>) {
+  // Failed queries put all their SQL in the message.
+  const isLong = (error.message?.length ?? 0) > 200
+
+  return (
+    <>
+      <Card>
+        <CardContent>
+          <span className="text-sm text-muted-foreground">
+            {error.name}
+          </span>
+          <h1 className="line-clamp-3 text-lg/snug font-semibold wrap-anywhere">
+            {error.message}
+          </h1>
+        </CardContent>
+        <CardContent>
+          <dl className="grid grid-cols-1 gap-4 border-t pt-4 text-sm sm:grid-cols-3">
+            <Fact title="Tidpunkt">
+              <DateTime seconds>{error.loggedAt}</DateTime>
+            </Fact>
+            <Fact title="Källa">
+              {error.backend ? 'Backend' : 'Frontend'}
+            </Fact>
+            <Fact title="Ursprung">
+              {error.origin?.trim() || 'Saknas'}
+            </Fact>
+          </dl>
+        </CardContent>
+      </Card>
+
+      {isLong ? (
+        <TextBlock
+          title="Hela meddelandet"
+          text={error.message}
+        />
+      ) : null}
+      <TextBlock title="Stack trace" text={error.body} />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-semibold">Samma fel</CardTitle>
+          <CardAction className="text-muted-foreground">
+            {similar.count === 1
+              ? '1 gång till'
+              : `${similar.count} gånger till`}
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          {similar.count === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Felet har bara loggats en gång.
+            </p>
+          ) : (
+            <ul className="divide-y text-sm tabular-nums">
+              {similar.latest.map((other) => (
+                <li key={other.errorId}>
+                  <Route.Link
+                    to="/dashboard/$errorId"
+                    params={{ errorId: other.errorId }}
+                    search={(prev) => ({ ...prev })}
+                    className="block py-2 hover:bg-muted"
+                  >
+                    <DateTime seconds>
+                      {other.loggedAt}
+                    </DateTime>
+                  </Route.Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </>
+  )
+}
+
+function Fact({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">
+        {title}
+      </dt>
+      <dd className="wrap-anywhere">{children}</dd>
+    </div>
+  )
+}
+
+function TextBlock({
+  title,
+  text,
+}: {
+  title: string
+  text: string | null
+}) {
+  const [copiedText, copy] = useCopyToClipboard()
+  const content = text?.trim()
+
+  return (
+    <Card>
+      <CardHeader className="items-center">
+        <CardTitle className="text-base font-semibold">{title}</CardTitle>
+        {content ? (
+          <CardAction>
+            <Button
+              variant="outline"
+              onClick={() => copy(content)}
+            >
+              {copiedText ? <CheckIcon /> : <CopyIcon />}
+              {copiedText ? 'Kopierad' : 'Kopiera'}
+            </Button>
+          </CardAction>
+        ) : null}
+      </CardHeader>
+      <CardContent>
+        {content ? (
+          <pre className="max-h-128 overflow-y-auto bg-muted p-3 font-mono text-xs/relaxed font-normal wrap-anywhere whitespace-pre-wrap">
+            {content}
+          </pre>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Saknas.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   )
 }
