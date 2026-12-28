@@ -2,6 +2,7 @@
   "name": "bandyresultatv3",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.10.1",
   "scripts": {
     "dev": "vite dev --port 3000",
     "dev:host": "vite dev --port 3000 --host",
