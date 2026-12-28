@@ -261,8 +261,8 @@ Connected on 2026-12-28. **Every push to `main` releases the live site.** The fi
 
 - [x] Pin pnpm with `packageManager` in `package.json`, and Node with `.nvmrc`. Otherwise the build uses Cloudflare's default versions. Update them together with the local versions.
 - [x] Connect the GitHub repository to the Worker `bandyresultat`, with `main` as the production branch.
-- [ ] Leave builds for other branches off. A preview would use the live database.
-- [ ] Build command: `pnpm test:unit && pnpm build`, which also lints and checks types. Deploy command: `pnpm exec wrangler deploy`.
+- [x] Leave builds for other branches off. A preview would use the live database. Tested by pushing a branch: no build started.
+- [x] Build command: `pnpm test:unit && pnpm build`, which also lints and checks types. Deploy command: `pnpm exec wrangler deploy`.
 - [x] Add these build variables, with the same values as in the local production build: `VITE_CLERK_PUBLISHABLE_KEY` (the production key, `pk_live_`), `VITE_SITE_DEV_HOST`, `VITE_SITE_PROD_URL` and `VITE_IMG_CDN`. The build does not fail if one is missing, but the site does.
 - [x] Remove `npm-shrinkwrap.json`, so that `pnpm-lock.yaml` is the only lockfile. Cloudflare chooses the package manager from the lockfile and installs the packages before the build command.
 - `CLERK_SECRET_KEY` is already stored on the Worker and is not needed in the build.
