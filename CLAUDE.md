@@ -2,11 +2,13 @@
 
 Version 3 of https://www.bandyresultat.se: game results, league tables and statistics from the Swedish bandy leagues, for men and women.
 
-Stack: React 19 (with React Compiler), TanStack Start/Router/Query/Table/Form, Drizzle on PostgreSQL 17, Clerk auth, Tailwind 4, Base UI components. Built for Cloudflare Workers, with Hyperdrive in front of the database. The move there is in progress, see `CLOUDFLARE-MIGRATION.md`.
+Stack: React 19 (with React Compiler), TanStack Start/Router/Query/Table/Form, Drizzle on PostgreSQL 17, Clerk auth, Tailwind 4, Base UI components. Runs on Cloudflare Workers, with Hyperdrive in front of the database, which is hosted at Aiven. What remains after the move there is in phase 6 of `CLOUDFLARE-MIGRATION.md`.
 
 ## Safety
 
-- Never run the `*PRODUCTION` package scripts or anything in `.scripts/`. They act on remote servers over SSH.
+- **Every push to `main` releases the live site**, including a merged pull request: Cloudflare builds and deploys it. Work on a branch, and never push to `main` or merge a pull request unless asked. The build runs the unit tests, lint and type check, but not the database tests, so run `pnpm test` first.
+- `dev.bandyresultat.se` is the same Worker as the live site and uses the live database. It is not a place to try unreleased changes or save test data.
+- Never run the `*PRODUCTION` package scripts or anything in `.scripts/`. They act on remote servers over SSH, and belong to the old site on the web hotel, which `main` no longer builds for.
 - Never read `.env.local` or `.env.production.local`. `.env.local` holds secrets, including production settings. For variable names, use `src/lib/env/`.
 - The app gets its database from the `HYPERDRIVE` binding. Locally, `vite.config.ts` points it to `DB_DEVELOPMENT_URL`, which must be a local database. Tests use `DB_TEST_URL`.
 - `secrets.required` in `wrangler.jsonc` limits what the Worker is given from local env files. Do not remove it, as `.env.local` also holds production settings. Do not set `remote` on a binding or turn on `remoteBindings`: that connects local development to production.

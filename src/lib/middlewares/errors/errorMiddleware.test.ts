@@ -40,3 +40,12 @@ test('throws the original error when it cannot be saved', async () => {
   await expect(runMiddleware()).rejects.toBe(error)
   expect(insertError).toHaveBeenCalledTimes(1)
 })
+
+test('saves the error as a backend error with its own message', async () => {
+  vi.mocked(insertError).mockResolvedValue([])
+
+  await expect(runMiddleware()).rejects.toBe(error)
+  expect(insertError).toHaveBeenCalledWith(
+    expect.objectContaining({ backend: true, message: 'Trasig fråga' }),
+  )
+})

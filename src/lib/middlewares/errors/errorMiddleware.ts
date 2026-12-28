@@ -7,16 +7,15 @@ import ZodParsingError from './ZodParsingError'
 import { insertError } from './insertError'
 
 const logErrorToDatabase = async (error: Error) => {
-  const cause =
-    error.cause instanceof Error
-      ? error.cause.message
-      : 'Ingen cause'
   const errorData = {
     name: error.name,
-    message: `${error.message} och ${cause}`,
+    message:
+      error.cause instanceof Error
+        ? `${error.message} och ${error.cause.message}`
+        : error.message,
     body: error.stack ?? 'Ingen stack',
     date: new Date().toISOString(),
-    backend: false,
+    backend: true,
   }
   try {
     await insertError(errorData)

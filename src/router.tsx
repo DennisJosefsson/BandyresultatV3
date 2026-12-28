@@ -7,6 +7,13 @@ import { routeTree } from './routeTree.gen'
 // Import the generated route tree
 import DefaultErrorComponent from './components/ErrorComponents/DefaultErrorComponent'
 import { logError } from './lib/middlewares/errors/logError'
+import { getModuleLoadErrorStatus, handleModuleLoadErrors } from './lib/utils/moduleLoadErrors'
+
+if (typeof window !== 'undefined') {
+  // This file is bundled with the route tree, which names the files of all
+  // routes. Its own hash therefore changes with every change to them.
+  handleModuleLoadErrors(import.meta.url)
+}
 
 // Create a new router instance
 export const getRouter = () => {
@@ -34,6 +41,8 @@ export const getRouter = () => {
       )
     },
     defaultOnCatch: async (error, errorInfo) => {
+      // The page is about to recover by itself.
+      if (getModuleLoadErrorStatus(error) === 'reloading') return
       if (error instanceof Error) {
         const errorData = {
           name: error.name,
