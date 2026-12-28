@@ -24,8 +24,9 @@ export const deleteGameMutation = (
     }
     router.invalidate({
       filter: (route) =>
+        route.routeId === '/_layout/dashboard' ||
         route.routeId ===
-        '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/games',
+          '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/games',
     })
     dialogRef.current?.close()
   }

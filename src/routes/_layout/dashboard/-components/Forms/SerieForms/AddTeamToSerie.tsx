@@ -35,7 +35,7 @@ const AddTeamToSerie = () => {
     <Card className="flex flex-col">
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle>Lägg till lag</CardTitle>
+          <CardTitle className="text-base font-semibold">Lägg till lag</CardTitle>
         </div>
         <div className="flex items-start justify-between">
           <div className="flex items-center justify-end gap-2">
@@ -52,7 +52,7 @@ const AddTeamToSerie = () => {
         </div>
       </CardHeader>
 
-      <CardContent className="grid grid-cols-3 gap-8 place-self-start px-10">
+      <CardContent className="flex flex-row flex-wrap gap-2">
         {teams
           .filter((team) =>
             team.team.casualName

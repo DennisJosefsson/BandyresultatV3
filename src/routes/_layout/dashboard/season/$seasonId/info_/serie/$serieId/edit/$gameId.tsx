@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getSingleGame } from '@/routes/_layout/dashboard/-functions/GameFunctions/getSingleGame'
+import SerieSection from '@/routes/_layout/dashboard/-components/Serie/SerieSection'
 import EditGameForm from '@/routes/_layout/dashboard/-components/Forms/GameForms/EditGameForm'
 import { zd } from '@/lib/utils/zod'
 
@@ -17,5 +18,13 @@ export const Route = createFileRoute(
 
     return game
   },
-  component: EditGameForm,
+  component: RouteComponent,
 })
+
+function RouteComponent() {
+  return (
+    <SerieSection>
+      <EditGameForm />
+    </SerieSection>
+  )
+}

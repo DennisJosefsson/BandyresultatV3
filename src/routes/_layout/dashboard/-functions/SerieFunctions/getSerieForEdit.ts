@@ -18,7 +18,6 @@ import type { SQL } from 'drizzle-orm'
 import {
   and,
   asc,
-  desc,
   eq,
   getTableColumns,
   ne,
@@ -42,7 +41,8 @@ export const getSerieForEdit = createServerFn({
           ...getTableColumns(series),
           season: {
             women: seasons.women,
-          } as unknown as SQL<{ women: boolean }>,
+            year: seasons.year,
+          } as unknown as SQL<{ women: boolean; year: string }>,
           competition: {
             competitionId: competitions.competitionId,
             isCup: competitions.isCup,
@@ -75,6 +75,7 @@ export const getSerieForEdit = createServerFn({
         .select({
           value: series.serieId,
           label: series.serieName,
+          competitionId: series.competitionId,
         })
         .from(series)
         .where(
@@ -83,7 +84,7 @@ export const getSerieForEdit = createServerFn({
             ne(series.serieId, serieId),
           ),
         )
-        .orderBy(desc(series.level))
+        .orderBy(asc(series.level), asc(series.group))
 
       const parentSeries = await db
         .select({

@@ -1,48 +1,36 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
-import ConfirmDialog from '@/components/Common/ConfirmDialog'
-import { getRouteApi } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
-import { useNewParentSerieMutation } from '../../../-hooks/series/addParentSerieMutation'
+import { Trash2Icon } from 'lucide-react'
+import { getRouteApi } from '@tanstack/react-router'
+import ConfirmDialog from '@/components/Common/ConfirmDialog'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
+import { Button } from '@/components/base/ui/button'
 import { deleteParentSerieMutation } from '../../../-hooks/series/useDeleteParentSerieMutation'
+import { useNewParentSerieMutation } from '../../../-hooks/series/addParentSerieMutation'
 
-const route = getRouteApi(
-  '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit',
-)
+const route = getRouteApi('/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit')
 
 const AddParentSerie = () => {
   const serieId = route.useParams({
     select: (s) => s.serieId,
   })
   const dialogRef = useRef<HTMLDialogElement | null>(null)
-  const [parentChildId, setParentChildId] = useState<
-    number | null
-  >(null)
-  const [parentName, setParentName] = useState<
-    string | null
-  >(null)
-  const deleteMutation =
-    deleteParentSerieMutation(dialogRef)
+  const [parentChildId, setParentChildId] = useState<number | null>(null)
+  const [parentName, setParentName] = useState<string | null>(null)
+  const deleteMutation = deleteParentSerieMutation(dialogRef)
   const addMutation = useNewParentSerieMutation()
   const series = route.useLoaderData({
     select: (s) => s.series,
+  })
+  const competitions = route.useLoaderData({
+    select: (s) => s.competitions,
   })
   const parentSeries = route.useLoaderData({
     select: (s) => s.parentSeries,
   })
 
-  const parentSerieIdArray = parentSeries.map(
-    (s) => s.parentId,
-  )
+  const parentSerieIdArray = parentSeries.map((s) => s.parentId)
 
-  const seriesArray = series.filter(
-    (serie) => !parentSerieIdArray.includes(serie.value),
-  )
+  const seriesArray = series.filter((serie) => !parentSerieIdArray.includes(serie.value))
 
   const openDialog = (id: number) => {
     setParentChildId(id)
@@ -55,79 +43,84 @@ const AddParentSerie = () => {
   }
 
   return (
-    <div
-      className="min-h-120"
-      id="section"
-    >
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
       <ConfirmDialog
         dialogRef={dialogRef}
-        confirmTitle={`Vill du ta bort ${parentName} som ParentSerie?`}
+        confirmTitle={`Ta bort ${parentName} som föräldraserie?`}
         onClose={() => setParentName(null)}
         confirmFunction={deleteParentChildFunction}
+        confirmButtonText="Ja, ta bort"
+        closeButtonText="Nej, stäng"
       />
       <Card>
         <CardHeader>
-          <div className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Parentserie</CardTitle>
-            </div>
-          </div>
+          <CardTitle className="text-base font-semibold">Föräldraserier</CardTitle>
         </CardHeader>
-
         <CardContent>
-          <div className="grid grid-cols-2 gap-12">
-            <div className="flex flex-col gap-1">
-              <div>
-                <span className="font-semibold text-sm">
-                  Serier
-                </span>
-                <div className="flex flex-col gap-1 max-w-60">
-                  {seriesArray.map((ser) => {
-                    return (
-                      <Button
-                        size="sm"
-                        key={ser.value.toString()}
-                        onClick={() =>
-                          addMutation.mutate({
-                            data: {
-                              parentId: ser.value,
-                              childId: serieId,
-                            },
-                          })
-                        }
-                      >
-                        {ser.label}
-                      </Button>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-1">
-              <div>
-                <span className="font-semibold text-sm">
-                  Serier med parentId
-                </span>
-              </div>
-              <div className="flex flex-col gap-1 max-w-60">
-                {parentSeries.map((ser) => {
-                  return (
+          {parentSeries.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Inga. Serien bygger inte på matcher från en annan serie.
+            </p>
+          ) : (
+            <ul className="divide-y border-t text-sm">
+              {parentSeries.map((ser) => (
+                <li key={ser.id} className="flex flex-row items-center justify-between gap-2 py-1">
+                  <span>{ser.parent.serieName}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Ta bort ${ser.parent.serieName} som föräldraserie`}
+                    title="Ta bort som föräldraserie"
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    onClick={() => {
+                      setParentName(ser.parent.serieName)
+                      openDialog(ser.id)
+                    }}
+                  >
+                    <Trash2Icon />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-semibold">Lägg till föräldraserie</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {competitions.map((competition) => {
+            // Series in different competitions often have the same name.
+            const competitionSeries = seriesArray.filter(
+              (ser) => ser.competitionId === competition.competitionId,
+            )
+            if (competitionSeries.length === 0) return null
+
+            return (
+              <section key={competition.competitionId}>
+                <h3 className="mb-2 text-sm text-muted-foreground">
+                  {competition.competitionName}
+                </h3>
+                <div className="flex flex-row flex-wrap gap-2">
+                  {competitionSeries.map((ser) => (
                     <Button
-                      key={ser.parent.serieId.toString()}
-                      onClick={() => {
-                        setParentName(ser.parent.serieName)
-                        openDialog(ser.id)
-                      }}
+                      key={ser.value}
                       size="sm"
-                      variant="destructive"
+                      variant="outline"
+                      onClick={() =>
+                        addMutation.mutate({
+                          data: { parentId: ser.value, childId: serieId },
+                        })
+                      }
                     >
-                      {ser.parent.serieName}
+                      {ser.label}
                     </Button>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
+                  ))}
+                </div>
+              </section>
+            )
+          })}
         </CardContent>
       </Card>
     </div>

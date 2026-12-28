@@ -1,65 +1,73 @@
-import ConfirmDialog from '@/components/Common/ConfirmDialog'
-import type { Game } from '@/lib/types/game'
-import { Outlet } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
-import { deleteGameMutation } from '../../-hooks/games/deleteGameMutation'
+import type { Game } from '@/lib/types/game'
+import { Datum } from '@/components/Common/Date'
+import ConfirmDialog from '@/components/Common/ConfirmDialog'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
 import SerieGamesListItem from './SerieGamesListItem'
+import { deleteGameMutation } from '../../-hooks/games/deleteGameMutation'
+
+type SerieGame = Omit<Game, 'season'>
 
 type SerieGamesListProps = {
-  games: Array<Omit<Game, 'season'>> | undefined
+  games: Array<SerieGame> | undefined
   title: string
 }
 
-const SerieGamesList = ({
-  games,
-  title,
-}: SerieGamesListProps) => {
+const SerieGamesList = ({ games = [], title }: SerieGamesListProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [gameId, setGameId] = useState<number | null>(null)
+  const [selected, setSelected] = useState<SerieGame | null>(null)
   const mutation = deleteGameMutation(dialogRef)
 
-  const openDialog = (id: number) => {
-    setGameId(id)
-    dialogRef.current?.showModal()
-  }
-
-  const deleteGameFunction = () => {
-    if (!gameId) return
-    mutation.mutate({ data: { gameId } })
-  }
-
-  if (!games || games.length === 0) {
-    return (
-      <div className="flex flex-col gap-2 px-4">
-        <span className="text-base">{title}</span>
-        <div className="flex flex-row justify-center">
-          <span className="text-sm">Inga matcher.</span>
-        </div>
-      </div>
-    )
-  }
   return (
-    <div className="px-4">
+    <Card>
       <ConfirmDialog
         dialogRef={dialogRef}
-        onClose={() => setGameId(null)}
-        confirmFunction={deleteGameFunction}
+        onClose={() => setSelected(null)}
+        confirmFunction={() => {
+          if (!selected) return
+          mutation.mutate({ data: { gameId: selected.gameId } })
+        }}
         confirmButtonText="Ja, ta bort"
-        closeButtonText="Nej,stäng"
-        confirmTitle="Är du säker på att du vill ta bort matchen?"
+        closeButtonText="Nej, stäng"
+        confirmTitle="Ta bort matchen?"
+        description={
+          selected ? (
+            <>
+              <div className="font-medium text-foreground">
+                {selected.home.casualName} – {selected.away.casualName}
+              </div>
+              <Datum>{selected.date}</Datum>
+            </>
+          ) : null
+        }
       />
-      <span className="text-base">{title}</span>
-      {games.map((game) => {
-        return (
-          <SerieGamesListItem
-            game={game}
-            key={game.gameId.toString()}
-            openDialog={openDialog}
-          />
-        )
-      })}
-      <Outlet />
-    </div>
+      <CardHeader>
+        <CardTitle className="text-base font-semibold">
+          {title}{' '}
+          <span className="text-sm font-normal text-muted-foreground tabular-nums">
+            {games.length}
+          </span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {games.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Inga matcher.</p>
+        ) : (
+          <ul className="divide-y border-t text-sm">
+            {games.map((game) => (
+              <SerieGamesListItem
+                key={game.gameId}
+                game={game}
+                onDelete={() => {
+                  setSelected(game)
+                  dialogRef.current?.showModal()
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 

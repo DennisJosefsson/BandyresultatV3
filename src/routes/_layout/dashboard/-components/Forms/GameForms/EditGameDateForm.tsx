@@ -24,14 +24,14 @@ const EditGameDateForm = () => {
 
   const navigate = route.useNavigate()
 
-  const form = useInledDateEditForm({ game })
-
   const close = () => {
     navigate({
       to: '/dashboard/season/$seasonId/info/serie/$serieId/edit/games',
       search: (prev) => ({ ...prev }),
     })
   }
+
+  const form = useInledDateEditForm({ game, onSaved: close })
 
   const buttonClick = () => {
     form.setFieldValue('date', getToday())
@@ -46,7 +46,7 @@ const EditGameDateForm = () => {
       <div className="flex flex-row justify-between">
         <div>
           <h3 className="mb-4 text-base">
-            Redigera resultat
+            Byt datum
           </h3>
           <h4 className="text-sm">
             {game.home.name} - {game.away.name}

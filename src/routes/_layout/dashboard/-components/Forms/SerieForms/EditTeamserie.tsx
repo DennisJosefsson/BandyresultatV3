@@ -72,14 +72,14 @@ const EditTeamSerie = () => {
         <CardHeader>
           <div className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Ändra Teamserie</CardTitle>
+              <CardTitle className="text-base font-semibold">Lag i serien</CardTitle>
             </div>
             <div className="flex flex-row gap-2">
               <Button
                 type="submit"
                 form="editTeamSerieForm"
               >
-                Ändra
+                Spara
               </Button>
             </div>
           </div>
@@ -143,7 +143,7 @@ const EditTeamSerie = () => {
                             return (
                               <div
                                 key={`div-${index}`}
-                                className="grid grid-cols-5 gap-2"
+                                className="grid grid-cols-5 items-center gap-2"
                               >
                                 <span className="text-sm">
                                   {currTeamName}

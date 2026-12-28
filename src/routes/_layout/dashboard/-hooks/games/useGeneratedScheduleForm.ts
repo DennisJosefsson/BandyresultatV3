@@ -51,7 +51,7 @@ export const useGeneratedScheduleForm = () => {
       toast.success(data.message)
     }
     navigate({
-      to: '..',
+      to: '/dashboard/season/$seasonId/info/serie/$serieId/edit/games',
       search: (prev) => ({ ...prev }),
     })
   }

@@ -26,10 +26,12 @@ const submitGameResult = zd.object({
 
 type GameProps = {
   game: InlineEditGame
+  onSaved?: () => void
 }
 
 export const useInledDateEditForm = ({
   game,
+  onSaved,
 }: GameProps) => {
   const router = useRouter()
 
@@ -57,13 +59,17 @@ export const useInledDateEditForm = ({
   const onSuccessSubmit = (data: Data) => {
     router.invalidate({
       filter: (route) =>
-        route.routeId === '/_layout/dashboard/games/$today',
+        route.routeId === '/_layout/dashboard' ||
+        route.routeId === '/_layout/dashboard/games/$today' ||
+        route.routeId ===
+          '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/games',
     })
     if (!data) {
       toast.success('Okänt fel.')
     } else {
       toast.success(data.message)
     }
+    if (data?.status === 200) onSaved?.()
   }
 
   const onErrorFunction = (error: unknown) => {

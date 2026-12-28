@@ -63,9 +63,6 @@ const categoryValues: CategoryValues = {
 }
 
 const EditSerie = () => {
-  const seasonId = route.useParams({
-    select: (s) => s.seasonId,
-  })
   const competitionArray = route
     .useLoaderData({ select: (s) => s.competitions })
     .map((c) => {
@@ -74,7 +71,6 @@ const EditSerie = () => {
         label: c.competitionName,
       }
     })
-  const women = route.useSearch({ select: (s) => s.women })
   const form = useEditSerieForm()
 
   return (
@@ -82,27 +78,14 @@ const EditSerie = () => {
       <CardHeader>
         <div className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Ändra serie</CardTitle>
+            <CardTitle className="text-base font-semibold">Uppgifter</CardTitle>
           </div>
           <div className="flex flex-row gap-2">
-            <Button
-              render={
-                <route.Link
-                  to="/dashboard/season/$seasonId"
-                  params={{ seasonId }}
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-              nativeButton={false}
-            />
-
             <Button
               type="submit"
               form="editSerieForm"
             >
-              Skicka
+              Spara
             </Button>
           </div>
         </div>
@@ -350,7 +333,7 @@ const EditSerie = () => {
                 )
               }}
             />
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.7fr_1fr]">
               <form.Field
                 name="hasMix"
                 children={(field) => {
@@ -377,7 +360,7 @@ const EditSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          hasMix
+                          Har mixmatcher
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -415,7 +398,7 @@ const EditSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          hasStatic
+                          Sparad tabell
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -453,7 +436,7 @@ const EditSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          hasParent
+                          Har föräldraserie
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -491,7 +474,7 @@ const EditSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          allParentGames
+                          Alla matcher i föräldraserien räknas
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -529,7 +512,7 @@ const EditSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          UEFA-sortering
+                          Uefa-sortering
                         </FieldLabel>
                       </Field>
                       {isInvalid && (

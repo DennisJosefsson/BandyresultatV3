@@ -74,7 +74,7 @@ export const useCSVBulkResultForm = ({
       toast.success(data.message)
     }
     navigate({
-      to: '/dashboard/season/$seasonId/info/serie/$serieId/edit',
+      to: '/dashboard/season/$seasonId/info/serie/$serieId/edit/games',
       search: (prev) => ({ ...prev }),
     })
   }

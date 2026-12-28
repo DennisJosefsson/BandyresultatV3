@@ -54,7 +54,7 @@ export const addStaticTableForm = () => {
         '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit',
     })
     navigate({
-      to: '/dashboard/season/$seasonId/info/serie/$serieId/edit',
+      to: '/dashboard/season/$seasonId/info/serie/$serieId/edit/editTable',
       search: (prev) => ({ ...prev }),
     })
   }
