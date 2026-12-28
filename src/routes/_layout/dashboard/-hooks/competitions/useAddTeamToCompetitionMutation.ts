@@ -5,7 +5,7 @@ import { addTeamToCompetition } from '../../-functions/CompetitionFunctions/addT
 
 type Data = { status: 200; message: string } | undefined
 
-export const addTeamToCompetitionMutation = () => {
+export const useAddTeamToCompetitionMutation = () => {
   const mutation = useMutation({
     mutationFn: addTeamToCompetition,
     onSuccess: (data) => onMutationSuccess(data),

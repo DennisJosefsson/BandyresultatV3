@@ -1,123 +1,95 @@
-import { Button } from '@/components/base/ui/button'
+import type { ReactNode } from 'react'
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { getRouteApi } from '@tanstack/react-router'
-import Metadata from './Metadata'
-import PlayoffSeason from './PlayoffSeason'
-import Series from './Series'
+import { Button } from '@/components/base/ui/button'
 import TeamSeason from './TeamSeason'
+import Series from './Series'
+import PlayoffSeason from './PlayoffSeason'
+import Metadata from './Metadata'
 
-const route = getRouteApi(
-  '/_layout/dashboard/season/$seasonId/',
-)
+const route = getRouteApi('/_layout/dashboard/season/$seasonId/')
+
+type SeasonLinkProps = {
+  /** Without a season the button is shown but cannot be used. */
+  season: { seasonId: number; women: boolean | null } | undefined
+  variant?: 'default' | 'outline'
+  size?: 'default' | 'icon'
+  label?: string
+  children: ReactNode
+}
+
+const SeasonLink = ({
+  season,
+  variant = 'outline',
+  size = 'default',
+  label,
+  children,
+}: SeasonLinkProps) => {
+  if (!season) {
+    return (
+      <Button variant={variant} size={size} aria-label={label} disabled>
+        {children}
+      </Button>
+    )
+  }
+
+  return (
+    <Button
+      variant={variant}
+      size={size}
+      aria-label={label}
+      title={label}
+      render={
+        <route.Link
+          to="/dashboard/season/$seasonId"
+          params={{ seasonId: season.seasonId }}
+          search={{ women: Boolean(season.women) }}
+        >
+          {children}
+        </route.Link>
+      }
+      nativeButton={false}
+    />
+  )
+}
 
 const Season = () => {
-  const season = route.useLoaderData({
-    select: (data) => data.season,
-  })
-  const nextCurrentSeason = route.useLoaderData({
-    select: (data) => data.nextCurrentSeason,
-  })
-  const prevCurrentSeason = route.useLoaderData({
-    select: (data) => data.prevCurrentSeason,
-  })
-  const currentOtherGenderSeason = route.useLoaderData({
-    select: (data) => data.currentOtherGenderSeason,
-  })
+  const { season, nextCurrentSeason, prevCurrentSeason, currentOtherGenderSeason } =
+    route.useLoaderData()
 
-  if (!season) return null
+  const menSeason = season.women ? currentOtherGenderSeason : season
+  const womenSeason = season.women ? season : currentOtherGenderSeason
+
   return (
-    <div className="mt-4">
-      <div className="mb-2 flex flex-row w-full items-center">
-        <div className="w-80">
-          <h2 className="text-lg font-semibold">{`${season.year} - ${season.women ? 'Damer' : 'Herrar'}`}</h2>
+    <div className="mx-auto flex max-w-6xl flex-col gap-4 py-2">
+      <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-row items-center gap-2">
+          <SeasonLink season={prevCurrentSeason} size="icon" label="Föregående säsong">
+            <ChevronLeftIcon />
+          </SeasonLink>
+          <h1 className="text-lg font-semibold tabular-nums">
+            {season.year}
+            <span className="sr-only">{season.women ? ' damer' : ' herrar'}</span>
+          </h1>
+          <SeasonLink season={nextCurrentSeason} size="icon" label="Nästa säsong">
+            <ChevronRightIcon />
+          </SeasonLink>
         </div>
-        <div className="flex flex-row w-full justify-between">
-          <div>
-            {prevCurrentSeason ? (
-              <Button
-                render={
-                  <route.Link
-                    to="."
-                    params={{
-                      seasonId: prevCurrentSeason.seasonId,
-                    }}
-                    search={{
-                      women: Boolean(
-                        prevCurrentSeason.women,
-                      ),
-                    }}
-                  >
-                    Föregående säsong
-                  </route.Link>
-                }
-                nativeButton={false}
-              />
-            ) : (
-              <Button disabled>Föregående säsong.</Button>
-            )}
-          </div>
-          <div>
-            {currentOtherGenderSeason ? (
-              <Button
-                render={
-                  <route.Link
-                    to="."
-                    params={{
-                      seasonId:
-                        currentOtherGenderSeason.seasonId,
-                    }}
-                    search={{
-                      women: Boolean(
-                        currentOtherGenderSeason.women,
-                      ),
-                    }}
-                  >
-                    {currentOtherGenderSeason.women
-                      ? `Damer ${currentOtherGenderSeason.year}`
-                      : `Herrar ${currentOtherGenderSeason.year}`}
-                  </route.Link>
-                }
-                nativeButton={false}
-              />
-            ) : (
-              <Button disabled>
-                {season.women
-                  ? `Herrar ${season.year}`
-                  : `Damer ${season.year}`}
-              </Button>
-            )}
-          </div>
-          <div>
-            {nextCurrentSeason ? (
-              <Button
-                render={
-                  <route.Link
-                    to="."
-                    params={{
-                      seasonId: nextCurrentSeason.seasonId,
-                    }}
-                    search={{
-                      women: Boolean(
-                        nextCurrentSeason.women,
-                      ),
-                    }}
-                  >
-                    Nästa säsong
-                  </route.Link>
-                }
-                nativeButton={false}
-              />
-            ) : (
-              <Button disabled> Nästa säsong</Button>
-            )}
-          </div>
+        <div className="flex flex-row">
+          <SeasonLink season={menSeason} variant={season.women ? 'outline' : 'default'}>
+            Herrar
+          </SeasonLink>
+          <SeasonLink season={womenSeason} variant={season.women ? 'default' : 'outline'}>
+            Damer
+          </SeasonLink>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2">
-        <TeamSeason />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Series />
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-4">
           <Metadata />
           <PlayoffSeason />
+          <TeamSeason />
         </div>
       </div>
     </div>

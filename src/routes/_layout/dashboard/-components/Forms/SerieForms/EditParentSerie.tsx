@@ -25,7 +25,7 @@ import {
 import { zd } from '@/lib/utils/zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
-import { deleteParentSerieMutation } from '../../../-hooks/series/useDeleteParentSerieMutation'
+import { useDeleteParentSerieMutation } from '../../../-hooks/series/useDeleteParentSerieMutation'
 import { useEditParentSerieForm } from '../../../-hooks/series/useEditParentSerieForm'
 
 const route = getRouteApi(
@@ -47,7 +47,7 @@ const EditParentSerie = () => {
     select: (s) => s.parentSeries,
   })
   const form = useEditParentSerieForm()
-  const mutation = deleteParentSerieMutation(dialogRef)
+  const mutation = useDeleteParentSerieMutation(dialogRef)
 
   const openDialog = (id: number) => {
     setParentChildId(id)

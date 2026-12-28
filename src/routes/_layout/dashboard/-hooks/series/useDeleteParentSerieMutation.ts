@@ -6,7 +6,7 @@ import { removeParentChildSerie } from '../../-functions/SerieFunctions/removePa
 
 type Data = { status: 200; message: string } | undefined
 
-export const deleteParentSerieMutation = (
+export const useDeleteParentSerieMutation = (
   dialogRef: RefObject<HTMLDialogElement | null>,
 ) => {
   const mutation = useMutation({

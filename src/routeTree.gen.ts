@@ -96,6 +96,7 @@ import { Route as LayoutDashboardSeasonSeasonIdInfoCompetitionCompetitionIdNewCu
 import { Route as LayoutDashboardSeasonSeasonIdInfoCompetitionCompetitionIdNewSerieRouteImport } from './routes/_layout/dashboard/season/$seasonId/info_/competition/$competitionId/newSerie'
 import { Route as LayoutDashboardSeasonSeasonIdInfoCompetitionCompetitionIdTeamcompetitionRouteImport } from './routes/_layout/dashboard/season/$seasonId/info_/competition/$competitionId/teamcompetition'
 import { Route as LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditRouteImport } from './routes/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit'
+import { Route as LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRouteImport } from './routes/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/index'
 import { Route as LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditGameIdRouteImport } from './routes/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/$gameId'
 import { Route as LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditAddCSVResultsRouteImport } from './routes/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/addCSVResults'
 import { Route as LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditAddGamesRouteImport } from './routes/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/addGames'
@@ -623,6 +624,13 @@ const LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditRoute =
     path: '/edit',
     getParentRoute: () => LayoutDashboardSeasonSeasonIdInfoSerieSerieIdRoute,
   } as any)
+const LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRoute =
+  LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () =>
+      LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditRoute,
+  } as any)
 const LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditGameIdRoute =
   LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditGameIdRouteImport.update({
     id: '/$gameId',
@@ -830,6 +838,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/newParentId': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditNewParentIdRoute
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/singlegame': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditSinglegameRoute
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/teamseries': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditTeamseriesRoute
+  '/dashboard/season/$seasonId/info/serie/$serieId/edit/': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRoute
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/date/$gameId': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditDateGameIdRoute
 }
 export interface FileRoutesByTo {
@@ -912,7 +921,6 @@ export interface FileRoutesByTo {
   '/dashboard/season/$seasonId/info/competition/$competitionId/newCupSerie': typeof LayoutDashboardSeasonSeasonIdInfoCompetitionCompetitionIdNewCupSerieRoute
   '/dashboard/season/$seasonId/info/competition/$competitionId/newSerie': typeof LayoutDashboardSeasonSeasonIdInfoCompetitionCompetitionIdNewSerieRoute
   '/dashboard/season/$seasonId/info/competition/$competitionId/teamcompetition': typeof LayoutDashboardSeasonSeasonIdInfoCompetitionCompetitionIdTeamcompetitionRoute
-  '/dashboard/season/$seasonId/info/serie/$serieId/edit': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditRouteWithChildren
   '/dashboard/season/$seasonId/games/$serieId/edit': typeof LayoutDashboardSeasonSeasonIdGamesSerieIdEditIndexRoute
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/$gameId': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditGameIdRoute
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/addCSVResults': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditAddCSVResultsRoute
@@ -926,6 +934,7 @@ export interface FileRoutesByTo {
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/newParentId': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditNewParentIdRoute
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/singlegame': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditSinglegameRoute
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/teamseries': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditTeamseriesRoute
+  '/dashboard/season/$seasonId/info/serie/$serieId/edit': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRoute
   '/dashboard/season/$seasonId/info/serie/$serieId/edit/date/$gameId': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditDateGameIdRoute
 }
 export interface FileRoutesById {
@@ -1029,6 +1038,7 @@ export interface FileRoutesById {
   '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/newParentId': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditNewParentIdRoute
   '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/singlegame': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditSinglegameRoute
   '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/teamseries': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditTeamseriesRoute
+  '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRoute
   '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/date/$gameId': typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditDateGameIdRoute
 }
 export interface FileRouteTypes {
@@ -1132,6 +1142,7 @@ export interface FileRouteTypes {
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/newParentId'
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/singlegame'
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/teamseries'
+    | '/dashboard/season/$seasonId/info/serie/$serieId/edit/'
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/date/$gameId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1214,7 +1225,6 @@ export interface FileRouteTypes {
     | '/dashboard/season/$seasonId/info/competition/$competitionId/newCupSerie'
     | '/dashboard/season/$seasonId/info/competition/$competitionId/newSerie'
     | '/dashboard/season/$seasonId/info/competition/$competitionId/teamcompetition'
-    | '/dashboard/season/$seasonId/info/serie/$serieId/edit'
     | '/dashboard/season/$seasonId/games/$serieId/edit'
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/$gameId'
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/addCSVResults'
@@ -1228,6 +1238,7 @@ export interface FileRouteTypes {
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/newParentId'
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/singlegame'
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/teamseries'
+    | '/dashboard/season/$seasonId/info/serie/$serieId/edit'
     | '/dashboard/season/$seasonId/info/serie/$serieId/edit/date/$gameId'
   id:
     | '__root__'
@@ -1330,6 +1341,7 @@ export interface FileRouteTypes {
     | '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/newParentId'
     | '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/singlegame'
     | '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/teamseries'
+    | '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/'
     | '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/date/$gameId'
   fileRoutesById: FileRoutesById
 }
@@ -1948,6 +1960,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditRouteImport
       parentRoute: typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdRoute
     }
+    '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/': {
+      id: '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/'
+      path: '/'
+      fullPath: '/dashboard/season/$seasonId/info/serie/$serieId/edit/'
+      preLoaderRoute: typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRouteImport
+      parentRoute: typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditRoute
+    }
     '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/$gameId': {
       id: '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/$gameId'
       path: '/$gameId'
@@ -2085,6 +2104,7 @@ interface LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditRouteChildren {
   LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditNewParentIdRoute: typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditNewParentIdRoute
   LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditSinglegameRoute: typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditSinglegameRoute
   LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditTeamseriesRoute: typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditTeamseriesRoute
+  LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRoute: typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRoute
   LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditDateGameIdRoute: typeof LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditDateGameIdRoute
 }
 
@@ -2114,6 +2134,8 @@ const LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditRouteChildren: LayoutDash
       LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditSinglegameRoute,
     LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditTeamseriesRoute:
       LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditTeamseriesRoute,
+    LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRoute:
+      LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditIndexRoute,
     LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditDateGameIdRoute:
       LayoutDashboardSeasonSeasonIdInfoSerieSerieIdEditDateGameIdRoute,
   }

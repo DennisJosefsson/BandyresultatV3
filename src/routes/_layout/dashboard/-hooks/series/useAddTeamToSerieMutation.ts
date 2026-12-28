@@ -1,22 +1,20 @@
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import type { RefObject } from 'react'
 import { toast } from 'sonner'
-import { removeTeamFromCompetition } from '../../-functions/CompetitionFunctions/removeTeamFromCompetition'
+import { addTeamToSerie } from '../../-functions/SerieFunctions/addTeamToSerie'
 
 type Data = { status: 200; message: string } | undefined
 
-export const deleteTeamcompetitionMutation = (
-  dialogRef: RefObject<HTMLDialogElement | null>,
-) => {
+export const useAddTeamToSerieMutation = () => {
   const mutation = useMutation({
-    mutationFn: removeTeamFromCompetition,
-    onSuccess: (data) => onSuccessDeleteMutation(data),
+    mutationFn: addTeamToSerie,
+    onSuccess: (data) => onMutationSuccess(data),
     onError: (error) => onErrorFunction(error),
   })
+
   const router = useRouter()
 
-  const onSuccessDeleteMutation = (data: Data) => {
+  const onMutationSuccess = (data: Data) => {
     if (!data) {
       toast.error('Något gick fel.')
     } else {
@@ -25,9 +23,8 @@ export const deleteTeamcompetitionMutation = (
     router.invalidate({
       filter: (route) =>
         route.routeId ===
-        '/_layout/dashboard/season/$seasonId/info_/competition/$competitionId/teamcompetition',
+        '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit',
     })
-    dialogRef.current?.close()
   }
 
   const onErrorFunction = (error: unknown) => {
@@ -36,7 +33,6 @@ export const deleteTeamcompetitionMutation = (
     } else {
       toast.error('Något gick fel.')
     }
-    dialogRef.current?.close()
   }
 
   return mutation

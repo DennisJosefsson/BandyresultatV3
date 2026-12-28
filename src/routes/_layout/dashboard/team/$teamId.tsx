@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Outlet, createFileRoute, useChildMatches } from '@tanstack/react-router'
 import { zd } from '@/lib/utils/zod'
 import { getEditTeam } from '../-functions/TeamFunctions/getEditTeam'
 import { getCountiesForTeamForm } from '../-functions/TeamFunctions/getCountriesForTeamForm'
@@ -17,5 +17,12 @@ export const Route = createFileRoute('/_layout/dashboard/team/$teamId')({
     if (!team || !counties) throw new Error('Något gick fel')
     return { team, counties }
   },
-  component: EditTeam,
+  component: RouteComponent,
 })
+
+function RouteComponent() {
+  // The pages for season names are shown instead of the form, not below it.
+  const hasSubPage = useChildMatches({ select: (matches) => matches.length > 0 })
+
+  return hasSubPage ? <Outlet /> : <EditTeam />
+}

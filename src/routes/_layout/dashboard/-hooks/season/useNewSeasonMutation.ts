@@ -6,7 +6,7 @@ import { generateNewSeason } from '../../-functions/SeasonFunctions/generateNewS
 
 type Data = Awaited<ReturnType<typeof generateNewSeason>>
 
-export const newSeasonMutation = (
+export const useNewSeasonMutation = (
   dialogRef: RefObject<HTMLDialogElement | null>,
 ) => {
   const router = useRouter()

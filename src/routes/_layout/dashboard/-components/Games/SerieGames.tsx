@@ -1,38 +1,15 @@
-import { Outlet, getRouteApi } from '@tanstack/react-router'
+import { getRouteApi } from '@tanstack/react-router'
 import SerieGamesList from './SerieGamesList'
 
-const route = getRouteApi(
-  '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/games',
-)
+const route = getRouteApi('/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/games')
 
 const SerieGames = () => {
-  const playedGames = route.useLoaderData({
-    select: (s) => s.playedGames,
-  })
-  const unplayedGames = route.useLoaderData({
-    select: (s) => s.unplayedGames,
-  })
+  const { playedGames, unplayedGames } = route.useLoaderData()
 
   return (
-    <div
-      className="flex flex-col min-h-120"
-      id="section"
-    >
-      <div className="grid grid-cols-2 gap-x-8">
-        <div>
-          <SerieGamesList
-            games={playedGames}
-            title="Spelade"
-          />
-        </div>
-        <div>
-          <SerieGamesList
-            games={unplayedGames}
-            title="Kommande"
-          />
-        </div>
-      </div>
-      <Outlet />
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <SerieGamesList games={unplayedGames} title="Kommande" />
+      <SerieGamesList games={playedGames} title="Spelade" />
     </div>
   )
 }

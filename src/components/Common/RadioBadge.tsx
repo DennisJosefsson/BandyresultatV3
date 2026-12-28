@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils/utils'
 import {
   Field,
   FieldContent,
@@ -23,12 +24,13 @@ interface RadioBadgesProps extends RadioGroupProps {
     | 'responsive'
     | null
     | undefined
+  labelClassName?: string
 }
 
 const RadioBadges = ({
   array,
   orientation,
-
+  labelClassName,
   ...props
 }: RadioBadgesProps) => {
   return (
@@ -43,7 +45,7 @@ const RadioBadges = ({
           >
             <Field orientation={orientation}>
               <FieldContent>
-                <FieldTitle className="text-[8px] xxs:text-[10px] sm:text-xs">
+                <FieldTitle className={cn('text-[8px] xxs:text-[10px] sm:text-xs', labelClassName)}>
                   {rb.label}
                 </FieldTitle>
                 <FieldDescription className="text-[10px] sm:text-xs">

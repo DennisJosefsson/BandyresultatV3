@@ -42,6 +42,7 @@ export const getUnplayedGames = createServerFn({
       const unplayedGames = await db
         .select({
           ...getTableColumns(games),
+          serieName: series.serieName,
           home: {
             teamId: games.homeTeamId,
             name: homeTeamName.name,

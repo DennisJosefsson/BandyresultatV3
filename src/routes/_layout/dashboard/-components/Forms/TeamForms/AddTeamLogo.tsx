@@ -1,10 +1,3 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
 import { Checkbox } from '@/components/base/ui/checkbox'
 import {
   Field,
@@ -17,6 +10,7 @@ import TeamLogo from '@/components/Common/TeamLogo'
 import { useStore } from '@tanstack/react-form'
 import { getRouteApi } from '@tanstack/react-router'
 import { useNewTeamLogoForm } from '../../../-hooks/teams/useNewTeamLogoForm'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi(
   '/_layout/dashboard/teamnames/logos/add',
@@ -37,35 +31,15 @@ const AddTeamLogo = ({
   )
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Ny TeamLogo</CardTitle>
-          </div>
-          <div className="flex flex-row gap-2">
-            <Button
-              nativeButton={false}
-              render={
-                <route.Link
-                  to="/dashboard/teamnames"
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-            />
-
-            <Button
-              type="submit"
-              form="newTeamLogoForm"
-            >
-              Lägg till
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <FormPage
+      title="Ny logotyp"
+      back={
+          <route.Link to="/dashboard/teamnames" search={{ women }} className={backLinkClass}>
+            Lagnamn
+          </route.Link>
+      }
+      formId="newTeamLogoForm"
+    >
         <form
           id="newTeamLogoForm"
           onSubmit={(e) => {
@@ -74,7 +48,7 @@ const AddTeamLogo = ({
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-2 gap-6 text-sm items-center">
+            <div className="grid grid-cols-1 items-center gap-6 text-sm sm:grid-cols-2">
               <form.Field
                 name="logoId"
                 children={(field) => {
@@ -84,7 +58,7 @@ const AddTeamLogo = ({
                   return (
                     <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>
-                        logoId
+                        Logo-id
                       </FieldLabel>
                       <div className="flex flex-row justify-between items-center">
                         <div>
@@ -177,7 +151,7 @@ const AddTeamLogo = ({
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          hasDark
+                          Har mörk variant
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -204,8 +178,7 @@ const AddTeamLogo = ({
             </div>
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 

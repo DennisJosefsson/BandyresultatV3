@@ -65,7 +65,7 @@ export const useEditTeamNameForm = (teamName: TeamName) => {
           r.routeId === '/_layout/dashboard/teams/',
       })
       navigate({
-        to: '/dashboard/teams',
+        to: '/dashboard/teamnames',
         search: { women },
       })
     }

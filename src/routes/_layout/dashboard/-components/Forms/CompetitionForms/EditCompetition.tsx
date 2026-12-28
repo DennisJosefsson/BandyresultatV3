@@ -1,10 +1,3 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
 import { Checkbox } from '@/components/base/ui/checkbox'
 import {
   Field,
@@ -21,6 +14,7 @@ import {
 } from '@/components/base/ui/radio-group'
 import { getRouteApi } from '@tanstack/react-router'
 import { useEditCompetitionForm } from '../../../-hooks/competitions/useEditCompetitionForm'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi(
   '/_layout/dashboard/season/$seasonId/info_/competition/$competitionId/edit',
@@ -93,41 +87,20 @@ const EditCompetition = () => {
   const form = useEditCompetitionForm()
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>
-              Ändra turnering{' '}
-              {data.status === 200 &&
-                data.competition.competitionName}
-            </CardTitle>
-          </div>
-          <div className="flex flex-row gap-2">
-            <Button
-              render={
-                <route.Link
-                  to="/dashboard/season/$seasonId"
-                  params={{ seasonId }}
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-              nativeButton={false}
-            />
-
-            <Button
-              type="submit"
-              form="newCompetitionForm"
-            >
-              Skicka
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent>
+    <FormPage
+      title={data.status === 200 ? `Ändra ${data.competition.competitionName}` : 'Ändra turnering'}
+      back={
+          <route.Link
+            to="/dashboard/season/$seasonId"
+            params={{ seasonId }}
+            search={{ women }}
+            className={backLinkClass}
+          >
+            Säsongen
+          </route.Link>
+      }
+      formId="newCompetitionForm"
+    >
         <form
           id="newCompetitionForm"
           onSubmit={(e) => {
@@ -259,7 +232,7 @@ const EditCompetition = () => {
                   )
                 }}
               />
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
                 <form.Field
                   name="isCup"
                   children={(field) => {
@@ -304,8 +277,7 @@ const EditCompetition = () => {
             </div>
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 

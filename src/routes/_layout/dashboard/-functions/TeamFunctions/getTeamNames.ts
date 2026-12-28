@@ -3,7 +3,7 @@ import { teamlogos, teamnames } from '@/db/schema'
 import { catchError } from '@/lib/middlewares/errors/catchError'
 import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
 import { createServerFn } from '@tanstack/react-start'
-import { asc, eq, getTableColumns } from 'drizzle-orm'
+import { asc, eq, getTableColumns, sql } from 'drizzle-orm'
 
 export const getAllTeamNames = createServerFn({
   method: 'GET',
@@ -21,7 +21,12 @@ export const getAllTeamNames = createServerFn({
           teamlogos,
           eq(teamlogos.logoId, teamnames.logoId),
         )
-        .orderBy(asc(teamnames.casualName))
+        .orderBy(
+          asc(
+            sql`${teamnames.casualName} collate "se-SE-x-icu"`,
+          ),
+          asc(teamnames.teamnameId),
+        )
 
       return { status: 200, teamName: teamNameObjects }
     } catch (error) {

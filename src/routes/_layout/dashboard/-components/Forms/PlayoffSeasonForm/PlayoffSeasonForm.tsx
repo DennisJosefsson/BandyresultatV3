@@ -1,9 +1,8 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/base/ui/field'
 import { Checkbox } from '@/components/base/ui/checkbox'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
-import { Button } from '@/components/base/ui/button'
 import { usePlayoffSeasonForm } from '../../../-hooks/usePlayoffSeasonForm'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi('/_layout/dashboard/season/$seasonId/playoffseason/')
 
@@ -17,34 +16,20 @@ const PlayoffSeasonForm = () => {
   })
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>PlayoffSeason</CardTitle>
-          </div>
-          <div className="flex flex-row gap-2">
-            <Button
-              render={
-                <route.Link
-                  to="/dashboard/season/$seasonId"
-                  params={{ seasonId }}
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-              nativeButton={false}
-            />
-
-            <Button type="submit" form="playoffseasonForm">
-              Skicka
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent>
+    <FormPage
+      title="Slutspelsformat"
+      back={
+          <route.Link
+            to="/dashboard/season/$seasonId"
+            params={{ seasonId }}
+            search={{ women }}
+            className={backLinkClass}
+          >
+            Säsongen
+          </route.Link>
+      }
+      formId="playoffseasonForm"
+    >
         <form
           id="playoffseasonForm"
           onSubmit={(e) => {
@@ -53,7 +38,7 @@ const PlayoffSeasonForm = () => {
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
               <form.Field
                 name="hasEight"
                 children={(field) => {
@@ -68,7 +53,7 @@ const PlayoffSeasonForm = () => {
                           onCheckedChange={(checked) => field.handleChange(checked === true)}
                         />
                         <FieldLabel htmlFor={field.name} className="font-normal">
-                          hasEight
+                          Åttondelsfinaler
                         </FieldLabel>
                       </Field>
                       {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -90,7 +75,7 @@ const PlayoffSeasonForm = () => {
                           onCheckedChange={(checked) => field.handleChange(checked === true)}
                         />
                         <FieldLabel htmlFor={field.name} className="font-normal">
-                          hasQuarter
+                          Kvartsfinaler
                         </FieldLabel>
                       </Field>
                       {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -112,7 +97,7 @@ const PlayoffSeasonForm = () => {
                           onCheckedChange={(checked) => field.handleChange(checked === true)}
                         />
                         <FieldLabel htmlFor={field.name} className="font-normal">
-                          playoffAsSeries
+                          Slutspel som serier
                         </FieldLabel>
                       </Field>
                       {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -134,7 +119,7 @@ const PlayoffSeasonForm = () => {
                           onCheckedChange={(checked) => field.handleChange(checked === true)}
                         />
                         <FieldLabel htmlFor={field.name} className="font-normal">
-                          uefaSorting
+                          Uefa-sortering
                         </FieldLabel>
                       </Field>
                       {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -145,8 +130,7 @@ const PlayoffSeasonForm = () => {
             </div>
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 

@@ -17,7 +17,7 @@ import {
 } from '@/components/base/ui/field'
 import { getRouteApi } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
-import { deleteTeamserieMutation } from '../../../-hooks/series/deleteTeamserieMutation'
+import { useDeleteTeamserieMutation } from '../../../-hooks/series/useDeleteTeamserieMutation'
 import { useEditTeamSeriesForm } from '../../../-hooks/series/useEditTeamSeriesForm'
 
 const route = getRouteApi(
@@ -45,7 +45,7 @@ const EditTeamSerie = () => {
       }
     })
 
-  const mutation = deleteTeamserieMutation(
+  const mutation = useDeleteTeamserieMutation(
     teamserieDialogRef,
   )
   const openDialog = (id: number) => {
@@ -72,19 +72,19 @@ const EditTeamSerie = () => {
         <CardHeader>
           <div className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Ändra Teamserie</CardTitle>
+              <CardTitle className="text-base font-semibold">Lag i serien</CardTitle>
             </div>
             <div className="flex flex-row gap-2">
               <Button
                 type="submit"
                 form="editTeamSerieForm"
               >
-                Ändra
+                Spara
               </Button>
             </div>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           <form
             id="editTeamSerieForm"
             onSubmit={(e) => {
@@ -92,7 +92,7 @@ const EditTeamSerie = () => {
               form.handleSubmit()
             }}
           >
-            <FieldGroup>
+            <FieldGroup className="min-w-md">
               <form.Field
                 name="teamserie"
                 mode="array"
@@ -143,7 +143,7 @@ const EditTeamSerie = () => {
                             return (
                               <div
                                 key={`div-${index}`}
-                                className="grid grid-cols-5 gap-2"
+                                className="grid grid-cols-5 items-center gap-2"
                               >
                                 <span className="text-sm">
                                   {currTeamName}

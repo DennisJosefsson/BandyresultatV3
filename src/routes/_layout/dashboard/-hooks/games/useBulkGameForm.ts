@@ -73,8 +73,8 @@ export const useBulkGameForm = ({
       toast.success(data.message)
     }
     navigate({
-      to: '..',
-      search: (prev) => ({ women: prev.women }),
+      to: '/dashboard/season/$seasonId/info/serie/$serieId/edit/games',
+      search: (prev) => ({ ...prev }),
     })
   }
 

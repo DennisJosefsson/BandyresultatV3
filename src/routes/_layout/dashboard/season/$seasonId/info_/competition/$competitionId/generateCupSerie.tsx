@@ -11,8 +11,9 @@ import { Input } from '@/components/base/ui/input'
 import CustomNumberInput from '@/components/Common/CustomNumberInput'
 import type { cupCategoryEnum } from '@/lib/types/serie'
 import type { zd } from '@/lib/utils/zod'
+import FormPage, { backLinkClass } from '@/routes/_layout/dashboard/-components/Forms/FormPage'
 import { getCompetition } from '@/routes/_layout/dashboard/-functions/CompetitionFunctions/getCompetition'
-import { generateCupSeriesForm } from '@/routes/_layout/dashboard/-hooks/series/generateCupSeriesForm'
+import { useGenerateCupSeriesForm } from '@/routes/_layout/dashboard/-hooks/series/useGenerateCupSeriesForm'
 
 import { createFileRoute } from '@tanstack/react-router'
 
@@ -57,7 +58,7 @@ type SelectionProps = {
 }
 
 function Selection({ competition }: SelectionProps) {
-  const form = generateCupSeriesForm({ competition })
+  const form = useGenerateCupSeriesForm({ competition })
 
   const addFinal = () => {
     form.pushFieldValue('seriesArray', {
@@ -223,59 +224,46 @@ function Selection({ competition }: SelectionProps) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-row justify-between items-center">
-        <span className="text-sm font-semibold">
-          Grupper {competition.competitionName}
-        </span>
-        <div className="flex flex-row gap-6">
-          <Button
-            render={
-              <Route.Link
-                to="/dashboard/season/$seasonId"
-                params={(prev) => ({
-                  seasonId: prev.seasonId,
-                })}
-                search={(prev) => ({
-                  women: prev.women,
-                })}
-              >
-                Tillbaka till säsongen
-              </Route.Link>
-            }
-            nativeButton={false}
-          />
-          <Button
-            type="submit"
-            form="generateSeries"
-          >
-            Skicka
-          </Button>
-        </div>
-      </div>
-      <div className="flex flex-row gap-4 items-center">
-        <Button onClick={addFinal}>Finalmatch</Button>
-        <Button onClick={addBronze}>Bronsmatch</Button>
-        <Button onClick={addSemis}>Semifinaler</Button>
-        <Button onClick={addTwoQuarters}>
+    <FormPage
+      title={`Generera serier i ${competition.competitionName}`}
+      back={
+        <Route.Link
+          to="/dashboard/season/$seasonId"
+          params={(prev) => ({ seasonId: prev.seasonId })}
+          search={(prev) => ({ women: prev.women })}
+          className={backLinkClass}
+        >
+          Säsongen
+        </Route.Link>
+      }
+      formId="generateSeries"
+    >
+      <div className="mb-6 flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground">Välj vilka serier som ska läggas till:</p>
+        <div className="flex flex-row flex-wrap gap-2">
+        <Button variant="outline" size="sm" onClick={addFinal}>Finalmatch</Button>
+        <Button variant="outline" size="sm" onClick={addBronze}>Bronsmatch</Button>
+        <Button variant="outline" size="sm" onClick={addSemis}>Semifinaler</Button>
+        <Button variant="outline" size="sm" onClick={addTwoQuarters}>
           2 kvartsfinaler
         </Button>
-        <Button onClick={addFourQuarters}>
+        <Button variant="outline" size="sm" onClick={addFourQuarters}>
           4 kvartsfinaler
         </Button>
-        <Button onClick={addTwoEights}>2 åttondelar</Button>
-        <Button onClick={addFourEights}>
+        <Button variant="outline" size="sm" onClick={addTwoEights}>2 åttondelar</Button>
+        <Button variant="outline" size="sm" onClick={addFourEights}>
           4 åttondelar
         </Button>
-        <Button onClick={addPlayoffSeries}>
+        <Button variant="outline" size="sm" onClick={addPlayoffSeries}>
           2 slutspelsgrupper
         </Button>
-        <Button onClick={addOneRegularGroup}>
+        <Button variant="outline" size="sm" onClick={addOneRegularGroup}>
           1 grundseriegrupp
         </Button>
-        <Button onClick={addTwoRegularGroups}>
+        <Button variant="outline" size="sm" onClick={addTwoRegularGroups}>
           2 grundseriegrupper
         </Button>
+      </div>
       </div>
       <form
         id="generateSeries"
@@ -284,7 +272,7 @@ function Selection({ competition }: SelectionProps) {
           form.handleSubmit()
         }}
       >
-        <FieldGroup>
+        <FieldGroup className="min-w-2xl">
           <form.Field
             name="seriesArray"
             mode="array"
@@ -299,10 +287,10 @@ function Selection({ competition }: SelectionProps) {
                     variant="label"
                     className="w-full"
                   >
-                    <div className="grid grid-cols-4 gap-2 w-full">
+                    <div className="grid grid-cols-[2fr_1.5fr_10rem_7rem] items-start gap-3 w-full">
                       <span>Serienamn</span>
                       <span>Gruppkod</span>
-                      <span>Level</span>
+                      <span>Nivå</span>
                       <span className="invisible">
                         Fält
                       </span>
@@ -313,7 +301,7 @@ function Selection({ competition }: SelectionProps) {
                       return (
                         <div
                           key={`div-${index}`}
-                          className="grid grid-cols-4 gap-2"
+                          className="grid grid-cols-[2fr_1.5fr_10rem_7rem] items-start gap-3"
                         >
                           <form.Field
                             key={`seriesArray-serieName-${index}`}
@@ -463,7 +451,7 @@ function Selection({ competition }: SelectionProps) {
                             }}
                           />
                           <Button
-                            className="w-40"
+                            className="w-full"
                             variant="outline"
                             onClick={() =>
                               field.removeValue(index)
@@ -486,6 +474,6 @@ function Selection({ competition }: SelectionProps) {
           </form.Field>
         </FieldGroup>
       </form>
-    </div>
+    </FormPage>
   )
 }

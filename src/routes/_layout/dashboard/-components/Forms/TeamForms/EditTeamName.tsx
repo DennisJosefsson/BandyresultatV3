@@ -1,10 +1,3 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
 import {
   Field,
   FieldError,
@@ -18,6 +11,7 @@ import { useStore } from '@tanstack/react-form'
 import { getRouteApi } from '@tanstack/react-router'
 import { useEditTeamNameForm } from '../../../-hooks/teams/useEditTeamNameForm'
 import { useTeamLogo } from '../../../-hooks/teams/useGetTeamLogo'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi(
   '/_layout/dashboard/teamnames/$teamnameId',
@@ -41,37 +35,15 @@ const EditTeamName = (teamName: TeamName) => {
   const { data, error } = useTeamLogo(logoId ?? 0)
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row justify-between">
-          <div>
-            <CardTitle>Ändra TeamName</CardTitle>
-          </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-row gap-2">
-              <Button
-                nativeButton={false}
-                render={
-                  <route.Link
-                    to="/dashboard"
-                    search={{ women }}
-                  >
-                    Tillbaka
-                  </route.Link>
-                }
-              />
-
-              <Button
-                type="submit"
-                form="editTeamNameForm"
-              >
-                Skicka
-              </Button>
-            </div>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <FormPage
+      title="Ändra lagnamn"
+      back={
+          <route.Link to="/dashboard/teamnames" search={{ women }} className={backLinkClass}>
+            Lagnamn
+          </route.Link>
+      }
+      formId="editTeamNameForm"
+    >
         {error ? (
           <div className="flex flex-row justify-center mb-4">
             <span className="text-sm">{error.message}</span>
@@ -85,7 +57,7 @@ const EditTeamName = (teamName: TeamName) => {
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-3 items-center gap-x-4 gap-y-8">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-3">
               <form.Field
                 name="name"
                 children={(field) => {
@@ -159,7 +131,7 @@ const EditTeamName = (teamName: TeamName) => {
                   return (
                     <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>
-                        Kort namn
+                        Förkortning
                       </FieldLabel>
                       <Input
                         id={field.name}
@@ -191,7 +163,7 @@ const EditTeamName = (teamName: TeamName) => {
                   return (
                     <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>
-                        logoId
+                        Logo-id
                       </FieldLabel>
                       <div className="flex flex-row justify-between items-center">
                         <div>
@@ -268,8 +240,7 @@ const EditTeamName = (teamName: TeamName) => {
             </div>
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 

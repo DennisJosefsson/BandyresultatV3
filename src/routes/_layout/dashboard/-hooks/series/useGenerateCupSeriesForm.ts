@@ -12,7 +12,7 @@ type FormProps = {
   competition: typeof competitions.$inferSelect
 }
 
-export const generateCupSeriesForm = ({
+export const useGenerateCupSeriesForm = ({
   competition,
 }: FormProps) => {
   const mutation = useAddGeneratedCupSeriesMutation()

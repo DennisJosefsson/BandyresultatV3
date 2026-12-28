@@ -1,4 +1,3 @@
-import { Button } from '@/components/base/ui/button'
 import { Checkbox } from '@/components/base/ui/checkbox'
 import {
   Field,
@@ -43,19 +42,8 @@ const AddSingleGameForm = () => {
   }
 
   return (
-    <div
-      className="flex min-h-100 flex-col gap-2 p-2"
-      id="section"
-    >
-      <div className="flex flex-row justify-end gap-2">
-        <Button
-          type="submit"
-          form="singlenewgameform"
-        >
-          Skicka
-        </Button>
-      </div>
-      <form
+    <div>
+<form
         id="singlenewgameform"
         onSubmit={(e) => {
           e.preventDefault()
@@ -63,7 +51,7 @@ const AddSingleGameForm = () => {
         }}
       >
         <FieldGroup>
-          <div className="grid grid-cols-2 gap-x-10 gap-y-6">
+          <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
             <form.Field
               name="homeTeamId"
               children={(field) => {
@@ -328,7 +316,7 @@ const AddSingleGameForm = () => {
                 )
               }}
             />
-            <div className="grid grid-cols-3 items-center">
+            <div className="grid grid-cols-1 items-center gap-x-6 gap-y-3 sm:grid-cols-3">
               <div>
                 <form.Field
                   name="extraTime"

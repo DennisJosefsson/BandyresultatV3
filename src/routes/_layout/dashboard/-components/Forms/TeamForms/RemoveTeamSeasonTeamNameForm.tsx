@@ -1,10 +1,3 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
 import {
   Field,
   FieldError,
@@ -14,6 +7,7 @@ import {
 import CustomNumberInput from '@/components/Common/CustomNumberInput'
 import { getRouteApi } from '@tanstack/react-router'
 import { useRemoveTeamSeasonTeamNameForm } from '../../../-hooks/teams/useRemoveTeamSeasonTeamNameForm'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi('/_layout/dashboard/team/$teamId')
 
@@ -23,37 +17,16 @@ const RemoveTeamSeasonTeamNameForm = () => {
   const form = useRemoveTeamSeasonTeamNameForm()
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <div className="w-full">
-            <CardTitle className="grid grid-cols-5 w-full">
-              <span>Ta bort lagnamn</span>
-            </CardTitle>
-          </div>
-          <div className="flex flex-row gap-2">
-            <Button
-              nativeButton={false}
-              render={
-                <route.Link
-                  to="/dashboard/teams"
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-            />
-
-            <Button
-              type="submit"
-              form="removeteamSeasonTeamNameForm"
-            >
-              Ändra
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <FormPage
+      title="Ta bort säsongsnamn"
+      back={
+          <route.Link to="/dashboard/team/$teamId" params={(prev) => ({ teamId: prev.teamId })} search={{ women }} className={backLinkClass}>
+            Laget
+          </route.Link>
+      }
+      formId="removeteamSeasonTeamNameForm"
+      submitLabel="Ta bort"
+    >
         <form
           id="removeteamSeasonTeamNameForm"
           onSubmit={(e) => {
@@ -62,7 +35,7 @@ const RemoveTeamSeasonTeamNameForm = () => {
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-3 gap-20">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-3">
               <form.Field
                 name="firstSeason"
                 children={(field) => {
@@ -212,8 +185,7 @@ const RemoveTeamSeasonTeamNameForm = () => {
             </div>
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 

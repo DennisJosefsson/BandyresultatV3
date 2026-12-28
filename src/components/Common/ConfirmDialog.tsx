@@ -1,10 +1,12 @@
-import type { RefObject } from 'react'
-import { Card, CardContent, CardFooter } from '../base/ui/card'
+import type { ReactNode, RefObject } from 'react'
+import { useId } from 'react'
 import { Button } from '../base/ui/button'
 
 type ConfirmDialogProps = {
   dialogRef: RefObject<HTMLDialogElement | null>
+  /** A short question. Put details in `description`. */
   confirmTitle: string
+  description?: ReactNode
   confirmButtonText?: string
   closeButtonText?: string
   onClose: () => void
@@ -16,27 +18,30 @@ const ConfirmDialog = ({
   onClose,
   confirmFunction,
   confirmTitle,
+  description,
   confirmButtonText = 'Ja, ta bort',
-  closeButtonText = 'Nej,stäng',
+  closeButtonText = 'Nej, stäng',
 }: ConfirmDialogProps) => {
+  const titleId = useId()
+
   return (
-    <dialog ref={dialogRef} className="backdrop:bg-accent/50" onClose={onClose}>
-      <div className="fixed inset-y-80 z-50 m-2 flex items-center justify-center overflow-x-hidden outline-none focus:outline-none">
-        <div className="fixed inset-2 mx-auto my-60 h-50 w-80">
-          <Card>
-            <CardContent className="mb-8 flex flex-row justify-center">
-              <span className="text-center text-base font-bold">{confirmTitle}</span>
-            </CardContent>
-            <CardFooter className="flex flex-row justify-between">
-              <Button onClick={() => dialogRef.current?.close()} autoFocus>
-                {closeButtonText}
-              </Button>
-              <Button variant="destructive" onClick={confirmFunction}>
-                {confirmButtonText}
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      className="m-auto w-[calc(100%-2rem)] max-w-sm border bg-card p-5 text-card-foreground shadow-lg backdrop:bg-black/50"
+      onClose={onClose}
+    >
+      <h2 id={titleId} className="text-base font-semibold text-balance">
+        {confirmTitle}
+      </h2>
+      {description ? <div className="mt-2 text-sm text-muted-foreground">{description}</div> : null}
+      <div className="mt-6 flex flex-row justify-end gap-2">
+        <Button variant="outline" onClick={() => dialogRef.current?.close()} autoFocus>
+          {closeButtonText}
+        </Button>
+        <Button variant="destructive" onClick={confirmFunction}>
+          {confirmButtonText}
+        </Button>
       </div>
     </dialog>
   )

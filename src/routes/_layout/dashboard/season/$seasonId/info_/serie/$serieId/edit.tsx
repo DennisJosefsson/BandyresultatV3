@@ -1,6 +1,6 @@
 import Loading from '@/components/Loading/Loading'
 import { zd } from '@/lib/utils/zod'
-import EditSerieForms from '@/routes/_layout/dashboard/-components/Forms/SerieForms/EditSerieForms'
+import SeriePage from '@/routes/_layout/dashboard/-components/Serie/SeriePage'
 import { getSerieForEdit } from '@/routes/_layout/dashboard/-functions/SerieFunctions/getSerieForEdit'
 import { createFileRoute } from '@tanstack/react-router'
 
@@ -21,6 +21,9 @@ export const Route = createFileRoute(
 
     return data
   },
-  component: EditSerieForms,
+  // A form that has been touched keeps its values when it gets new defaults, so
+  // the forms on this page must be built anew for every serie.
+  remountDeps: ({ params }) => ({ serieId: params.serieId }),
+  component: SeriePage,
   pendingComponent: () => <Loading page="default" />,
 })

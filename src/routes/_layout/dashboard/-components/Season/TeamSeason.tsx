@@ -1,114 +1,90 @@
-import ConfirmDialog from '@/components/Common/ConfirmDialog'
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
-import { getRouteApi } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
-import { deleteTeamseasonMutation } from '../../-hooks/teamseason/deleteTeamseasonMutation'
+import { PlusIcon, Trash2Icon } from 'lucide-react'
+import { getRouteApi } from '@tanstack/react-router'
+import ConfirmDialog from '@/components/Common/ConfirmDialog'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
+import { Button } from '@/components/base/ui/button'
+import { useDeleteTeamseasonMutation } from '../../-hooks/teamseason/useDeleteTeamseasonMutation'
 
-const route = getRouteApi(
-  '/_layout/dashboard/season/$seasonId/',
-)
+const route = getRouteApi('/_layout/dashboard/season/$seasonId/')
 
 const TeamSeason = () => {
-  const teams = route.useLoaderData({
-    select: (s) => s.teams,
-  })
+  const { seasonId } = route.useParams()
+  const teams = route.useLoaderData({ select: (s) => s.teams })
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [teamseasonId, setTeamseasonId] = useState<
-    number | null
-  >(null)
-  const [teamName, setTeamName] = useState<string | null>(
-    null,
-  )
-  const mutation = deleteTeamseasonMutation(dialogRef)
-
-  const seasonId = route.useParams({
-    select: (s) => s.seasonId,
-  })
-  const women = route.useSearch({
-    select: (search) => search.women,
-  })
-
-  const openDialog = (id: number) => {
-    setTeamseasonId(id)
-    dialogRef.current?.showModal()
-  }
-
-  const deleteTeamSeasonFunction = () => {
-    if (!teamseasonId) return
-    mutation.mutate({ data: { teamseasonId } })
-  }
+  const [selected, setSelected] = useState<{ teamseasonId: number; name: string } | null>(null)
+  const mutation = useDeleteTeamseasonMutation(dialogRef)
 
   return (
     <>
       <ConfirmDialog
         dialogRef={dialogRef}
-        onClose={() => {
-          setTeamName(null)
-          setTeamseasonId(null)
+        onClose={() => setSelected(null)}
+        confirmFunction={() => {
+          if (!selected) return
+          mutation.mutate({ data: { teamseasonId: selected.teamseasonId } })
         }}
-        confirmFunction={deleteTeamSeasonFunction}
         confirmButtonText="Ja, ta bort"
-        closeButtonText="Nej,stäng"
-        confirmTitle={`Är du säker på att du vill ta bort teamSeason för ${teamName}?`}
+        closeButtonText="Nej, stäng"
+        confirmTitle={`Ta bort ${selected?.name ?? 'laget'} från säsongen?`}
       />
       <Card>
-        <CardHeader>
-          <div className="flex flex-row items-center justify-between">
-            <CardTitle className="xl:text-lg">
-              Lag
-            </CardTitle>
-            <div className="flex flex-row gap-2">
-              <Button
-                render={
-                  <route.Link
-                    to="/dashboard/season/$seasonId/teamseason"
-                    params={{ seasonId }}
-                    search={{ women }}
-                  >
-                    Lägg till lag
-                  </route.Link>
-                }
-                size="sm"
-                nativeButton={false}
-              />
-            </div>
-          </div>
+        <CardHeader className="items-center">
+          <CardTitle className="text-base font-semibold">
+            Lag{' '}
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">
+              {teams.length}
+            </span>
+          </CardTitle>
+          <CardAction>
+            <Button
+              variant="outline"
+              render={
+                <route.Link
+                  to="/dashboard/season/$seasonId/teamseason"
+                  params={{ seasonId }}
+                  search={(prev) => ({ women: prev.women })}
+                >
+                  <PlusIcon /> Lägg till lag
+                </route.Link>
+              }
+              nativeButton={false}
+            />
+          </CardAction>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col gap-2 text-sm">
-            <div>
-              {teams.map((team) => {
-                return (
-                  <div
-                    key={team.teamId}
-                    className="mb-1 flex flex-row justify-between"
+          {teams.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Inga lag i säsongen.</p>
+          ) : (
+            <ul className="columns-2 gap-x-8 text-sm">
+              {teams.map((team) => (
+                <li
+                  key={team.teamseasonId}
+                  className="flex break-inside-avoid flex-row items-center justify-between gap-2 border-t py-1"
+                >
+                  <span className="truncate" title={team.team.casualName}>
+                    {team.team.casualName}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Ta bort ${team.team.casualName} från säsongen`}
+                    title="Ta bort från säsongen"
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    onClick={() => {
+                      setSelected({
+                        teamseasonId: team.teamseasonId,
+                        name: team.team.casualName,
+                      })
+                      dialogRef.current?.showModal()
+                    }}
                   >
-                    <div className="xl:text-lg">
-                      {team.team.casualName}
-                    </div>
-                    <div className="flex flex-row gap-2">
-                      <Button
-                        onClick={() => {
-                          setTeamName(team.team.name)
-                          openDialog(team.teamseasonId)
-                        }}
-                        size="sm"
-                        variant="destructive"
-                      >
-                        Ta bort
-                      </Button>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
+                    <Trash2Icon />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
         </CardContent>
       </Card>
     </>

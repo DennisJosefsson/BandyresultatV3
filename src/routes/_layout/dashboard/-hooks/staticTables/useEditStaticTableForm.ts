@@ -1,4 +1,4 @@
-import { newStaticTableArray } from '@/lib/types/table'
+import { editStaticTableArray } from '@/lib/types/table'
 import {
   revalidateLogic,
   useForm,
@@ -9,15 +9,15 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { addStaticTable } from '../../-functions/SerieFunctions/addStaticTable'
+import { editStaticTable } from '../../-functions/SerieFunctions/editStaticTable'
 
 const route = getRouteApi(
-  '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/addTable',
+  '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/editTable',
 )
 
-type Data = Awaited<ReturnType<typeof addStaticTable>>
+type Data = Awaited<ReturnType<typeof editStaticTable>>
 
-export const addStaticTableForm = () => {
+export const useEditStaticTableForm = () => {
   const values = route.useLoaderData({
     select: (s) => s.defaultValues,
   })
@@ -25,7 +25,7 @@ export const addStaticTableForm = () => {
   const navigate = route.useNavigate()
 
   const mutation = useMutation({
-    mutationFn: addStaticTable,
+    mutationFn: editStaticTable,
     onSuccess: (data) => onMutationSuccess(data),
     onError: (error) => onMutationError(error),
   })
@@ -33,7 +33,7 @@ export const addStaticTableForm = () => {
   const form = useForm({
     validationLogic: revalidateLogic(),
     validators: {
-      onDynamic: newStaticTableArray,
+      onDynamic: editStaticTableArray,
     },
     defaultValues: {
       tableArray: values,
@@ -54,7 +54,7 @@ export const addStaticTableForm = () => {
         '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit',
     })
     navigate({
-      to: '/dashboard/season/$seasonId/info/serie/$serieId/edit',
+      to: '/dashboard/season/$seasonId/info/serie/$serieId/edit/editTable',
       search: (prev) => ({ ...prev }),
     })
   }

@@ -1,10 +1,3 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
 import { Checkbox } from '@/components/base/ui/checkbox'
 import {
   Field,
@@ -17,6 +10,7 @@ import type { teamlogos } from '@/db/schema'
 import { useStore } from '@tanstack/react-form'
 import { getRouteApi } from '@tanstack/react-router'
 import { useEditTeamLogoForm } from '../../../-hooks/teams/useEditTeamLogoForm'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi(
   '/_layout/dashboard/teamnames/logos/$teamlogoId/edit',
@@ -39,35 +33,15 @@ const EditTeamLogo = ({
   )
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Ändra TeamLogo</CardTitle>
-          </div>
-          <div className="flex flex-row gap-2">
-            <Button
-              nativeButton={false}
-              render={
-                <route.Link
-                  to="/dashboard/teamnames"
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-            />
-
-            <Button
-              type="submit"
-              form="editTeamLogoForm"
-            >
-              Ändra
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <FormPage
+      title="Ändra logotyp"
+      back={
+          <route.Link to="/dashboard/teamnames" search={{ women }} className={backLinkClass}>
+            Lagnamn
+          </route.Link>
+      }
+      formId="editTeamLogoForm"
+    >
         <form
           id="editTeamLogoForm"
           onSubmit={(e) => {
@@ -105,7 +79,7 @@ const EditTeamLogo = ({
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          hasDark
+                          Har mörk variant
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -134,8 +108,7 @@ const EditTeamLogo = ({
             </div>
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 
