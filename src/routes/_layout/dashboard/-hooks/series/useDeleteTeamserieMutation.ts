@@ -6,7 +6,7 @@ import { removeTeamFromSerie } from '../../-functions/SerieFunctions/removeTeamF
 
 type Data = { status: 200; message: string } | undefined
 
-export const deleteTeamserieMutation = (
+export const useDeleteTeamserieMutation = (
   dialogRef: RefObject<HTMLDialogElement | null>,
 ) => {
   const mutation = useMutation({

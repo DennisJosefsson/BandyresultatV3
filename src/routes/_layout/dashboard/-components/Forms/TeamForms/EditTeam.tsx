@@ -1,10 +1,4 @@
 import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
 import { Checkbox } from '@/components/base/ui/checkbox'
 import {
   Field,
@@ -31,10 +25,11 @@ import CustomNumberInput from '@/components/Common/CustomNumberInput'
 import { zd } from '@/lib/utils/zod'
 import { useStore } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
-import { Outlet, getRouteApi } from '@tanstack/react-router'
+import { getRouteApi } from '@tanstack/react-router'
 import { municipalityQueries } from '../../../-hooks/municipalities/getMunicipalities'
 import { useEditTeamForm } from '../../../-hooks/teams/useEditTeamForm'
 import { useTeamName } from '../../../-hooks/teams/useGetTeamName'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi('/_layout/dashboard/team/$teamId')
 
@@ -70,79 +65,42 @@ const EditTeam = () => {
   const initLong = form.getFieldValue('long')
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card>
-        <CardHeader>
-          <div className="flex flex-row items-center justify-between">
-            <div className="w-full">
-              <CardTitle className="grid grid-cols-5 w-full">
-                <span>Ändra lag</span>
-                {teamName ? (
-                  <>
-                    <span>Namn: {teamName.name}</span>
-                    <span>
-                      casualName: {teamName.casualName}
-                    </span>
-                    <span>
-                      shortName: {teamName.shortName}
-                    </span>
-                    <span>
-                      logoId:{' '}
-                      {teamName.logoId
-                        ? teamName.logoId
-                        : 'Null'}
-                    </span>
-                  </>
-                ) : (
-                  <span>Logga saknas.</span>
-                )}
-              </CardTitle>
-            </div>
-            <div className="flex flex-row gap-2">
-              <Button
-                nativeButton={false}
-                render={
-                  <route.Link
-                    to="./remove"
-                    search={{ women }}
-                  >
-                    Ta bort sösongsnamn
-                  </route.Link>
-                }
-              />
-              <Button
-                nativeButton={false}
-                render={
-                  <route.Link
-                    to="./teamseasons"
-                    search={{ women }}
-                  >
-                    Ändra sösongsnamn
-                  </route.Link>
-                }
-              />
-              <Button
-                nativeButton={false}
-                render={
-                  <route.Link
-                    to="/dashboard/teams"
-                    search={{ women }}
-                  >
-                    Tillbaka
-                  </route.Link>
-                }
-              />
-
-              <Button
-                type="submit"
-                form="newTeamForm"
-              >
-                Ändra
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
+    <FormPage
+      title="Ändra lag"
+      back={
+          <route.Link to="/dashboard/teams" search={{ women }} className={backLinkClass}>
+            Lag
+          </route.Link>
+      }
+      formId="newTeamForm"
+      description={
+        teamName
+          ? `${teamName.name}, ${teamName.casualName}, ${teamName.shortName}, logo ${teamName.logoId ?? 'saknas'}`
+          : 'Det finns inget lagnamn med det id:t.'
+      }
+      actions={
+        <>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={
+              <route.Link to="./teamseasons" search={{ women }}>
+                Ändra säsongsnamn
+              </route.Link>
+            }
+          />
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={
+              <route.Link to="./remove" search={{ women }}>
+                Ta bort säsongsnamn
+              </route.Link>
+            }
+          />
+        </>
+      }
+    >
           <form
             id="newTeamForm"
             onSubmit={(e) => {
@@ -161,7 +119,7 @@ const EditTeam = () => {
                     return (
                       <Field data-invalid={isInvalid}>
                         <FieldLabel htmlFor={field.name}>
-                          teamnameId
+                          Lagnamn-id
                         </FieldLabel>
                         <div className="flex flex-row justify-between items-center">
                           <div>
@@ -228,7 +186,7 @@ const EditTeam = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-3 items-center gap-x-4 gap-y-8">
+              <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-3">
                 <form.Field
                   name="city"
                   children={(field) => {
@@ -374,7 +332,7 @@ const EditTeam = () => {
                   }}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-x-4">
+              <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
                 <form.Field
                   name="countyId"
                   listeners={{
@@ -516,7 +474,7 @@ const EditTeam = () => {
                   />
                 ) : null}
               </div>
-              <div className="xs:max-w-90 h-100 w-screen max-w-70 p-2 sm:h-160 sm:max-w-xl xl:max-w-4xl">
+              <div className="h-100 w-full sm:h-140">
                 <Map
                   center={[15, 62]}
                   zoom={4}
@@ -539,12 +497,7 @@ const EditTeam = () => {
               </div>
             </FieldGroup>
           </form>
-        </CardContent>
-      </Card>
-      <div>
-        <Outlet />
-      </div>
-    </div>
+        </FormPage>
   )
 }
 

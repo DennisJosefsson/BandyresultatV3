@@ -1,10 +1,3 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
 import { Checkbox } from '@/components/base/ui/checkbox'
 import {
   Field,
@@ -35,6 +28,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import { municipalityQueries } from '../../../-hooks/municipalities/getMunicipalities'
 import { useTeamName } from '../../../-hooks/teams/useGetTeamName'
 import { useNewTeamForm } from '../../../-hooks/teams/useNewTeamForm'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi(
   '/_layout/dashboard/teams/add/$teamnameId/',
@@ -70,35 +64,20 @@ const AddTeam = () => {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Nytt lag</CardTitle>
-          </div>
-          <div className="flex flex-row gap-2">
-            <Button
-              nativeButton={false}
-              render={
-                <route.Link
-                  to="/dashboard"
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-            />
-
-            <Button
-              type="submit"
-              form="newTeamForm"
-            >
-              Lägg till
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <FormPage
+      title="Nytt lag"
+      back={
+          <route.Link to="/dashboard/teamnames" search={{ women }} className={backLinkClass}>
+            Lagnamn
+          </route.Link>
+      }
+      formId="newTeamForm"
+      description={
+        teamName
+          ? `${teamName.name}, ${teamName.casualName}, ${teamName.shortName}, logo ${teamName.logoId ?? 'saknas'}`
+          : 'Det finns inget lagnamn med det id:t.'
+      }
+    >
         <form
           id="newTeamForm"
           onSubmit={(e) => {
@@ -107,7 +86,7 @@ const AddTeam = () => {
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-5 gap-6 text-sm items-center">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-3">
               <form.Field
                 name="teamnameId"
                 children={(field) => {
@@ -117,7 +96,7 @@ const AddTeam = () => {
                   return (
                     <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>
-                        teamnameId
+                        Lagnamn-id
                       </FieldLabel>
                       <div className="flex flex-row justify-between items-center">
                         <div>
@@ -201,7 +180,7 @@ const AddTeam = () => {
                 </>
               ) : null}
             </div>
-            <div className="grid grid-cols-3 items-center gap-x-4 gap-y-8">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-3">
               <form.Field
                 name="city"
                 children={(field) => {
@@ -345,7 +324,7 @@ const AddTeam = () => {
                 }}
               />
             </div>
-            <div className="grid grid-cols-2 gap-x-4">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
               <form.Field
                 name="countyId"
                 listeners={{
@@ -484,7 +463,7 @@ const AddTeam = () => {
                 />
               ) : null}
             </div>
-            <div className="xs:max-w-90 h-100 w-screen max-w-70 p-2 sm:h-160 sm:max-w-xl xl:max-w-4xl">
+            <div className="h-100 w-full sm:h-140">
               <Map
                 center={[15, 62]}
                 zoom={4}
@@ -507,8 +486,7 @@ const AddTeam = () => {
             </div>
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 

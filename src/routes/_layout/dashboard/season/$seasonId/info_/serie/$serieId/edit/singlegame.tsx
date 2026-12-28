@@ -17,7 +17,7 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
   return (
-    <SerieSection title="Lägg till en match">
+    <SerieSection title="Lägg till en match" formId="singlenewgameform">
       <AddSingleGameForm />
     </SerieSection>
   )

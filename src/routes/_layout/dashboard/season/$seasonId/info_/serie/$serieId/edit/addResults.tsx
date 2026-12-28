@@ -20,8 +20,20 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
+  const games = Route.useLoaderData()
+
+  if (games.length === 0) {
+    return (
+      <SerieSection title="Lägg till resultat">
+        <p className="text-sm text-muted-foreground">
+          Inga matcher att lägga till. Antingen finns alla redan, eller så saknar serien lag.
+        </p>
+      </SerieSection>
+    )
+  }
+
   return (
-    <SerieSection title="Lägg till resultat">
+    <SerieSection title="Lägg till resultat" formId="bulkResultsForm">
       <BulkResults />
     </SerieSection>
   )

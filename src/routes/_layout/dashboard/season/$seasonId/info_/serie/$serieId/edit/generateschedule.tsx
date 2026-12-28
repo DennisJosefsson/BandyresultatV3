@@ -15,8 +15,20 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
+  const games = Route.useLoaderData({ select: (s) => s.games })
+
+  if (games.length === 0) {
+    return (
+      <SerieSection title="Generera spelschema">
+        <p className="text-sm text-muted-foreground">
+          Inga matcher att generera. Antingen finns alla redan, eller så saknar serien lag.
+        </p>
+      </SerieSection>
+    )
+  }
+
   return (
-    <SerieSection title="Generera spelschema">
+    <SerieSection title="Generera spelschema" formId="generatedScheduleForm">
       <GenerateSchedule />
     </SerieSection>
   )

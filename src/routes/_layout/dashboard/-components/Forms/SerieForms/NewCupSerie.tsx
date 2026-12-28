@@ -1,10 +1,3 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
 import { Checkbox } from '@/components/base/ui/checkbox'
 import {
   Field,
@@ -21,6 +14,7 @@ import type { newCupSeriesObject } from '@/lib/types/serie'
 import type { zd } from '@/lib/utils/zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { useNewCupSerieForm } from '../../../-hooks/series/useCupSerieForm'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi(
   '/_layout/dashboard/season/$seasonId/info_/competition/$competitionId/newCupSerie',
@@ -77,39 +71,20 @@ const NewCupSerie = () => {
   })
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>
-              Ny serie för {competition.competitionName}
-            </CardTitle>
-          </div>
-          <div className="flex flex-row gap-2">
-            <Button
-              render={
-                <route.Link
-                  to="/dashboard/season/$seasonId"
-                  params={{ seasonId }}
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-              nativeButton={false}
-            />
-
-            <Button
-              type="submit"
-              form="newCupSerieForm"
-            >
-              Skicka
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent>
+    <FormPage
+      title={`Ny serie i ${competition.competitionName}`}
+      back={
+          <route.Link
+            to="/dashboard/season/$seasonId"
+            params={{ seasonId }}
+            search={{ women }}
+            className={backLinkClass}
+          >
+            Säsongen
+          </route.Link>
+      }
+      formId="newCupSerieForm"
+    >
         <form
           id="newCupSerieForm"
           onSubmit={(e) => {
@@ -118,7 +93,7 @@ const NewCupSerie = () => {
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-3 items-center gap-4">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-3">
               <form.Field
                 name="serieName"
                 children={(field) => {
@@ -193,7 +168,7 @@ const NewCupSerie = () => {
                   return (
                     <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>
-                        Level
+                        Nivå
                       </FieldLabel>
                       <Input
                         id={field.name}
@@ -257,7 +232,7 @@ const NewCupSerie = () => {
                       </FieldLegend>
                       <FieldGroup>
                         <div>
-                          <RadioBadges
+                          <RadioBadges labelClassName="text-xs"
                             array={categoryArray}
                             orientation="horizontal"
                             id={field.name}
@@ -268,7 +243,7 @@ const NewCupSerie = () => {
                               field.setValue(value)
                             }
                             aria-invalid={isInvalid}
-                            className="flex flex-row gap-2"
+                            className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8"
                           />
                         </div>
                       </FieldGroup>
@@ -296,7 +271,7 @@ const NewCupSerie = () => {
                     </FieldLegend>
 
                     <FieldGroup data-slot="checkbox-group">
-                      <div className="grid grid-cols-8 gap-x-2 gap-y-4">
+                      <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-8">
                         {serieStructureArray.map((item) => (
                           <Field
                             key={item.label}
@@ -354,7 +329,7 @@ const NewCupSerie = () => {
                 )
               }}
             />
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.7fr_1fr]">
               <form.Field
                 name="hasMix"
                 children={(field) => {
@@ -381,7 +356,7 @@ const NewCupSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          hasMix
+                          Har mixmatcher
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -419,7 +394,7 @@ const NewCupSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          hasStatic
+                          Sparad tabell
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -457,7 +432,7 @@ const NewCupSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          hasParent
+                          Har föräldraserie
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -495,7 +470,7 @@ const NewCupSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          allParentGames
+                          Alla matcher i föräldraserien räknas
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -533,7 +508,7 @@ const NewCupSerie = () => {
                           htmlFor={field.name}
                           className="font-normal"
                         >
-                          UEFA-sortering
+                          Uefa-sortering
                         </FieldLabel>
                       </Field>
                       {isInvalid && (
@@ -583,8 +558,7 @@ const NewCupSerie = () => {
             />
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 

@@ -41,7 +41,7 @@ function RouteComponent() {
   }
 
   return (
-    <SerieSection title="Lägg till tabell">
+    <SerieSection title="Lägg till tabell" formId="staticTableForm">
       <AddStaticTableForm />
     </SerieSection>
   )

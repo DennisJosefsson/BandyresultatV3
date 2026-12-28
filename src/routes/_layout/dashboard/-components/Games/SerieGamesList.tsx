@@ -4,7 +4,7 @@ import { Datum } from '@/components/Common/Date'
 import ConfirmDialog from '@/components/Common/ConfirmDialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
 import SerieGamesListItem from './SerieGamesListItem'
-import { deleteGameMutation } from '../../-hooks/games/deleteGameMutation'
+import { useDeleteGameMutation } from '../../-hooks/games/useDeleteGameMutation'
 
 type SerieGame = Omit<Game, 'season'>
 
@@ -16,7 +16,7 @@ type SerieGamesListProps = {
 const SerieGamesList = ({ games = [], title }: SerieGamesListProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [selected, setSelected] = useState<SerieGame | null>(null)
-  const mutation = deleteGameMutation(dialogRef)
+  const mutation = useDeleteGameMutation(dialogRef)
 
   return (
     <Card>

@@ -1,5 +1,4 @@
 import CustomNumberInput from '@/components/Common/CustomNumberInput'
-import { Button } from '@/components/base/ui/button'
 import {
   Field,
   FieldContent,
@@ -9,32 +8,21 @@ import {
   FieldLegend,
   FieldSet,
 } from '@/components/base/ui/field'
-import { editStaticTableForm } from '../../../-hooks/staticTables/editStaticTableForm'
+import { useEditStaticTableForm } from '../../../-hooks/staticTables/useEditStaticTableForm'
 
 const EditStaticTableForm = () => {
-  const form = editStaticTableForm()
+  const form = useEditStaticTableForm()
 
   return (
-    <div
-      className="flex min-h-100 flex-col gap-2 p-2"
-      id="section"
-    >
-      <div className="flex flex-row justify-end gap-2">
-        <Button
-          type="submit"
-          form="editStaticTableForm"
-        >
-          Skicka
-        </Button>
-      </div>
-      <form
+    <div>
+<form
         id="editStaticTableForm"
         onSubmit={(e) => {
           e.preventDefault()
           form.handleSubmit()
         }}
       >
-        <FieldGroup>
+        <FieldGroup className="min-w-[69rem]">
           <form.Field
             name="tableArray"
             mode="array"
@@ -46,7 +34,7 @@ const EditStaticTableForm = () => {
               return (
                 <FieldSet className="gap-5">
                   <FieldLegend variant="label">
-                    <div className="grid grid-cols-10 gap-2">
+                    <div className="grid grid-cols-[10rem_repeat(9,6rem)] gap-2">
                       <span className="w-40">Lag</span>
                       <span>Position</span>
                       <span>Matcher</span>
@@ -64,11 +52,11 @@ const EditStaticTableForm = () => {
                       (team, index) => (
                         <div
                           key={`div-${index}`}
-                          className="grid grid-cols-10 gap-2"
+                          className="grid grid-cols-[10rem_repeat(9,6rem)] gap-2"
                         >
                           <FieldLabel
                             htmlFor={`tableArray[${index}].position`}
-                            className="max-w-40 text-base"
+                            className="sticky left-0 z-10 w-full bg-card pr-2 text-sm"
                           >
                             {team.teamName}
                           </FieldLabel>

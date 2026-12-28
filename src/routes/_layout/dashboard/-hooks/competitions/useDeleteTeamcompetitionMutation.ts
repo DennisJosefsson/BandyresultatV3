@@ -2,15 +2,15 @@ import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import type { RefObject } from 'react'
 import { toast } from 'sonner'
-import { deleteTeamSeason } from '../../-functions/SeasonFunctions/deleteTeamSeason'
+import { removeTeamFromCompetition } from '../../-functions/CompetitionFunctions/removeTeamFromCompetition'
 
 type Data = { status: 200; message: string } | undefined
 
-export const deleteTeamseasonMutation = (
+export const useDeleteTeamcompetitionMutation = (
   dialogRef: RefObject<HTMLDialogElement | null>,
 ) => {
   const mutation = useMutation({
-    mutationFn: deleteTeamSeason,
+    mutationFn: removeTeamFromCompetition,
     onSuccess: (data) => onSuccessDeleteMutation(data),
     onError: (error) => onErrorFunction(error),
   })
@@ -25,7 +25,7 @@ export const deleteTeamseasonMutation = (
     router.invalidate({
       filter: (route) =>
         route.routeId ===
-        '/_layout/dashboard/season/$seasonId',
+        '/_layout/dashboard/season/$seasonId/info_/competition/$competitionId/teamcompetition',
     })
     dialogRef.current?.close()
   }

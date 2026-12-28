@@ -1,4 +1,3 @@
-import { Button } from '@/components/base/ui/button'
 import {
   Field,
   FieldContent,
@@ -39,23 +38,15 @@ const BulkGames = ({
   const form = useBulkGameForm({ gameData })
 
   return (
-    <div className="flex min-h-100 flex-col gap-2 px-20 py-2">
-      <div className="flex flex-row justify-end gap-2">
-        <Button
-          type="submit"
-          form="bulkGameForm"
-        >
-          Skicka
-        </Button>
-      </div>
-      <form
+    <div>
+<form
         id="bulkGameForm"
         onSubmit={(e) => {
           e.preventDefault()
           form.handleSubmit()
         }}
       >
-        <FieldGroup>
+        <FieldGroup className="min-w-xl">
           <form.Field
             name="gameArray"
             mode="array"
@@ -65,14 +56,17 @@ const BulkGames = ({
                 field.state.meta.isTouched &&
                 !field.state.meta.isValid
               return (
-                <FieldSet className="w-240 gap-4">
+                <FieldSet className="w-full gap-4">
                   <FieldLegend variant="label">
                     Matcher
                   </FieldLegend>
-                  <FieldGroup className="gap-4 w-150">
+                  <FieldGroup className="w-full gap-4">
                     {field.state.value.map(
                       (game, index) => (
-                        <div className="grid grid-cols-3 gap-4 items-center">
+                        <div
+                          key={`gameArray-${index}`}
+                          className="grid grid-cols-3 gap-4 items-center"
+                        >
                           <form.Field
                             key={`gameArray[${index}].homeTeamId`}
                             name={`gameArray[${index}].homeTeamId`}
@@ -110,7 +104,7 @@ const BulkGames = ({
                                 >
                                   <FieldLabel
                                     htmlFor={`gamearray-date-${index}`}
-                                    className="w-20"
+                                    className="w-full"
                                   >
                                     {homeTeamName ??
                                       'Hemmnamn saknas'}
@@ -161,7 +155,7 @@ const BulkGames = ({
                                 >
                                   <FieldLabel
                                     htmlFor={`gamearray-date-${index}`}
-                                    className="w-20"
+                                    className="w-full"
                                   >
                                     {awayTeamName ??
                                       'Bortanamn saknas'}
@@ -193,7 +187,7 @@ const BulkGames = ({
                                   className="flex flex-row items-center justify-start"
                                 >
                                   <FieldContent>
-                                    <InputGroup className="w-60">
+                                    <InputGroup className="w-full">
                                       <InputGroupInput
                                         id={`gamearray-date-${index}`}
                                         name={subField.name}

@@ -53,7 +53,7 @@ function RouteComponent() {
   }
 
   return (
-    <SerieSection title="Ändra tabell">
+    <SerieSection title="Ändra tabell" formId="editStaticTableForm">
       <EditStaticTableForm />
     </SerieSection>
   )

@@ -1,20 +1,22 @@
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
+import type { RefObject } from 'react'
 import { toast } from 'sonner'
-import { addTeamToCompetition } from '../../-functions/CompetitionFunctions/addTeamToCompetition'
+import { deleteGame } from '../../-functions/GameFunctions/deleteGame'
 
-type Data = { status: 200; message: string } | undefined
+type Data = Awaited<ReturnType<typeof deleteGame>>
 
-export const addTeamToCompetitionMutation = () => {
+export const useDeleteGameMutation = (
+  dialogRef: RefObject<HTMLDialogElement | null>,
+) => {
   const mutation = useMutation({
-    mutationFn: addTeamToCompetition,
-    onSuccess: (data) => onMutationSuccess(data),
+    mutationFn: deleteGame,
+    onSuccess: (data) => onSuccessDeleteMutation(data),
     onError: (error) => onErrorFunction(error),
   })
-
   const router = useRouter()
 
-  const onMutationSuccess = (data: Data) => {
+  const onSuccessDeleteMutation = (data: Data) => {
     if (!data) {
       toast.error('Något gick fel.')
     } else {
@@ -22,9 +24,11 @@ export const addTeamToCompetitionMutation = () => {
     }
     router.invalidate({
       filter: (route) =>
+        route.routeId === '/_layout/dashboard' ||
         route.routeId ===
-        '/_layout/dashboard/season/$seasonId/info_/competition/$competitionId/teamcompetition',
+          '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit/games',
     })
+    dialogRef.current?.close()
   }
 
   const onErrorFunction = (error: unknown) => {
@@ -33,6 +37,7 @@ export const addTeamToCompetitionMutation = () => {
     } else {
       toast.error('Något gick fel.')
     }
+    dialogRef.current?.close()
   }
 
   return mutation

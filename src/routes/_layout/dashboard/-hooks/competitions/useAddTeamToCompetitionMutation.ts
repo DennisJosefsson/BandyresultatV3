@@ -1,13 +1,13 @@
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { addTeamToSerie } from '../../-functions/SerieFunctions/addTeamToSerie'
+import { addTeamToCompetition } from '../../-functions/CompetitionFunctions/addTeamToCompetition'
 
 type Data = { status: 200; message: string } | undefined
 
-export const addTeamToSerieMutation = () => {
+export const useAddTeamToCompetitionMutation = () => {
   const mutation = useMutation({
-    mutationFn: addTeamToSerie,
+    mutationFn: addTeamToCompetition,
     onSuccess: (data) => onMutationSuccess(data),
     onError: (error) => onErrorFunction(error),
   })
@@ -23,7 +23,7 @@ export const addTeamToSerieMutation = () => {
     router.invalidate({
       filter: (route) =>
         route.routeId ===
-        '/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit',
+        '/_layout/dashboard/season/$seasonId/info_/competition/$competitionId/teamcompetition',
     })
   }
 

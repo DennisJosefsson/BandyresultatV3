@@ -17,7 +17,7 @@ import {
 } from '@/components/base/ui/field'
 import { getRouteApi } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
-import { deleteTeamserieMutation } from '../../../-hooks/series/deleteTeamserieMutation'
+import { useDeleteTeamserieMutation } from '../../../-hooks/series/useDeleteTeamserieMutation'
 import { useEditTeamSeriesForm } from '../../../-hooks/series/useEditTeamSeriesForm'
 
 const route = getRouteApi(
@@ -45,7 +45,7 @@ const EditTeamSerie = () => {
       }
     })
 
-  const mutation = deleteTeamserieMutation(
+  const mutation = useDeleteTeamserieMutation(
     teamserieDialogRef,
   )
   const openDialog = (id: number) => {
@@ -84,7 +84,7 @@ const EditTeamSerie = () => {
             </div>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           <form
             id="editTeamSerieForm"
             onSubmit={(e) => {
@@ -92,7 +92,7 @@ const EditTeamSerie = () => {
               form.handleSubmit()
             }}
           >
-            <FieldGroup>
+            <FieldGroup className="min-w-md">
               <form.Field
                 name="teamserie"
                 mode="array"

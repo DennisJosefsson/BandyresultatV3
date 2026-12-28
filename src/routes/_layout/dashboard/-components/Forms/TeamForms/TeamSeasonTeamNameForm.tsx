@@ -1,10 +1,3 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/base/ui/card'
 import {
   Field,
   FieldError,
@@ -16,6 +9,7 @@ import { useStore } from '@tanstack/react-form'
 import { getRouteApi } from '@tanstack/react-router'
 import { useTeamName } from '../../../-hooks/teams/useGetTeamName'
 import { useTeamSeasonTeamNameForm } from '../../../-hooks/teams/useTeamSeasonTeamNameForm'
+import FormPage, { backLinkClass } from '../FormPage'
 
 const route = getRouteApi('/_layout/dashboard/team/$teamId')
 
@@ -32,56 +26,20 @@ const TeamSeasonTeamNameForm = () => {
   const { data: teamName } = useTeamName(teamnameId)
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <div className="w-full">
-            <CardTitle className="grid grid-cols-5 w-full">
-              <span>Ändra lagnamn</span>
-              {teamName ? (
-                <>
-                  <span>Namn: {teamName.name}</span>
-                  <span>
-                    casualName: {teamName.casualName}
-                  </span>
-                  <span>
-                    shortName: {teamName.shortName}
-                  </span>
-                  <span>
-                    logoId:{' '}
-                    {teamName.logoId
-                      ? teamName.logoId
-                      : 'Null'}
-                  </span>
-                </>
-              ) : (
-                <span>Finns inget sådant lagnamn.</span>
-              )}
-            </CardTitle>
-          </div>
-          <div className="flex flex-row gap-2">
-            <Button
-              nativeButton={false}
-              render={
-                <route.Link
-                  to="/dashboard/teams"
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-            />
-
-            <Button
-              type="submit"
-              form="teamSeasonTeamNameForm"
-            >
-              Ändra
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <FormPage
+      title="Ändra säsongsnamn"
+      back={
+          <route.Link to="/dashboard/team/$teamId" params={(prev) => ({ teamId: prev.teamId })} search={{ women }} className={backLinkClass}>
+            Laget
+          </route.Link>
+      }
+      formId="teamSeasonTeamNameForm"
+      description={
+        teamName
+          ? `${teamName.name}, ${teamName.casualName}, ${teamName.shortName}, logo ${teamName.logoId ?? 'saknas'}`
+          : 'Det finns inget lagnamn med det id:t.'
+      }
+    >
         <form
           id="teamSeasonTeamNameForm"
           onSubmit={(e) => {
@@ -90,7 +48,7 @@ const TeamSeasonTeamNameForm = () => {
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-3 gap-20">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-3">
               <form.Field
                 name="teamnameId"
                 children={(field) => {
@@ -100,7 +58,7 @@ const TeamSeasonTeamNameForm = () => {
                   return (
                     <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>
-                        teamnameId
+                        Lagnamn-id
                       </FieldLabel>
                       <div className="flex flex-row justify-between items-center">
                         <div>
@@ -313,8 +271,7 @@ const TeamSeasonTeamNameForm = () => {
             </div>
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 

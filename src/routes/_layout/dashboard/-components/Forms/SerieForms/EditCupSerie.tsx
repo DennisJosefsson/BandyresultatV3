@@ -100,7 +100,7 @@ const EditCupSerie = () => {
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-3 items-center gap-4">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-3">
               <form.Field
                 name="serieName"
                 children={(field) => {
@@ -175,7 +175,7 @@ const EditCupSerie = () => {
                   return (
                     <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>
-                        Level
+                        Nivå
                       </FieldLabel>
                       <Input
                         id={field.name}
@@ -239,7 +239,7 @@ const EditCupSerie = () => {
                       </FieldLegend>
                       <FieldGroup>
                         <div>
-                          <RadioBadges
+                          <RadioBadges labelClassName="text-xs"
                             array={categoryArray}
                             orientation="horizontal"
                             id={field.name}
@@ -250,7 +250,7 @@ const EditCupSerie = () => {
                               field.setValue(value)
                             }
                             aria-invalid={isInvalid}
-                            className="flex flex-row gap-2"
+                            className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8"
                           />
                         </div>
                       </FieldGroup>
@@ -279,7 +279,7 @@ const EditCupSerie = () => {
                     </FieldLegend>
 
                     <FieldGroup data-slot="checkbox-group">
-                      <div className="grid grid-cols-8 gap-x-2 gap-y-4">
+                      <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-8">
                         {serieStructureArray.map((item) => (
                           <Field
                             key={item.label}
@@ -579,7 +579,7 @@ const EditCupSerie = () => {
 
                     <FieldGroup>
                       <div>
-                        <RadioBadges
+                        <RadioBadges labelClassName="text-xs"
                           array={competitionArray}
                           orientation="horizontal"
                           id={field.name}
@@ -590,7 +590,7 @@ const EditCupSerie = () => {
                             field.setValue(Number(value))
                           }
                           aria-invalid={isInvalid}
-                          className="flex flex-row gap-2 w-fit"
+                          className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
                         />
                       </div>
                     </FieldGroup>

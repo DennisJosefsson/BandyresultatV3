@@ -15,7 +15,7 @@ function RouteComponent() {
   })
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <AddTeamToSerie />
       {/* Built anew when teams are added or removed, see remountDeps in edit.tsx. */}
       <EditTeamSerie key={teamIds} />

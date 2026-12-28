@@ -17,10 +17,9 @@ import {
 import { Input } from '@/components/base/ui/input'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/base/ui/field'
 import { Checkbox } from '@/components/base/ui/checkbox'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
-import { Button } from '@/components/base/ui/button'
 import { getToday } from '@/lib/utils/getToday'
 import { useMetadataForm } from '../../../-hooks/useMetadataForm'
+import FormPage, { backLinkClass } from '../FormPage'
 const route = getRouteApi('/_layout/dashboard/season/$seasonId/metadata/')
 
 type TeamSelection = Array<{
@@ -50,34 +49,20 @@ const MetadataForm = () => {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Metadata</CardTitle>
-          </div>
-          <div className="flex flex-row gap-2">
-            <Button
-              render={
-                <route.Link
-                  to="/dashboard/season/$seasonId"
-                  params={{ seasonId }}
-                  search={{ women }}
-                >
-                  Tillbaka
-                </route.Link>
-              }
-              nativeButton={false}
-            />
-
-            <Button type="submit" form="metadataForm">
-              Skicka
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent>
+    <FormPage
+      title="Säsongsfakta"
+      back={
+          <route.Link
+            to="/dashboard/season/$seasonId"
+            params={{ seasonId }}
+            search={{ women }}
+            className={backLinkClass}
+          >
+            Säsongen
+          </route.Link>
+      }
+      formId="metadataForm"
+    >
         <form
           id="metadataForm"
           onSubmit={(e) => {
@@ -86,7 +71,7 @@ const MetadataForm = () => {
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-2 items-center gap-4">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
               <form.Field
                 name="year"
                 children={(field) => {
@@ -223,7 +208,7 @@ const MetadataForm = () => {
                 }}
               />
             </div>
-            <div className="grid grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
               <form.Field
                 name="final"
                 children={(field) => {
@@ -384,8 +369,7 @@ const MetadataForm = () => {
             />
           </FieldGroup>
         </form>
-      </CardContent>
-    </Card>
+      </FormPage>
   )
 }
 

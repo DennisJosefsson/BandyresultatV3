@@ -31,26 +31,15 @@ const CSVBulkResults = ({ games }: CSVBulkResultsProps) => {
   const form = useCSVBulkResultForm({ gameData: games })
 
   return (
-    <div
-      className="flex min-h-100 flex-col gap-2 px-20 py-2"
-      id="section"
-    >
-      <div className="flex flex-row justify-end gap-2">
-        <Button
-          type="submit"
-          form="bulkResultsForm"
-        >
-          Skicka
-        </Button>
-      </div>
-      <form
+    <div>
+<form
         id="bulkResultsForm"
         onSubmit={(e) => {
           e.preventDefault()
           form.handleSubmit()
         }}
       >
-        <FieldGroup>
+        <FieldGroup className="min-w-4xl">
           <form.Field
             name="gameObjectsArray"
             mode="array"
@@ -120,7 +109,7 @@ const CSVBulkResults = ({ games }: CSVBulkResultsProps) => {
                                   <FieldContent>
                                     <FieldLabel
                                       htmlFor={`gameObjectsArray-date-${index}`}
-                                      className="w-20"
+                                      className="w-full"
                                     >
                                       {homeTeamName ??
                                         'Hemmnamn saknas'}
@@ -173,7 +162,7 @@ const CSVBulkResults = ({ games }: CSVBulkResultsProps) => {
                                   <FieldContent>
                                     <FieldLabel
                                       htmlFor={`gameObjectsArray-date-${index}`}
-                                      className="w-20"
+                                      className="w-full"
                                     >
                                       {awayTeamName ??
                                         'Bortanamn saknas'}

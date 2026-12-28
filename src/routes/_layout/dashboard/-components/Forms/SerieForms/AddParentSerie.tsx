@@ -4,7 +4,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import ConfirmDialog from '@/components/Common/ConfirmDialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
 import { Button } from '@/components/base/ui/button'
-import { deleteParentSerieMutation } from '../../../-hooks/series/useDeleteParentSerieMutation'
+import { useDeleteParentSerieMutation } from '../../../-hooks/series/useDeleteParentSerieMutation'
 import { useNewParentSerieMutation } from '../../../-hooks/series/addParentSerieMutation'
 
 const route = getRouteApi('/_layout/dashboard/season/$seasonId/info_/serie/$serieId/edit')
@@ -16,7 +16,7 @@ const AddParentSerie = () => {
   const dialogRef = useRef<HTMLDialogElement | null>(null)
   const [parentChildId, setParentChildId] = useState<number | null>(null)
   const [parentName, setParentName] = useState<string | null>(null)
-  const deleteMutation = deleteParentSerieMutation(dialogRef)
+  const deleteMutation = useDeleteParentSerieMutation(dialogRef)
   const addMutation = useNewParentSerieMutation()
   const series = route.useLoaderData({
     select: (s) => s.series,

@@ -17,7 +17,7 @@ const route = getRouteApi(
 
 type Data = Awaited<ReturnType<typeof editStaticTable>>
 
-export const editStaticTableForm = () => {
+export const useEditStaticTableForm = () => {
   const values = route.useLoaderData({
     select: (s) => s.defaultValues,
   })

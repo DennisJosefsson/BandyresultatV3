@@ -29,7 +29,8 @@ function RouteComponent() {
     select: (s) => s.teamsInSerie,
   }).map((t) => t.teamId)
   return (
-    <SerieSection title="Lägg till resultat från CSV">
+    <SerieSection title="Lägg till resultat från CSV"
+      formId={gameData ? 'bulkResultsForm' : undefined}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-row justify-center">
           <BulkResultFileInput

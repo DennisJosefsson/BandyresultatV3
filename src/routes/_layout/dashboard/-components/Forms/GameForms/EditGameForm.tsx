@@ -42,16 +42,13 @@ const EditGameForm = () => {
   }
 
   return (
-    <div
-      className="mt-4 flex w-full flex-col gap-4 px-8 min-h-120"
-      id="gameedit"
-    >
-      <div className="flex flex-row justify-between">
+    <div className="flex w-full flex-col gap-6">
+      <div className="flex flex-row flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="mb-4 text-base">
-            Redigera resultat
+          <h3 className="text-base font-semibold">
+            Ändra resultat
           </h3>
-          <h4 className="text-sm">
+          <h4 className="text-sm text-muted-foreground">
             {game.home.name} - {game.away.name}
           </h4>
         </div>
@@ -62,20 +59,20 @@ const EditGameForm = () => {
               variant="outline"
               onClick={close}
             >
-              Stäng
+              Avbryt
             </Button>
             <Button
               type="button"
               variant="outline"
               onClick={() => form.reset()}
             >
-              Reset
+              Återställ
             </Button>
             <Button
               type="submit"
               form="edit-game"
             >
-              Skicka
+              Spara
             </Button>
           </Field>
         </div>
@@ -89,7 +86,7 @@ const EditGameForm = () => {
           }}
         >
           <FieldGroup>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
               <form.Field
                 name="result"
                 children={(field) => {
@@ -232,7 +229,7 @@ const EditGameForm = () => {
                 }}
               />
             </div>
-            <div className="grid grid-cols-3 items-center">
+            <div className="grid grid-cols-1 items-center gap-x-6 gap-y-3 sm:grid-cols-3">
               <div>
                 <form.Field
                   name="extraTime"

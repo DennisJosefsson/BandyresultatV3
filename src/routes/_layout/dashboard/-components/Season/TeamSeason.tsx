@@ -4,7 +4,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import ConfirmDialog from '@/components/Common/ConfirmDialog'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
 import { Button } from '@/components/base/ui/button'
-import { deleteTeamseasonMutation } from '../../-hooks/teamseason/deleteTeamseasonMutation'
+import { useDeleteTeamseasonMutation } from '../../-hooks/teamseason/useDeleteTeamseasonMutation'
 
 const route = getRouteApi('/_layout/dashboard/season/$seasonId/')
 
@@ -13,7 +13,7 @@ const TeamSeason = () => {
   const teams = route.useLoaderData({ select: (s) => s.teams })
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [selected, setSelected] = useState<{ teamseasonId: number; name: string } | null>(null)
-  const mutation = deleteTeamseasonMutation(dialogRef)
+  const mutation = useDeleteTeamseasonMutation(dialogRef)
 
   return (
     <>

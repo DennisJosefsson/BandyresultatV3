@@ -7,7 +7,7 @@ type Data = Awaited<
   ReturnType<typeof refreshMaterializedGroupViews>
 >
 
-export const updateMaterializedGroupViewMutation = () => {
+export const useUpdateMaterializedGroupViewMutation = () => {
   const refresh = useServerFn(refreshMaterializedGroupViews)
   const mutation = useMutation({
     mutationFn: () => refresh(),

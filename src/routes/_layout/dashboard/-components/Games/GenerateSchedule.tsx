@@ -1,4 +1,3 @@
-import { Button } from '@/components/base/ui/button'
 import {
   Field,
   FieldContent,
@@ -28,37 +27,15 @@ const route = getRouteApi(
 
 const GenerateSchedule = () => {
   const [copiedText, copy] = useCopyToClipboard()
-  const games = route.useLoaderData({
-    select: (s) => s.games,
-  })
-
   const csvString = route.useLoaderData({
     select: (s) => s.csvString,
   })
 
   const form = useGeneratedScheduleForm()
 
-  if (games.length === 0)
-    return (
-      <div
-        className="mb-4 flex flex-row justify-center gap-6 min-h-120"
-        id="section"
-      >
-        Inga matcher genererade, kanske finns alla matcher
-        redan inlagda?
-      </div>
-    )
   return (
-    <div className="flex min-h-100 flex-col gap-2 p-2">
-      <div className="flex flex-row justify-end gap-2">
-        <Button
-          type="submit"
-          form="generatedScheduleForm"
-        >
-          Skicka
-        </Button>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
+    <div>
+<div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <form
           id="generatedScheduleForm"
           onSubmit={(e) => {
@@ -76,7 +53,7 @@ const GenerateSchedule = () => {
                   field.state.meta.isTouched &&
                   !field.state.meta.isValid
                 return (
-                  <FieldSet className="w-140 gap-4">
+                  <FieldSet className="w-full gap-4">
                     <FieldLegend variant="label">
                       Matcher
                     </FieldLegend>
@@ -101,7 +78,7 @@ const GenerateSchedule = () => {
                                 >
                                   <FieldLabel
                                     htmlFor={`gamearray-date-${index}`}
-                                    className="w-20"
+                                    className="min-w-0 flex-1"
                                   >
                                     {game.homeName} -{' '}
                                     {game.awayName}
@@ -185,7 +162,7 @@ const GenerateSchedule = () => {
           </FieldGroup>
         </form>
         <div>
-          <div className="grid w-full max-w-xl gap-4">
+          <div className="grid w-full gap-4">
             <InputGroup>
               <InputGroupTextarea
                 id="textarea-code-32"
@@ -200,7 +177,7 @@ const GenerateSchedule = () => {
                 className="border-b"
               >
                 <InputGroupText className="font-mono font-medium">
-                  csvString
+                  CSV
                 </InputGroupText>
 
                 <InputGroupButton

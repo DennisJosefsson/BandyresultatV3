@@ -30,7 +30,8 @@ function RouteComponent() {
   }).map((t) => t.teamId)
 
   return (
-    <SerieSection title="Lägg till flera matcher">
+    <SerieSection title="Lägg till flera matcher"
+      formId={gameData ? 'bulkGameForm' : undefined}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-row justify-center">
           <FileInput
