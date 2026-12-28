@@ -1,59 +1,44 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
 import { Button } from '@/components/base/ui/button'
+import FactList from './FactList'
 
 const route = getRouteApi('/_layout/dashboard/season/$seasonId/')
 
 const Metadata = () => {
-  const women = route.useSearch({
-    select: (search) => search.women,
-  })
-  const seasonId = route.useParams({
-    select: (s) => s.seasonId,
-  })
-  const metadata = route.useLoaderData({
-    select: (search) => search.metadata,
-  })
-  if (!metadata) return null
+  const { seasonId } = route.useParams()
+  const metadata = route.useLoaderData({ select: (s) => s.metadata })
+
   return (
     <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <CardTitle className="xl:text-lg">Metadata</CardTitle>
+      <CardHeader className="items-center">
+        <CardTitle className="text-base font-semibold">Säsongsfakta</CardTitle>
+        <CardAction>
           <Button
+            variant="outline"
+            aria-label="Ändra säsongsfakta"
             render={
               <route.Link
                 to="/dashboard/season/$seasonId/metadata"
                 params={{ seasonId }}
-                search={{ women }}
+                search={(prev) => ({ women: prev.women })}
               >
-                Ändra metadata
+                Ändra
               </route.Link>
             }
             nativeButton={false}
-            size="sm"
           />
-        </div>
+        </CardAction>
       </CardHeader>
       <CardContent>
-        <div className="flex flex-col gap-2 text-sm xl:text-lg">
-          <div></div>
-          <div className="flex flex-col">
-            <div className="flex flex-row items-center justify-between">
-              <div>Finalstad:</div> <div>{metadata.hostCity}</div>
-            </div>
-            <div className="flex flex-row items-center justify-between">
-              <div>Finaldatum:</div> <div>{metadata.finalDate}</div>
-            </div>
-            <div className="flex flex-row items-center justify-between">
-              <div>SM-Guld:</div>
-              <div> {metadata.winnerName}</div>
-            </div>
-            <div className="flex flex-row items-center justify-between">
-              <div>Kommentar:</div> <div>{metadata.comment}</div>
-            </div>
-          </div>
-        </div>
+        <FactList
+          facts={[
+            { label: 'Finalstad', value: metadata.hostCity },
+            { label: 'Finaldatum', value: metadata.finalDate },
+            { label: 'SM-guld', value: metadata.winnerName },
+            { label: 'Kommentar', value: metadata.comment },
+          ]}
+        />
       </CardContent>
     </Card>
   )

@@ -1,58 +1,46 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
 import { Button } from '@/components/base/ui/button'
+import FactList from './FactList'
 
 const route = getRouteApi('/_layout/dashboard/season/$seasonId/')
 
+const yesOrNo = (value: boolean | null) => (value ? 'Ja' : 'Nej')
+
 const PlayoffSeason = () => {
-  const women = route.useSearch({
-    select: (search) => search.women,
-  })
-  const seasonId = route.useParams({
-    select: (s) => s.seasonId,
-  })
-  const playoffSeason = route.useLoaderData({
-    select: (search) => search.playoffSeason,
-  })
-  if (!playoffSeason) return null
+  const { seasonId } = route.useParams()
+  const playoffSeason = route.useLoaderData({ select: (s) => s.playoffSeason })
+
   return (
     <Card>
-      <CardHeader>
-        <div className="flex flex-row items-center justify-between">
-          <CardTitle className="xl:text-lg">PlayoffSeason</CardTitle>
+      <CardHeader className="items-center">
+        <CardTitle className="text-base font-semibold">Slutspelsformat</CardTitle>
+        <CardAction>
           <Button
+            variant="outline"
+            aria-label="Ändra slutspelsformat"
             render={
               <route.Link
                 to="/dashboard/season/$seasonId/playoffseason"
                 params={{ seasonId }}
-                search={{ women }}
+                search={(prev) => ({ women: prev.women })}
               >
-                Ändra PlayoffSeason
+                Ändra
               </route.Link>
             }
             nativeButton={false}
-            size="sm"
           />
-        </div>
+        </CardAction>
       </CardHeader>
       <CardContent>
-        <div className="flex flex-col gap-2 text-sm xl:text-lg">
-          <div className="flex flex-col">
-            <div className="flex flex-row items-center justify-between">
-              <div>hasQuarter:</div> <div>{playoffSeason.hasQuarter ? 'True' : 'False'}</div>
-            </div>
-            <div className="flex flex-row items-center justify-between">
-              <div>hasEight:</div> <div>{playoffSeason.hasEight ? 'True' : 'False'}</div>
-            </div>
-            <div className="flex flex-row items-center justify-between">
-              <div>playoffAsSeries:</div>{' '}
-              <div>{playoffSeason.playoffAsSeries ? 'True' : 'False'}</div>
-            </div>
-            <div className="flex flex-row items-center justify-between">
-              <div>uefaSorting:</div> <div>{playoffSeason.uefaSorting ? 'True' : 'False'}</div>
-            </div>
-          </div>
-        </div>
+        <FactList
+          facts={[
+            { label: 'Åttondelsfinaler', value: yesOrNo(playoffSeason.hasEight) },
+            { label: 'Kvartsfinaler', value: yesOrNo(playoffSeason.hasQuarter) },
+            { label: 'Slutspel som serier', value: yesOrNo(playoffSeason.playoffAsSeries) },
+            { label: 'Uefa-sortering', value: yesOrNo(playoffSeason.uefaSorting) },
+          ]}
+        />
       </CardContent>
     </Card>
   )
