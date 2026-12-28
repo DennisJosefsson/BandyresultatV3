@@ -1,8 +1,14 @@
+import { getModuleLoadErrorStatus } from '@/lib/utils/moduleLoadErrors'
 import type { ErrorComponentProps } from '@tanstack/react-router'
+import ModuleLoadError from './ModuleLoadError'
 
 function DefaultErrorComponent({
   ...errorProps
 }: ErrorComponentProps) {
+  const moduleLoadErrorStatus = getModuleLoadErrorStatus(errorProps.error)
+  if (moduleLoadErrorStatus) {
+    return <ModuleLoadError status={moduleLoadErrorStatus} />
+  }
   if (errorProps.error instanceof Error) {
     const message = errorProps.error.message.includes(
       'Databaskoppling saknas',

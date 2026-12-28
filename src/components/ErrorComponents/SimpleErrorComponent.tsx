@@ -1,5 +1,7 @@
 import { Button } from '@/components/base/ui/button'
+import { getModuleLoadErrorStatus } from '@/lib/utils/moduleLoadErrors'
 import type { ErrorComponentProps } from '@tanstack/react-router'
+import ModuleLoadError from './ModuleLoadError'
 
 // type ErrorComponentProps = {
 //   id: string
@@ -11,6 +13,10 @@ const SimpleErrorComponent = ({
   error,
   reset,
 }: ErrorComponentProps) => {
+  const moduleLoadErrorStatus = getModuleLoadErrorStatus(error)
+  if (moduleLoadErrorStatus) {
+    return <ModuleLoadError status={moduleLoadErrorStatus} />
+  }
   if (error instanceof Error) {
     return (
       <div className="font-inter text-foreground mx-auto mt-10 flex items-center justify-center">
