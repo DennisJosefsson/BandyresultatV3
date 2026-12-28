@@ -1,4 +1,5 @@
 import DefaultNotFound from '@/components/ErrorComponents/DefaultNotFound'
+import ModuleLoadError from '@/components/ErrorComponents/ModuleLoadError'
 import Header from '@/components/Header/Header'
 import { TooltipProvider } from '@/components/base/ui/tooltip'
 import { CookieProvider } from '@/lib/contexts/cookieContext'
@@ -9,7 +10,9 @@ import { getSortPlayedGamesServerFn } from '@/lib/cookieFunctions/sortPlayedGame
 import { getSortPlayoffGamesServerFn } from '@/lib/cookieFunctions/sortPlayoffGames'
 import { getSortUnplayedGamesServerFn } from '@/lib/cookieFunctions/sortUnplayedGames'
 import { getThemeServerFn } from '@/lib/cookieFunctions/theme'
+import { getModuleLoadErrorStatus } from '@/lib/utils/moduleLoadErrors'
 import type { QueryClient } from '@tanstack/react-query'
+import type { ErrorComponentProps } from '@tanstack/react-router'
 import {
   HeadContent,
   Link,
@@ -39,16 +42,6 @@ interface MyRouterContext {
 const searchWomen = z.object({
   women: z.boolean().catch(false),
 })
-
-// if (typeof window !== 'undefined') {
-//   window.addEventListener('vite:preloadError', (event) => {
-//     event.preventDefault()
-//     console.error({
-//       ...event.payload,
-//     })
-//     window.location.reload()
-//   })
-// }
 
 export const Route =
   createRootRouteWithContext<MyRouterContext>()({
@@ -189,7 +182,16 @@ function RootDocument() {
   )
 }
 
-function ErrorComponent() {
+function ErrorComponent({ error }: ErrorComponentProps) {
+  const moduleLoadErrorStatus = getModuleLoadErrorStatus(error)
+  if (moduleLoadErrorStatus) {
+    return (
+      <>
+        <Header />
+        <ModuleLoadError status={moduleLoadErrorStatus} />
+      </>
+    )
+  }
   return (
     <>
       <Header />
