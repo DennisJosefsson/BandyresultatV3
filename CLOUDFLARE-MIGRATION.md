@@ -224,8 +224,9 @@ Use `dev.bandyresultat.se`, the old staging address, rather than the `workers.de
 - [x] Compare the same pages on the old and new site: current season, a season with `mix`, one with parent series, one with `hasStatic`, and both men's and women's data. The visible text was identical on all 35 pages.
 - [x] Compare response times. About the same as the old site, often slightly faster, so `placement` is not needed for now.
 - [x] Log in.
-- [ ] Check that a signed-out visitor cannot reach the dashboard.
-- [ ] Save one real result and refresh the views. Each refresh statement must finish within Hyperdrive's 60-second limit.
+- [x] Check that a signed-out visitor cannot reach the dashboard. They are sent to `/unauthorized`.
+- [x] Save real results. A day's results and some series management were entered without problems.
+- [x] Refresh the views. `pg_cron` does this inside the database, most of them every evening, so Hyperdrive's 60-second limit does not apply. It only matters for a refresh started from the dashboard.
 - [ ] Look in the Worker logs for errors, CPU time and memory (limit 128 MB).
 - [ ] Check the number of connections in the Aiven console with both sites running, against the budget in 3.1.
 - [ ] Open several heavy pages at once, and refresh the views while others load. Look for connection errors and long waits. Keep it to a handful of tabs, since the live site shares the database.
@@ -236,10 +237,17 @@ Use `dev.bandyresultat.se`, the old staging address, rather than the `workers.de
 
 Choose a day without matches.
 
-1. Merge the branch and deploy from `main`.
-2. Add routes for `bandyresultat.se/*` and `www.bandyresultat.se/*` in `wrangler.jsonc`, next to the one for `dev`, and deploy. Leave the DNS records unchanged. This requires that they are proxied.
+`wrangler.jsonc` has routes for `bandyresultat.se/*` and `www.bandyresultat.se/*` next to the one for `dev`. **Any deploy with them moves the live site**, so do not deploy before the chosen day. The DNS records are proxied and stay unchanged.
+
+- [x] Turn on Always Use HTTPS in Cloudflare. The web hotel redirected `http://` to `https://`, and the Worker does not.
+
+On the day:
+
+1. Merge the pull request, switch to `main`, pull and run `pnpm install`.
+2. Run `pnpm build` and then `pnpm exec wrangler deploy`. The output should list all three routes.
 3. Check the front page, a table, login and one saved result.
-4. Check that `www` and the bare domain behave as before, including any redirect the web hotel handles today.
+4. Check that both `www` and the bare domain work. Neither redirects to the other, the same as before.
+5. Leave the old site running, so that it is possible to switch back.
 
 **To switch back:** delete the two routes in the Cloudflare dashboard, and from `wrangler.jsonc` so that the next deploy does not add them again. Traffic then goes to the old site again. Both use the same database, so no results are lost. For a bad release later on, use `wrangler rollback`. It does not undo database changes.
 
