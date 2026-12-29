@@ -12,6 +12,7 @@ import type {
   CompareGamesBase,
   CompareGamesWithAge,
 } from '@/lib/types/game'
+import { getSerieLabel } from '@/lib/utils/getSerieLabel'
 import { StarIcon } from 'lucide-react'
 
 type GamesCardProps = {
@@ -38,7 +39,7 @@ export function CompareGameCard({ game }: GamesCardProps) {
         <CardDescription>
           <div className="flex flex-row gap-2">
             <span className="text-[10px] @xs:text-xs uppercase tracking-wide">
-              {game.game.serie.serieName}
+              {getSerieLabel(game.game.serie.serieName)}
             </span>
             {game.game.category.includes('cup-') ? (
               <span className="text-[10px] @xs:text-xs uppercase tracking-wide">

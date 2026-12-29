@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import DivisionScoringStats from './-components/DivisionScoringStats'
+import SeasonStats from '../-components/Stats/SeasonStats'
 import { getSeasonStats } from './-functions/getSeasonStats'
 
 export const Route = createFileRoute(
@@ -71,8 +71,16 @@ function RouteComponent() {
   }
 
   return (
-    <div>
-      <DivisionScoringStats />
-    </div>
+    <SeasonStats
+      title="Säsongsstatistik"
+      stats={data.stats.allStats}
+      divisionStats={data.stats.divisionStats.filter(
+        (division) =>
+          division.homeWinCount !== null &&
+          division.drawCount !== null &&
+          division.awayWinCount !== null,
+      )}
+      games={data.stats.maxMinGames}
+    />
   )
 }
