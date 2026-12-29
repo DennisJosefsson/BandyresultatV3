@@ -18,7 +18,7 @@ const route = getRouteApi(
   '/_layout/dashboard/teamnames/logos/add',
 )
 
-export const useNewTeamLogoForm = (newLogoId: number) => {
+export const useNewTeamLogoForm = () => {
   const router = useRouter()
   const navigate = route.useNavigate()
   const women = route.useSearch({ select: (s) => s.women })
@@ -28,19 +28,22 @@ export const useNewTeamLogoForm = (newLogoId: number) => {
     onSuccess: (data) => onMutationSuccess(data),
     onError: (error) => onMutationError(error),
   })
-  const defaultValues: zd.input<typeof addTeamLogoObject> =
-    {
-      hasDark: false,
-      logoId: newLogoId,
-    }
+  const defaultValues: zd.input<typeof addTeamLogoObject> = {
+    logo: undefined,
+    darkLogo: undefined,
+  }
   const form = useForm({
     defaultValues,
     validationLogic: revalidateLogic(),
     validators: {
       onDynamic: addTeamLogoObject,
     },
-    onSubmit: ({ value }) =>
-      mutation.mutateAsync({ data: value }),
+    onSubmit: ({ value: { logo, darkLogo } }) => {
+      const data = new FormData()
+      if (logo) data.set('logo', logo)
+      if (darkLogo) data.set('darkLogo', darkLogo)
+      return mutation.mutateAsync({ data })
+    },
   })
 
   const onMutationSuccess = (data: Data) => {
@@ -50,7 +53,7 @@ export const useNewTeamLogoForm = (newLogoId: number) => {
       toast.success(data.message)
       router.invalidate({
         filter: (r) =>
-          r.routeId === '/_layout/dashboard/teamnames/',
+          r.routeId.startsWith('/_layout/dashboard/teamnames/'),
       })
       navigate({
         to: '/dashboard/teamnames',

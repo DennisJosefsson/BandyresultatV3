@@ -1,12 +1,12 @@
 import { useTheme } from '@/lib/contexts/themeContext'
 import { clientEnv } from '@/lib/env/clientEnv'
+import type { LogoSize } from '@/lib/utils/logoKey'
+import { logoKey } from '@/lib/utils/logoKey'
 import { cn } from '@/lib/utils/utils'
 import type {
   DetailedHTMLProps,
   ObjectHTMLAttributes,
 } from 'react'
-
-type LogoSize = 32 | 64 | 128 | 256
 
 interface TeamLogoProps extends DetailedHTMLProps<
   ObjectHTMLAttributes<HTMLObjectElement>,
@@ -19,12 +19,6 @@ interface TeamLogoProps extends DetailedHTMLProps<
 
 const img_cdn = clientEnv.VITE_IMG_CDN
 
-type ImgUrl =
-  | `${string}/${LogoSize}/${number}_${LogoSize}x${LogoSize}.png`
-  | `${string}/${LogoSize}/${number}_dark_${LogoSize}x${LogoSize}.png`
-  | `${string}/${number}/default_${number}x${number}.png`
-  | `/logos/teams/${number}/default_${number}x${number}.png`
-
 const TeamLogo = ({
   logoId,
   size,
@@ -33,11 +27,9 @@ const TeamLogo = ({
 }: TeamLogoProps) => {
   const { theme } = useTheme()
 
-  const fallbackUrl: ImgUrl = `/logos/teams/${size}/default_${size}x${size}.png`
-  const imgUrl: ImgUrl = logoId
-    ? theme === 'dark' && hasDark
-      ? `${img_cdn}/${size}/${logoId}_dark_${size}x${size}.png`
-      : `${img_cdn}/${size}/${logoId}_${size}x${size}.png`
+  const fallbackUrl = `/logos/teams/${size}/default_${size}x${size}.png`
+  const imgUrl = logoId
+    ? `${img_cdn}/${logoKey({ logoId, size, dark: theme === 'dark' && Boolean(hasDark) })}`
     : fallbackUrl
   return (
     <object

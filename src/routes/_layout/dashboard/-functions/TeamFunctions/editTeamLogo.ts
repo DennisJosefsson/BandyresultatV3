@@ -1,36 +1,53 @@
-import { db } from '@/db'
-import { teamlogos } from '@/db/schema'
-import { authMiddleware } from '@/lib/middlewares/auth/authMiddleware'
-import { catchError } from '@/lib/middlewares/errors/catchError'
-import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
-import { editTeamLogoObject } from '@/lib/types/team'
-import { createServerFn } from '@tanstack/react-start'
 import { eq } from 'drizzle-orm'
+import { createServerFn } from '@tanstack/react-start'
+import { editTeamLogoObject } from '@/lib/types/team'
+import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
+import { catchError } from '@/lib/middlewares/errors/catchError'
+import { authMiddleware } from '@/lib/middlewares/auth/authMiddleware'
+import { teamlogos } from '@/db/schema'
+import { db } from '@/db'
+import { createLogoFiles, storeLogoFiles } from './logoFiles'
 
 export const editTeamLogo = createServerFn({
   method: 'POST',
 })
   .middleware([authMiddleware, errorMiddleware])
-  .validator(editTeamLogoObject)
-  .handler(async ({ data }) => {
+  .validator((data: FormData) =>
+    editTeamLogoObject.parse({
+      ...Object.fromEntries(data),
+      hasDark: data.get('hasDark') === 'true',
+    }),
+  )
+  .handler(async ({ data: { teamlogoId, hasDark, logo, darkLogo } }) => {
     try {
-      const logoId = await db.transaction(async (tx) => {
-        const [returnValue] = await tx
-          .update(teamlogos)
-          .set(data)
-          .where(eq(teamlogos.teamlogoId, data.teamlogoId))
-          .returning({ logoId: teamlogos.logoId })
+      const files = logo ? await createLogoFiles(logo) : undefined
+      const darkFiles = darkLogo ? await createLogoFiles(darkLogo) : undefined
 
-        return returnValue.logoId
+      const { logoId, hadDark } = await db.transaction(async (tx) => {
+        const current = await tx.query.teamlogos.findFirst({
+          where: eq(teamlogos.teamlogoId, teamlogoId),
+        })
+        if (!current) {
+          throw new Error('Logo-id finns inte.')
+        }
+
+        await tx
+          .update(teamlogos)
+          .set({ hasDark: hasDark || Boolean(darkFiles) })
+          .where(eq(teamlogos.teamlogoId, teamlogoId))
+        if (files) await storeLogoFiles(files, { logoId: current.logoId, dark: false })
+        if (darkFiles) await storeLogoFiles(darkFiles, { logoId: current.logoId, dark: true })
+
+        return { logoId: current.logoId, hadDark: current.hasDark }
       })
 
-      if (!logoId) {
-        throw new Error('Logo-id finns inte.')
-      }
-
+      // The CDN keeps an image for two hours and browsers for four.
+      const isReplaced = files || (darkFiles && hadDark)
       return {
         status: 200,
-        message: `TeamLogo med logoId ${logoId} ändrades.`,
+        message:
+          `TeamLogo med logoId ${logoId} ändrades.` +
+          (isReplaced ? ' Den gamla bilden kan visas i upp till sex timmar.' : ''),
       }
     } catch (error) {
       catchError(error)

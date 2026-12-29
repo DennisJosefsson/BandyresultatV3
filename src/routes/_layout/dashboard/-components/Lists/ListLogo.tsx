@@ -1,4 +1,5 @@
 import { clientEnv } from '@/lib/env/clientEnv'
+import { logoKey } from '@/lib/utils/logoKey'
 import { useTheme } from '@/lib/contexts/themeContext'
 
 type ListLogoProps = {
@@ -15,11 +16,11 @@ const ListLogo = ({ logoId, hasDark }: ListLogoProps) => {
 
   if (!logoId) return <span className="size-6 shrink-0" />
 
-  const file = theme === 'dark' && hasDark ? `${logoId}_dark` : `${logoId}`
+  const key = logoKey({ logoId, size: 32, dark: theme === 'dark' && Boolean(hasDark) })
 
   return (
     <img
-      src={`${clientEnv.VITE_IMG_CDN}/32/${file}_32x32.png`}
+      src={`${clientEnv.VITE_IMG_CDN}/${key}`}
       alt=""
       width={24}
       height={24}
