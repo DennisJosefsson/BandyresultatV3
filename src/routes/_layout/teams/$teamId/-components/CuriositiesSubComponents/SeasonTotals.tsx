@@ -1,4 +1,5 @@
 import type { TeamSeasonStats } from '@/lib/types/team'
+import { getLatestDetail, getSeasonsDetail } from '@/components/Common/Records/seasonTotals'
 
 const SeasonTotals = ({ stats }: { stats: TeamSeasonStats }) => {
   return (
@@ -44,16 +45,6 @@ function Total({
       <dd className="pt-2 text-xs font-normal text-muted-foreground">{detail}</dd>
     </div>
   )
-}
-
-function getSeasonsDetail({ firstDivisionSeasons, firstAndLatestSeason }: TeamSeasonStats) {
-  if (!firstDivisionSeasons) return null
-  if (firstDivisionSeasons === 1) return firstAndLatestSeason.first
-  return `Första ${firstAndLatestSeason.first}, senaste ${firstAndLatestSeason.latest}`
-}
-
-function getLatestDetail({ count, latest }: { count: number | null; latest: string | null }) {
-  return count ? `Senaste ${latest}` : null
 }
 
 export default SeasonTotals

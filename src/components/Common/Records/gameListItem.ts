@@ -1,9 +1,9 @@
-import type { MaxMinGames } from '@/lib/types/stats'
-import type { GameListItem } from '@/components/Common/Records/GameList'
+import type { SeriesGamesV2 } from '@/lib/types/game'
+import type { GameListItem } from './GameList'
 
-type SeasonGame = MaxMinGames['maxGoalGames'][number]
+type Game = Omit<SeriesGamesV2, 'played'> & { serieName: string }
 
-export const toGameListItem = (game: SeasonGame): GameListItem => ({
+export const toGameListItem = (game: Game): GameListItem => ({
   gameId: game.gameId,
   date: game.date,
   serieName: game.serieName,
@@ -17,7 +17,7 @@ export const toGameListItem = (game: SeasonGame): GameListItem => ({
     : null,
 })
 
-function getDecidedBy({ penalties, extraTime }: SeasonGame) {
+function getDecidedBy({ penalties, extraTime }: Game) {
   if (penalties) return 'på straffar'
   if (extraTime) return 'i förlängningen'
   return 'på okänt vis'

@@ -1,5 +1,5 @@
-import type { Outcome } from './ShareBar'
-import { OutcomeSwatch, ShareBar } from './ShareBar'
+import type { Outcome } from '@/components/Common/Records/ShareBar'
+import { OutcomeSwatch, ShareBar } from '@/components/Common/Records/ShareBar'
 
 export type StatPart = {
   outcome: Outcome

@@ -1,33 +1,25 @@
-import type {
-  CompareBaseTable,
-  CompareCategoryData,
-  CompareStatsV2,
-} from '@/lib/types/compare'
-import type {
-  CompareGamesBase,
-  CompareGamesWithAge,
-} from '@/lib/types/game'
 import type { CompareTeam } from '@/lib/types/team'
-import CompareHeader from './CompareHeader'
-import FirstGames from './CompareStatsSubComponents/FirstGames'
-import LatestGames from './CompareStatsSubComponents/LatestGames'
-import LatestWins from './CompareStatsSubComponents/LatestWins'
-import Stats from './CompareStatsSubComponents/Stats'
-import CompareTables from './Tables/Table'
+import type { CompareGamesBase, CompareGamesWithAge } from '@/lib/types/game'
+import type { CompareBaseTable, CompareCategoryData, CompareStatsV2 } from '@/lib/types/compare'
+import { useCookies } from '@/lib/contexts/cookieContext'
+import { RecordPage, RecordSection } from '@/components/Common/Records/RecordLayout'
+import { GameList } from '@/components/Common/Records/GameList'
+import TeamTotals from './TeamTotals'
+import HeadToHead from './HeadToHead'
+import CompareTable from './CompareTable'
+import { toCompareGameItem } from './compareGames'
+import CompareActions from './CompareActions'
 
 type CompareProps = {
-  status: 200
   homeTeam: CompareTeam
   awayTeam: CompareTeam
   categoryData: CompareCategoryData
   allData: Array<CompareBaseTable>
-  gameCount: number
   stats: Array<CompareStatsV2>
   firstGames: Array<CompareGamesBase>
   latestGames: Array<CompareGamesBase>
   latestHomeWin: Array<CompareGamesWithAge>
   latestAwayWin: Array<CompareGamesWithAge>
-  compareHeaderText: string
 }
 
 const Compare = ({
@@ -40,45 +32,39 @@ const Compare = ({
   latestGames,
   latestHomeWin,
   latestAwayWin,
-  compareHeaderText,
 }: CompareProps) => {
+  const { favTeams } = useCookies()
+  const gameLists = [
+    { title: 'Senaste hemmavinsten', games: latestHomeWin },
+    { title: 'Senaste bortavinsten', games: latestAwayWin },
+    { title: 'Första matcherna', games: firstGames },
+    { title: 'Senaste matcherna', games: latestGames },
+  ].filter((list) => list.games.length > 0)
+
   return (
-    <div className="mt-2 @container/compare">
-      <CompareHeader
-        compareHeaderText={compareHeaderText}
-        allData={allData}
-      />
-      <div className="grid grid-cols-1 @5xl:grid-cols-2 gap-4 mt-2 sm:mt-4">
-        <CompareTables
+    <div className="@container/records">
+      <RecordPage title="Inbördes möten" actions={<CompareActions />}>
+        {allData.length > 0 ? (
+          <HeadToHead homeTeam={homeTeam} awayTeam={awayTeam} table={allData[0]} />
+        ) : null}
+        <CompareTable
+          homeTeamName={homeTeam.team.casualName}
+          awayTeamName={awayTeam.team.casualName}
           allData={allData}
-          homeTeam={homeTeam}
-          awayTeam={awayTeam}
           categoryData={categoryData}
         />
-        <div className="flex flex-col gap-4 @5xl:mt-18">
-          {stats.map((stat) => {
-            return (
-              <Stats
-                stats={stat}
-                key={stat.teamId.toString()}
-              />
-            )
-          })}
-        </div>
-      </div>
-      <div className="flex flex-col gap-4 mt-4 @5xl:mt-0">
-        <LatestWins
-          latestWins={latestHomeWin}
-          title="Senaste hemmavinsten"
-        />
-        <LatestWins
-          latestWins={latestAwayWin}
-          title="Senaste bortavinsten"
-        />
-
-        <FirstGames firstGames={firstGames} />
-        <LatestGames latestGames={latestGames} />
-      </div>
+        <TeamTotals stats={stats} />
+        <RecordSection title="Matcher" columns={2}>
+          {gameLists.map((list) => (
+            <GameList
+              key={list.title}
+              title={list.title}
+              games={list.games.map(toCompareGameItem)}
+              favTeams={favTeams}
+            />
+          ))}
+        </RecordSection>
+      </RecordPage>
     </div>
   )
 }

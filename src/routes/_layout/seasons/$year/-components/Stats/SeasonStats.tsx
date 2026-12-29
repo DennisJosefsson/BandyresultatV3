@@ -2,8 +2,8 @@ import type { DivisionScoreStats, MaxMinGames, ScoreStats } from '@/lib/types/st
 import { useCookies } from '@/lib/contexts/cookieContext'
 import { RecordPage, RecordSection } from '@/components/Common/Records/RecordLayout'
 import { GameList } from '@/components/Common/Records/GameList'
+import { toGameListItem } from '@/components/Common/Records/gameListItem'
 import { StatPanel, formatCount } from './StatPanel'
-import { toGameListItem } from './seasonGames'
 
 type SeasonStatsProps = {
   title: string

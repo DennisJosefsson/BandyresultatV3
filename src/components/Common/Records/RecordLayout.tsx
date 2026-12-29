@@ -1,12 +1,22 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils/utils'
 
-export function RecordPage({ title, children }: { title: string; children: ReactNode }) {
+type RecordPageProps = {
+  title: string
+  /** Buttons next to the title. */
+  actions?: ReactNode
+  children: ReactNode
+}
+
+export function RecordPage({ title, actions, children }: RecordPageProps) {
   return (
     <div className="flex max-w-7xl flex-col gap-10 pb-10">
-      <h1 className="font-header text-2xl font-semibold tracking-tight @3xl/records:text-3xl">
-        {title}
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-header text-2xl font-semibold tracking-tight @3xl/records:text-3xl">
+          {title}
+        </h1>
+        {actions ? <div className="flex gap-2">{actions}</div> : null}
+      </div>
       {children}
     </div>
   )

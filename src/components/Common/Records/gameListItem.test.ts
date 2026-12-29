@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { toGameListItem } from './seasonGames'
+import { toGameListItem } from './gameListItem'
 
 type SeasonGame = Parameters<typeof toGameListItem>[0]
 
