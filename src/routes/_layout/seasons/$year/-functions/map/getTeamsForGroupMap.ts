@@ -85,6 +85,14 @@ export const getTeamsForGroupMap = createServerFn({
           }
         }
 
+        // Mix games belong to the series they are played between.
+        if (group === 'mix') {
+          return {
+            status: 404,
+            message: `Ingen ${women ? 'dam' : 'herr'}serie med detta namn det här året. Välj en ny i listan.`,
+          }
+        }
+
         const teamArray = await db
           .select({
             team: {

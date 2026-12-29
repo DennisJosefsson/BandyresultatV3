@@ -8,7 +8,7 @@ import type { Serie } from '@/lib/types/serie'
 import { seasonIdCheck } from '@/lib/utils/utils'
 import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
-import { and, eq, getTableColumns } from 'drizzle-orm'
+import { and, eq, getTableColumns, ne } from 'drizzle-orm'
 
 type GamesReturn =
   | {
@@ -66,6 +66,8 @@ export const getGames = createServerFn({ method: 'GET' })
           .where(
             and(
               eq(series.group, group),
+              // Mix games belong to the series they are played between.
+              ne(series.group, 'mix'),
               eq(seasons.women, women),
               eq(seasons.intYear, year),
             ),

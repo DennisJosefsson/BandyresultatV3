@@ -5,7 +5,7 @@ import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
 import type { SeriesTableV2 } from '@/lib/types/table'
 import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
-import { and, eq, getTableColumns } from 'drizzle-orm'
+import { and, eq, getTableColumns, ne } from 'drizzle-orm'
 import { getSortedSeriesTablesV2 } from './getTableFunctionsV2'
 
 type TablesReturn =
@@ -64,6 +64,8 @@ export const getTables = createServerFn({ method: 'GET' })
               eq(seasons.women, women),
               eq(seasons.intYear, year),
               eq(series.group, group),
+              // Mix games belong to the series they are played between.
+              ne(series.group, 'mix'),
             ),
           )
           .then((res) => {

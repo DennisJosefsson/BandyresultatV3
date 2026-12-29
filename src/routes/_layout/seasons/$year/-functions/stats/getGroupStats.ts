@@ -8,7 +8,7 @@ import type { Serie } from '@/lib/types/serie'
 import type { MvSeriesStats } from '@/lib/types/stats'
 import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
-import { and, eq, getTableColumns } from 'drizzle-orm'
+import { and, eq, getTableColumns, ne } from 'drizzle-orm'
 
 type GroupStatsReturn =
   | {
@@ -64,6 +64,8 @@ export const getGroupStats = createServerFn({
               eq(seasons.women, women),
               eq(seasons.intYear, year),
               eq(series.group, group),
+              // Mix games belong to the series they are played between.
+              ne(series.group, 'mix'),
             ),
           )
           .then((res) => {
