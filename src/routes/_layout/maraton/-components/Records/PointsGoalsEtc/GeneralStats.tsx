@@ -1,7 +1,8 @@
-import GeneralStatsSkeleton from '@/components/Loading/Skeletons/GeneralStatsSkeleton'
 import { Await, getRouteApi } from '@tanstack/react-router'
-import { H1, H2, H3 } from '../Headers'
-import RenderGeneralStatsCard from './RenderGeneralStatsCard'
+import GeneralStatsSkeleton from '@/components/Loading/Skeletons/GeneralStatsSkeleton'
+import { statRows } from '../recordRows'
+import { RecordList } from '../RecordList'
+import { RecordPage, RecordSection } from '../RecordLayout'
 
 const route = getRouteApi('/_layout/maraton/records/stats')
 
@@ -12,143 +13,38 @@ const GeneralStats = () => {
   const women = route.useSearch({ select: (s) => s.women })
 
   return (
-    <Await
-      promise={promiseData}
-      fallback={<GeneralStatsSkeleton />}
-    >
+    <Await promise={promiseData} fallback={<GeneralStatsSkeleton />}>
       {(data) => {
         if (!data) return null
         const stats = data.generalStats
-        if (!women) {
+        if (women) {
           return (
-            <div className="flex w-full flex-col">
-              <H1>Statistik</H1>
-              <div>
-                <H2>Säsonger</H2>
-                <div className="grid grid-cols-1 gap-y-4 @3xl:grid-cols-2 @3xl:gap-4 @7xl:grid-cols-3 @7xl:gap-10">
-                  <div>
-                    <H3>Säsonger sedan 1931</H3>
-                    <div>
-                      <RenderGeneralStatsCard
-                        stat="1931seasons"
-                        array={stats.firstDivSeasons}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <H3>
-                      {women ? null : 'Säsonger totalt'}
-                    </H3>
-                    <div>
-                      <RenderGeneralStatsCard
-                        stat="allSeasons"
-                        array={stats.allSeasons}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col">
-                <H2>Slutspel</H2>
-                <div className="grid grid-cols-1 gap-y-4 @3xl:grid-cols-2 @3xl:gap-4 @7xl:grid-cols-3 @7xl:gap-10">
-                  <div>
-                    <H3>Slutspel sedan 1931</H3>
-                    <div>
-                      <RenderGeneralStatsCard
-                        stat="1931playoffs"
-                        array={stats.firstDivPlayoffs}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <H3>
-                      {women ? null : 'Slutspel totalt'}
-                    </H3>
-                    <div>
-                      <RenderGeneralStatsCard
-                        stat="allPlayoffs"
-                        array={stats.allPlayoffs}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div>
-                <div>
-                  <H2>SM-Finaler</H2>
-                  <div className="grid grid-cols-1 gap-y-4 @3xl:grid-cols-2 @3xl:gap-4 @7xl:grid-cols-3 @7xl:gap-10">
-                    <div>
-                      <H3>Guld</H3>
-                      <div>
-                        <RenderGeneralStatsCard
-                          stat="golds"
-                          array={stats.golds}
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <H3>Spelade</H3>
-                      <div>
-                        <RenderGeneralStatsCard
-                          stat="finals"
-                          array={stats.finals}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <RecordPage title="Statistik">
+              <RecordSection columns={2}>
+                <RecordList title="Säsonger" rows={statRows(stats.allSeasons)} />
+                <RecordList title="Slutspel" rows={statRows(stats.allPlayoffs)} />
+                <RecordList title="SM-guld" rows={statRows(stats.golds)} />
+                <RecordList title="Spelade SM-finaler" rows={statRows(stats.finals)} />
+              </RecordSection>
+            </RecordPage>
           )
         }
 
         return (
-          <div>
-            <div className="grid grid-cols-1 gap-y-4 @3xl:grid-cols-2 @3xl:gap-4 @7xl:grid-cols-3 @7xl:gap-10">
-              <div>
-                <H3>Säsonger</H3>
-
-                <div>
-                  <RenderGeneralStatsCard
-                    stat="allSeasons"
-                    array={stats.allSeasons}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <H3>Slutspel</H3>
-
-                <div>
-                  <RenderGeneralStatsCard
-                    stat="allPlayoffs"
-                    array={stats.allPlayoffs}
-                  />
-                </div>
-              </div>
-              <div>
-                <H3>SM-Guld</H3>
-                <div>
-                  <RenderGeneralStatsCard
-                    stat="golds"
-                    array={stats.golds}
-                  />
-                </div>
-              </div>
-              <div>
-                <H3>Spelade</H3>
-                <div>
-                  <RenderGeneralStatsCard
-                    stat="finals"
-                    array={stats.finals}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          <RecordPage title="Statistik">
+            <RecordSection title="Säsonger" columns={2}>
+              <RecordList title="Säsonger sedan 1931" rows={statRows(stats.firstDivSeasons)} />
+              <RecordList title="Säsonger totalt" rows={statRows(stats.allSeasons)} />
+            </RecordSection>
+            <RecordSection title="Slutspel" columns={2}>
+              <RecordList title="Slutspel sedan 1931" rows={statRows(stats.firstDivPlayoffs)} />
+              <RecordList title="Slutspel totalt" rows={statRows(stats.allPlayoffs)} />
+            </RecordSection>
+            <RecordSection title="SM-finaler" columns={2}>
+              <RecordList title="SM-guld" rows={statRows(stats.golds)} />
+              <RecordList title="Spelade SM-finaler" rows={statRows(stats.finals)} />
+            </RecordSection>
+          </RecordPage>
         )
       }}
     </Await>

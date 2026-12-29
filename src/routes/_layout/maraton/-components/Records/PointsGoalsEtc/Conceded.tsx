@@ -1,6 +1,6 @@
 import PointsGoalsSkeleton from '@/components/Loading/Skeletons/PointsGoalsSkeleton'
 import { Await, getRouteApi } from '@tanstack/react-router'
-import { H1 } from '../Headers'
+import { RecordPage } from '../RecordLayout'
 import PointsGoals from './PointsGoals'
 
 const route = getRouteApi(
@@ -15,21 +15,14 @@ const Conceded = () => {
   return (
     <Await
       promise={promiseData}
-      fallback={<PointsGoalsSkeleton />}
+      fallback={<PointsGoalsSkeleton title="Insläppta mål" />}
     >
       {(data) => {
         if (!data) return null
-        const conceded = data.conceded
         return (
-          <div className="flex flex-col gap-2">
-            <div>
-              <H1>Insläppta mål</H1>
-            </div>
-            <PointsGoals
-              data={conceded}
-              stat="conceded"
-            />
-          </div>
+          <RecordPage title="Insläppta mål">
+            <PointsGoals data={data.conceded} />
+          </RecordPage>
         )
       }}
     </Await>

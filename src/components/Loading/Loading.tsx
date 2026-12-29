@@ -96,7 +96,7 @@ const Loading = ({ page }: LoadingProps) => {
       content = <GeneralStatsSkeleton />
       break
     case 'pointsgoals':
-      content = <PointsGoalsSkeleton />
+      content = <PointsGoalsSkeleton title="Rekord" />
       break
     case 'streaks':
       content = <StreaksSkeleton />
