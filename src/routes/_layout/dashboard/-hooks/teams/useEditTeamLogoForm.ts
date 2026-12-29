@@ -31,20 +31,26 @@ export const useEditTeamLogoForm = (teamLogo: TeamLogo) => {
     onSuccess: (data) => onMutationSuccess(data),
     onError: (error) => onMutationError(error),
   })
-  const defaultValues: zd.input<typeof editTeamLogoObject> =
-    {
-      teamlogoId: teamLogo.teamlogoId,
-      hasDark: teamLogo.hasDark,
-      logoId: teamLogo.logoId,
-    }
+  const defaultValues: zd.input<typeof editTeamLogoObject> = {
+    teamlogoId: teamLogo.teamlogoId,
+    hasDark: Boolean(teamLogo.hasDark),
+    logo: undefined,
+    darkLogo: undefined,
+  }
   const form = useForm({
     defaultValues,
     validationLogic: revalidateLogic(),
     validators: {
       onDynamic: editTeamLogoObject,
     },
-    onSubmit: ({ value }) =>
-      mutation.mutateAsync({ data: value }),
+    onSubmit: ({ value: { teamlogoId, hasDark, logo, darkLogo } }) => {
+      const data = new FormData()
+      data.set('teamlogoId', teamlogoId)
+      data.set('hasDark', String(hasDark))
+      if (logo) data.set('logo', logo)
+      if (darkLogo) data.set('darkLogo', darkLogo)
+      return mutation.mutateAsync({ data })
+    },
   })
 
   const onMutationSuccess = (data: Data) => {
@@ -54,7 +60,7 @@ export const useEditTeamLogoForm = (teamLogo: TeamLogo) => {
       toast.success(data.message)
       router.invalidate({
         filter: (r) =>
-          r.routeId === '/_layout/dashboard/teamnames/',
+          r.routeId.startsWith('/_layout/dashboard/teamnames/'),
       })
       navigate({
         to: '/dashboard/teamnames',

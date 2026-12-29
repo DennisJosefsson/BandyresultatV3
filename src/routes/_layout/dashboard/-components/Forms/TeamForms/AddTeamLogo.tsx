@@ -1,184 +1,72 @@
-import { Checkbox } from '@/components/base/ui/checkbox'
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/base/ui/field'
-import CustomNumberInput from '@/components/Common/CustomNumberInput'
-import TeamLogo from '@/components/Common/TeamLogo'
-import { useStore } from '@tanstack/react-form'
 import { getRouteApi } from '@tanstack/react-router'
-import { useNewTeamLogoForm } from '../../../-hooks/teams/useNewTeamLogoForm'
+import { useStore } from '@tanstack/react-form'
+import { FieldGroup } from '@/components/base/ui/field'
+import LogoFileInput from './LogoFileInput'
 import FormPage, { backLinkClass } from '../FormPage'
+import { useNewTeamLogoForm } from '../../../-hooks/teams/useNewTeamLogoForm'
 
-const route = getRouteApi(
-  '/_layout/dashboard/teamnames/logos/add',
-)
+const route = getRouteApi('/_layout/dashboard/teamnames/logos/add')
 
-const AddTeamLogo = ({
-  newLogoId,
-}: {
-  newLogoId: number
-}) => {
+const AddTeamLogo = ({ newLogoId }: { newLogoId: number }) => {
   const women = route.useSearch({ select: (s) => s.women })
-
-  const form = useNewTeamLogoForm(newLogoId)
-
-  const logoId = useStore(
-    form.store,
-    (state) => state.values.logoId,
-  )
+  const form = useNewTeamLogoForm()
+  const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
+  const hasDarkLogo = useStore(form.store, (state) => Boolean(state.values.darkLogo))
 
   return (
     <FormPage
       title="Ny logotyp"
+      description={`Får logo-id ${newLogoId}. Alla storlekar skapas automatiskt.`}
       back={
-          <route.Link to="/dashboard/teamnames" search={{ women }} className={backLinkClass}>
-            Lagnamn
-          </route.Link>
+        <route.Link to="/dashboard/teamnames" search={{ women }} className={backLinkClass}>
+          Lagnamn
+        </route.Link>
       }
       formId="newTeamLogoForm"
+      submitLabel={isSubmitting ? 'Sparar…' : undefined}
+      submitDisabled={isSubmitting}
     >
-        <form
-          id="newTeamLogoForm"
-          onSubmit={(e) => {
-            e.preventDefault()
-            form.handleSubmit()
-          }}
-        >
-          <FieldGroup>
-            <div className="grid grid-cols-1 items-center gap-6 text-sm sm:grid-cols-2">
-              <form.Field
-                name="logoId"
-                children={(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched &&
-                    !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>
-                        Logo-id
-                      </FieldLabel>
-                      <div className="flex flex-row justify-between items-center">
-                        <div>
-                          <CustomNumberInput
-                            inputGroupClassName="w-60"
-                            id={field.name}
-                            name={field.name}
-                            value={
-                              field.state.value ?? undefined
-                            }
-                            onBlur={field.handleBlur}
-                            onChange={(e) =>
-                              field.handleChange(
-                                e.target.valueAsNumber,
-                              )
-                            }
-                            aria-invalid={isInvalid}
-                            placeholder="Position"
-                            incrementer={() => {
-                              if (
-                                field.state.value ===
-                                undefined
-                              ) {
-                                return 1
-                              }
-                              field.setValue(
-                                field.state.value + 1,
-                              )
-                            }}
-                            decrementer={() => {
-                              if (
-                                field.state.value ===
-                                undefined
-                              ) {
-                                return
-                              }
-                              field.setValue(
-                                field.state.value - 1,
-                              )
-                            }}
-                            resetter={() =>
-                              field.setValue(0)
-                            }
-                            error={{
-                              hasErrorField: true,
-                              errorBoolean: isInvalid,
-                              errors:
-                                field.state.meta.errors,
-                            }}
-                          />
-                          {isInvalid && (
-                            <FieldError
-                              errors={
-                                field.state.meta.errors
-                              }
-                            />
-                          )}
-                        </div>
-                      </div>
-                    </Field>
-                  )
-                }}
-              />
-
-              <form.Field
-                name="hasDark"
-                children={(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched &&
-                    !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <Field
-                        orientation="horizontal"
-                        data-invalid={isInvalid}
-                      >
-                        <Checkbox
-                          id={field.name}
-                          name={field.name}
-                          checked={Boolean(
-                            field.state.value,
-                          )}
-                          onCheckedChange={(checked) =>
-                            field.handleChange(
-                              checked === true,
-                            )
-                          }
-                        />
-                        <FieldLabel
-                          htmlFor={field.name}
-                          className="font-normal"
-                        >
-                          Har mörk variant
-                        </FieldLabel>
-                      </Field>
-                      {isInvalid && (
-                        <FieldError
-                          errors={field.state.meta.errors}
-                        />
-                      )}
-                    </Field>
-                  )
-                }}
-              />
-              <TeamLogo
-                className="xs:w-16 w-8 object-scale-down md:w-24 lg:w-32"
-                size={128}
-                logoId={logoId}
-                hasDark={false}
-              />
-              <TeamLogo
-                className="xs:w-16 w-8 object-scale-down md:w-24 lg:w-32"
-                size={128}
-                logoId={logoId}
-                hasDark={true}
-              />
-            </div>
-          </FieldGroup>
-        </form>
-      </FormPage>
+      <form
+        id="newTeamLogoForm"
+        onSubmit={(e) => {
+          e.preventDefault()
+          form.handleSubmit()
+        }}
+      >
+        <FieldGroup>
+          <div className="grid grid-cols-1 items-start gap-6 text-sm sm:grid-cols-2">
+            <form.Field
+              name="logo"
+              children={(field) => (
+                <LogoFileInput
+                  id={field.name}
+                  label="Logotyp"
+                  description="Kvadratisk PNG, minst 256x256 pixlar."
+                  file={field.state.value}
+                  onFileChange={field.handleChange}
+                  themes={hasDarkLogo ? ['light'] : ['light', 'dark']}
+                  errors={field.state.meta.errors}
+                />
+              )}
+            />
+            <form.Field
+              name="darkLogo"
+              children={(field) => (
+                <LogoFileInput
+                  id={field.name}
+                  label="Mörk variant (valfri)"
+                  description="Visas i stället för den vanliga i mörkt tema."
+                  file={field.state.value}
+                  onFileChange={field.handleChange}
+                  themes={['dark']}
+                  errors={field.state.meta.errors}
+                />
+              )}
+            />
+          </div>
+        </FieldGroup>
+      </form>
+    </FormPage>
   )
 }
 

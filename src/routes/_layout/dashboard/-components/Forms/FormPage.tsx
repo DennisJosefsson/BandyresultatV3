@@ -16,6 +16,7 @@ type FormPageProps = {
   /** The id of the form that the button saves. No button without it. */
   formId?: string
   submitLabel?: string
+  submitDisabled?: boolean
   children: ReactNode
 }
 
@@ -27,6 +28,7 @@ const FormPage = ({
   actions,
   formId,
   submitLabel = 'Spara',
+  submitDisabled,
   children,
 }: FormPageProps) => {
   return (
@@ -40,7 +42,7 @@ const FormPage = ({
         <div className="flex flex-row flex-wrap gap-2">
           {actions}
           {formId ? (
-            <Button type="submit" form={formId}>
+            <Button type="submit" form={formId} disabled={submitDisabled}>
               {submitLabel}
             </Button>
           ) : null}

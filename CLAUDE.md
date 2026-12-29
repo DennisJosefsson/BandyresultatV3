@@ -7,10 +7,11 @@ Stack: React 19 (with React Compiler), TanStack Start/Router/Query/Table/Form, D
 ## Safety
 
 - **Every push to `main` releases the live site**, including a merged pull request: Cloudflare builds and deploys it. Work on a branch, and never push to `main` or merge a pull request unless asked. The build runs the unit tests, lint and type check, but not the database tests, so run `pnpm test` first.
-- `dev.bandyresultat.se` is the same Worker as the live site and uses the live database. It is not a place to try unreleased changes or save test data.
+- `dev.bandyresultat.se` is the same Worker as the live site and uses the live database and logo bucket. It is not a place to try unreleased changes or save test data.
 - Never run the `*PRODUCTION` package scripts or anything in `.scripts/`. They act on remote servers over SSH, and belong to the old site on the web hotel, which `main` no longer builds for.
 - Never read `.env.local` or `.env.production.local`. `.env.local` holds secrets, including production settings. For variable names, use `src/lib/env/`.
 - The app gets its database from the `HYPERDRIVE` binding. Locally, `vite.config.ts` points it to `DB_DEVELOPMENT_URL`, which must be a local database. Tests use `DB_TEST_URL`.
+- Team logos are in an R2 bucket (`LOGOS`), served by cdn.bandyresultat.se, and resized with Cloudflare Images (`IMAGES`). Import both from `src/lib/bindings.ts`. Locally they are simulated, but logos are still shown from the live CDN, so a local upload does not appear on the site.
 - `secrets.required` in `wrangler.jsonc` limits what the Worker is given from local env files. Do not remove it, as `.env.local` also holds production settings. Do not set `remote` on a binding or turn on `remoteBindings`: that connects local development to production.
 - Never run `wrangler deploy`, or other `wrangler` commands that change something on Cloudflare, unless asked.
 - Ask before running any `db:*` or `database:*` script, except `database:test`. `database:dev` takes down and recreates the dev container.

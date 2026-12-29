@@ -95,14 +95,28 @@ export const editTeamNameObject = addTeamNameObject.and(
   zd.object({ teamnameId: zd.int() }),
 )
 
+const logoFile = zd
+  .file()
+  .mime('image/png', 'Bilden måste vara en PNG-fil.')
+  .max(5 * 1024 * 1024, 'Bilden får vara högst 5 MB.')
+
 export const addTeamLogoObject = zd.object({
-  logoId: zd.int(),
-  hasDark: zd.boolean().nullable().default(false),
+  logo: logoFile.optional().transform((file, ctx) => {
+    if (!file) {
+      ctx.addIssue('Välj en bild.')
+      return zd.NEVER
+    }
+    return file
+  }),
+  darkLogo: logoFile.optional(),
 })
 
-export const editTeamLogoObject = addTeamLogoObject.and(
-  zd.object({ teamlogoId: zd.uuidv4() }),
-)
+export const editTeamLogoObject = zd.object({
+  teamlogoId: zd.uuidv4(),
+  hasDark: zd.boolean(),
+  logo: logoFile.optional(),
+  darkLogo: logoFile.optional(),
+})
 
 export type TeamStreak = {
   gameCount: number

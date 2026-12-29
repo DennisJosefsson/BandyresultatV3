@@ -1,114 +1,99 @@
-import { Checkbox } from '@/components/base/ui/checkbox'
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/base/ui/field'
-import TeamLogo from '@/components/Common/TeamLogo'
-import type { teamlogos } from '@/db/schema'
-import { useStore } from '@tanstack/react-form'
 import { getRouteApi } from '@tanstack/react-router'
-import { useEditTeamLogoForm } from '../../../-hooks/teams/useEditTeamLogoForm'
+import { useStore } from '@tanstack/react-form'
+import type { teamlogos } from '@/db/schema'
+import { logoKey } from '@/lib/utils/logoKey'
+import { clientEnv } from '@/lib/env/clientEnv'
+import { Field, FieldGroup, FieldLabel } from '@/components/base/ui/field'
+import { Checkbox } from '@/components/base/ui/checkbox'
+import LogoFileInput from './LogoFileInput'
 import FormPage, { backLinkClass } from '../FormPage'
+import { useEditTeamLogoForm } from '../../../-hooks/teams/useEditTeamLogoForm'
 
-const route = getRouteApi(
-  '/_layout/dashboard/teamnames/logos/$teamlogoId/edit',
-)
+const route = getRouteApi('/_layout/dashboard/teamnames/logos/$teamlogoId/edit')
 
-type TeamLogo = typeof teamlogos.$inferSelect
-
-const EditTeamLogo = ({
-  teamLogo,
-}: {
-  teamLogo: TeamLogo
-}) => {
+const EditTeamLogo = ({ teamLogo }: { teamLogo: typeof teamlogos.$inferSelect }) => {
   const women = route.useSearch({ select: (s) => s.women })
-
   const form = useEditTeamLogoForm(teamLogo)
+  const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
+  const hasDarkLogo = useStore(form.store, (state) => Boolean(state.values.darkLogo))
 
-  const logoId = useStore(
-    form.store,
-    (state) => state.values.logoId,
-  )
+  const { logoId } = teamLogo
+  const currentUrl = (dark: boolean) =>
+    `${clientEnv.VITE_IMG_CDN}/${logoKey({ logoId, size: 128, dark })}`
 
   return (
     <FormPage
       title="Ändra logotyp"
+      description={`Logo-id ${logoId}. Välj bara de bilder som ska bytas ut eller läggas till.`}
       back={
-          <route.Link to="/dashboard/teamnames" search={{ women }} className={backLinkClass}>
-            Lagnamn
-          </route.Link>
+        <route.Link to="/dashboard/teamnames" search={{ women }} className={backLinkClass}>
+          Lagnamn
+        </route.Link>
       }
       formId="editTeamLogoForm"
+      submitLabel={isSubmitting ? 'Sparar…' : undefined}
+      submitDisabled={isSubmitting}
     >
-        <form
-          id="editTeamLogoForm"
-          onSubmit={(e) => {
-            e.preventDefault()
-            form.handleSubmit()
-          }}
-        >
-          <FieldGroup>
-            <div className="flex flex-col gap-6">
-              <form.Field
-                name="hasDark"
-                children={(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched &&
-                    !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <Field
-                        orientation="horizontal"
-                        data-invalid={isInvalid}
-                      >
-                        <Checkbox
-                          id={field.name}
-                          name={field.name}
-                          checked={Boolean(
-                            field.state.value,
-                          )}
-                          onCheckedChange={(checked) =>
-                            field.handleChange(
-                              checked === true,
-                            )
-                          }
-                        />
-                        <FieldLabel
-                          htmlFor={field.name}
-                          className="font-normal"
-                        >
-                          Har mörk variant
-                        </FieldLabel>
-                      </Field>
-                      {isInvalid && (
-                        <FieldError
-                          errors={field.state.meta.errors}
-                        />
-                      )}
-                    </Field>
-                  )
-                }}
-              />
-              <div className="flex flex-row gap-6">
-                <TeamLogo
-                  className="xs:w-16 w-8 object-scale-down md:w-24 lg:w-32"
-                  size={128}
-                  logoId={logoId}
-                  hasDark={false}
+      <form
+        id="editTeamLogoForm"
+        onSubmit={(e) => {
+          e.preventDefault()
+          form.handleSubmit()
+        }}
+      >
+        <FieldGroup>
+          <div className="grid grid-cols-1 items-start gap-6 text-sm sm:grid-cols-2">
+            <form.Field
+              name="logo"
+              children={(field) => (
+                <LogoFileInput
+                  id={field.name}
+                  label="Logotyp"
+                  description="Kvadratisk PNG, minst 256x256 pixlar."
+                  file={field.state.value}
+                  onFileChange={field.handleChange}
+                  currentUrl={currentUrl(false)}
+                  themes={['light']}
+                  errors={field.state.meta.errors}
                 />
-                <TeamLogo
-                  className="xs:w-16 w-8 object-scale-down md:w-24 lg:w-32"
-                  size={128}
-                  logoId={logoId}
-                  hasDark={true}
+              )}
+            />
+            <form.Field
+              name="darkLogo"
+              children={(field) => (
+                <LogoFileInput
+                  id={field.name}
+                  label="Mörk variant"
+                  description="Visas i stället för den vanliga i mörkt tema."
+                  file={field.state.value}
+                  onFileChange={field.handleChange}
+                  currentUrl={teamLogo.hasDark ? currentUrl(true) : undefined}
+                  themes={['dark']}
+                  errors={field.state.meta.errors}
                 />
-              </div>
-            </div>
-          </FieldGroup>
-        </form>
-      </FormPage>
+              )}
+            />
+            <form.Field
+              name="hasDark"
+              children={(field) => (
+                <Field orientation="horizontal">
+                  <Checkbox
+                    id={field.name}
+                    name={field.name}
+                    checked={field.state.value || hasDarkLogo}
+                    disabled={hasDarkLogo}
+                    onCheckedChange={(checked) => field.handleChange(checked)}
+                  />
+                  <FieldLabel htmlFor={field.name} className="font-normal">
+                    Har mörk variant
+                  </FieldLabel>
+                </Field>
+              )}
+            />
+          </div>
+        </FieldGroup>
+      </form>
+    </FormPage>
   )
 }
 
