@@ -4,7 +4,7 @@ import {
   Await,
   createFileRoute,
 } from '@tanstack/react-router'
-import PlayoffStatsComponent from '../-components/Stats/PlayoffStats'
+import SeasonStats from '../-components/Stats/SeasonStats'
 import { getPlayoffStats } from '../-functions/playoff/getPlayoffStats'
 import { getPlayoffStatsMeta } from '../-functions/playoff/getPlayoffStatsMeta'
 
@@ -92,7 +92,11 @@ function RouteComponent() {
         }
         return (
           <CustomCatchBoundary id="playoffstats">
-            <PlayoffStatsComponent stats={data.stats} />
+            <SeasonStats
+              title="Slutspelsstatistik"
+              stats={data.stats.allStats}
+              games={data.stats.maxMinGames}
+            />
           </CustomCatchBoundary>
         )
       }}

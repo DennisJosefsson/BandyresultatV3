@@ -126,7 +126,7 @@ export const groupConstant: GroupConstant = {
   semi: 'Semifinal',
   quarter: 'Kvartsfinal',
   eight: 'Åttondel',
-  playoffseries: 'Slutsspelsserie',
+  playoffseries: 'Slutspelsserie',
   regular: 'Grundserie',
   qualification: 'Kval',
   'cup-final': 'Cupfinal',

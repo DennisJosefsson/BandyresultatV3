@@ -5,7 +5,7 @@ import {
   createFileRoute,
 } from '@tanstack/react-router'
 import GroupListForErrorComponent from '../-components/GroupListForErrorComponent'
-import StatsComponent from '../-components/Stats/Stats'
+import SeasonStats from '../-components/Stats/SeasonStats'
 import { getGroupStats } from '../-functions/stats/getGroupStats'
 import { getGroupStatsMeta } from '../-functions/stats/getGroupStatsMeta'
 
@@ -110,9 +110,10 @@ function RouteComponent() {
         }
         return (
           <CustomCatchBoundary id="stats">
-            <StatsComponent
-              stats={data.stats}
-              serie={data.serie}
+            <SeasonStats
+              title={`Seriestatistik ${data.serie.serieName}`}
+              stats={data.stats.allStats}
+              games={data.stats.maxMinGames}
             />
           </CustomCatchBoundary>
         )

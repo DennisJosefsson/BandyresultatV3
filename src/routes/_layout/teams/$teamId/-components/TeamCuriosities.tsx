@@ -1,14 +1,22 @@
+import { getRouteApi } from '@tanstack/react-router'
 import Streaks from './CuriositiesSubComponents/Streaks'
-import TeamSeasonCuriosities from './CuriositiesSubComponents/TeamSeasonCuriosities'
-import GameStats from './GameStats/GameStats'
+import SeasonTotals from './CuriositiesSubComponents/SeasonTotals'
+import GameRecords from './CuriositiesSubComponents/GameRecords'
+
+const route = getRouteApi('/_layout/teams/$teamId/stats/')
 
 const TeamCuriosities = () => {
+  const data = route.useLoaderData()
+  if (data.status === 404) return null
+  const { stats } = data
+
   return (
-    <div className="@container mt-2 sm:mt-4 text-[8px] @xs:text-[10px] @sm:text-xs @2xl:text-sm/6">
-      <TeamSeasonCuriosities />
-      <div className="grid grid-cols-1 @5xl:grid-cols-2 gap-x-8 gap-y-1 @sm:gap-y-2 mt-2 @5xl:mt-4 @xs:text-[10px] @sm:text-xs @2xl:text-sm/6">
-        <GameStats />
-        <Streaks />
+    <div className="@container/records mt-2 sm:mt-4">
+      <div className="flex max-w-7xl flex-col gap-10 pb-10">
+        <SeasonTotals stats={stats} />
+        <Streaks stats={stats} />
+        <GameRecords title="Matchrekord hemma" records={stats.homeRecords} />
+        <GameRecords title="Matchrekord borta" records={stats.awayRecords} />
       </div>
     </div>
   )

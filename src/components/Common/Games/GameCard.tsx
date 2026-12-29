@@ -14,6 +14,7 @@ import type {
   SeriesGamesV2,
   TeamSeasonGame,
 } from '@/lib/types/game'
+import { getSerieLabel } from '@/lib/utils/getSerieLabel'
 import { Link } from '@tanstack/react-router'
 import { StarIcon } from 'lucide-react'
 
@@ -58,7 +59,7 @@ export function GameCard({
       <CardHeader className="group-data-[size=sm]/card:px-1 @lg:group-data-[size=sm]/card:px-2">
         <CardDescription>
           <span className="text-[10px] @xs:text-xs uppercase tracking-wide">
-            {serieName}
+            {getSerieLabel(serieName)}
           </span>
         </CardDescription>
         <CardContent className="group-data-[size=sm]/card:px-0.5 group-data-[size=sm]/card:py-1 @lg:group-data-[size=sm]/card:p-2">

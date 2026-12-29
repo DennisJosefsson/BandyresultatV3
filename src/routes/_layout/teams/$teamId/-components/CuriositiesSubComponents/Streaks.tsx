@@ -1,106 +1,47 @@
-import { getRouteApi } from '@tanstack/react-router'
-import StreakComponent from './StreakComponent'
+import type { TeamSeasonStats } from '@/lib/types/team'
+import type { RecordRow } from '@/components/Common/Records/RecordList'
+import { RecordList } from '@/components/Common/Records/RecordList'
+import { RecordSection } from '@/components/Common/Records/RecordLayout'
+import { gameStreakRows, seasonStreakRows } from './streakRows'
 
-const route = getRouteApi('/_layout/teams/$teamId/stats/')
+type StreakList = { title: string; rows: Array<RecordRow> }
 
-const Streaks = () => {
-  const data = route.useLoaderData()
-  if (data.status === 404) return null
+const Streaks = ({ stats }: { stats: TeamSeasonStats }) => {
   return (
-    <div className="grid grid-cols-1 gap-2 md:gap-4 justify-start h-fit">
-      {data.stats.playoffStreaks &&
-      data.stats.playoffStreaks.length > 0 ? (
-        <StreakComponent>
-          <StreakComponent.Title>
-            Slutspel i rad
-          </StreakComponent.Title>
-          <StreakComponent.PlayoffContent
-            streak={data.stats.playoffStreaks}
-          ></StreakComponent.PlayoffContent>
-        </StreakComponent>
-      ) : null}
-      {data.stats.finalStreaks &&
-      data.stats.finalStreaks.length > 0 ? (
-        <StreakComponent>
-          <StreakComponent.Title>
-            Finaler i rad
-          </StreakComponent.Title>
-          <StreakComponent.PlayoffContent
-            streak={data.stats.finalStreaks}
-          ></StreakComponent.PlayoffContent>
-        </StreakComponent>
-      ) : null}
-      {data.stats.finalWinStreaks &&
-      data.stats.finalWinStreaks.length > 0 ? (
-        <StreakComponent>
-          <StreakComponent.Title>
-            Finalvinster i rad
-          </StreakComponent.Title>
-          <StreakComponent.PlayoffContent
-            streak={data.stats.finalWinStreaks}
-          ></StreakComponent.PlayoffContent>
-        </StreakComponent>
-      ) : null}
-      {data.stats.unbeatenStreaks &&
-      data.stats.unbeatenStreaks.length > 0 ? (
-        <StreakComponent>
-          <StreakComponent.Title>
-            Obesegrade matcher
-          </StreakComponent.Title>
-          <StreakComponent.Content
-            streak={data.stats.unbeatenStreaks}
-          ></StreakComponent.Content>
-        </StreakComponent>
-      ) : null}
+    <>
+      <StreakSection
+        title="Säsonger i rad"
+        lists={[
+          { title: 'Slutspel', rows: seasonStreakRows(stats.playoffStreaks ?? []) },
+          { title: 'Finaler', rows: seasonStreakRows(stats.finalStreaks ?? []) },
+          { title: 'Finalvinster', rows: seasonStreakRows(stats.finalWinStreaks ?? []) },
+        ]}
+      />
+      <StreakSection
+        title="Matcher i rad"
+        lists={[
+          { title: 'Utan förlust', rows: gameStreakRows(stats.unbeatenStreaks ?? []) },
+          { title: 'Med vinst', rows: gameStreakRows(stats.winStreaks ?? []) },
+          { title: 'Med oavgjort', rows: gameStreakRows(stats.drawStreaks ?? []) },
+          { title: 'Med förlust', rows: gameStreakRows(stats.losingStreaks ?? []) },
+          { title: 'Utan seger', rows: gameStreakRows(stats.noWinStreaks ?? []) },
+        ]}
+      />
+    </>
+  )
+}
 
-      {data.stats.winStreaks &&
-      data.stats.winStreaks.length > 0 ? (
-        <StreakComponent>
-          <StreakComponent.Title>
-            Vinster i rad
-          </StreakComponent.Title>
-          <StreakComponent.Content
-            streak={data.stats.winStreaks}
-          ></StreakComponent.Content>
-        </StreakComponent>
-      ) : null}
+/** Leaves out the lists that are empty, and itself if they all are. */
+function StreakSection({ title, lists }: { title: string; lists: Array<StreakList> }) {
+  const listsWithRows = lists.filter((list) => list.rows.length > 0)
+  if (listsWithRows.length === 0) return null
 
-      {data.stats.drawStreaks &&
-      data.stats.drawStreaks.length > 0 ? (
-        <StreakComponent>
-          <StreakComponent.Title>
-            Oavgjorda matcher i rad
-          </StreakComponent.Title>
-          <StreakComponent.Content
-            streak={data.stats.drawStreaks}
-          ></StreakComponent.Content>
-        </StreakComponent>
-      ) : null}
-
-      {data.stats.losingStreaks &&
-      data.stats.losingStreaks.length > 0 ? (
-        <StreakComponent>
-          <StreakComponent.Title>
-            Förlustmatcher i rad
-          </StreakComponent.Title>
-          <StreakComponent.Content
-            streak={data.stats.losingStreaks}
-          ></StreakComponent.Content>
-        </StreakComponent>
-      ) : null}
-
-      {data.stats.noWinStreaks &&
-      data.stats.noWinStreaks.length > 0 ? (
-        <StreakComponent>
-          <StreakComponent.Title>
-            Matcher i rad utan vinst
-          </StreakComponent.Title>
-          <StreakComponent.Content
-            streak={data.stats.noWinStreaks}
-          ></StreakComponent.Content>
-        </StreakComponent>
-      ) : null}
-    </div>
+  return (
+    <RecordSection title={title}>
+      {listsWithRows.map((list) => (
+        <RecordList key={list.title} {...list} />
+      ))}
+    </RecordSection>
   )
 }
 

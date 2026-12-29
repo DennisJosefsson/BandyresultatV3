@@ -1,17 +1,20 @@
 import { Skeleton } from '@/components/base/ui/skeleton'
 
-export function PointsGoalsSkeletonFrame() {
+/** The shape of a RecordList: a record holder and the rows below. */
+export function RecordListSkeleton({ rows = 10 }: { rows?: number }) {
   return (
-    <div className="mb-2 @3xl:mb-4 max-w-70 @2xl:max-w-90 @7xl:max-w-105  border shadow-xs md:shadow-sm">
-      {Array.from({ length: 10 }).map((_i, index) => {
-        return <PointsGoalsSkeletonItem key={index} />
-      })}
+    <div>
+      <Skeleton className="mb-2 h-5 w-32" />
+      <div className="border bg-card">
+        <Skeleton className="h-20" />
+        {Array.from({ length: rows - 1 }).map((_, index) => (
+          <div key={index} className="flex h-13 items-center gap-3 border-t px-4">
+            <Skeleton className="size-7" />
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="ml-auto h-4 w-8" />
+          </div>
+        ))}
+      </div>
     </div>
-  )
-}
-
-function PointsGoalsSkeletonItem() {
-  return (
-    <Skeleton className="mb-1 text-[8px] @xs:text-[10px] @sm:text-xs @2xl:text-sm/6 flex w-full flex-row items-center justify-between p-1 md:p-2 border-b border-accent last:border-none h-8 @sm:h-10 @2xl:h-12 @3xl:h-16" />
   )
 }

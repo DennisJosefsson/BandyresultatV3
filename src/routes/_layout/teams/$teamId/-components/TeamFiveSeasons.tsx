@@ -1,84 +1,36 @@
-import { Button } from '@/components/base/ui/button'
 import { getRouteApi } from '@tanstack/react-router'
-import type { VisibilityState } from '@tanstack/react-table'
-import { useState } from 'react'
-import FiveSeasonTeamTable from './FiveSeasonTeamTable'
-import {
-  gameColumns,
-  goalsColumns,
-} from './TableComponents/columns'
+import { ResultTable } from '@/components/Common/Records/ResultTable'
 
 const route = getRouteApi('/_layout/teams/$teamId/latest/')
 
 const TeamFiveSeasonsTables = () => {
   const data = route.useLoaderData()
-  const [columnVisibility, setColumnVisibility] =
-    useState<VisibilityState>(goalsColumns)
-  const [visibleColumns, setVisibleColumns] = useState<
-    'goals' | 'games'
-  >('goals')
-
-  const onClickHandler = () => {
-    if (visibleColumns === 'goals') {
-      setColumnVisibility(gameColumns)
-      setVisibleColumns('games')
-    } else if (visibleColumns === 'games') {
-      setColumnVisibility(goalsColumns)
-      setVisibleColumns('goals')
-    }
-  }
   if (data.status === 404) {
-    return (
-      <div className="mt-4 flex flex-row justify-center">
-        <h2 className="text-xs font-bold md:text-sm">
-          {data.message}
-        </h2>
-      </div>
-    )
+    return <p className="mt-4 text-center text-sm font-semibold">{data.message}</p>
   }
+
   return (
-    <div className="mt-2 sm:mt-4 flex flex-col gap-2">
-      <div className="sm:hidden">
-        <Button
-          className="w-full"
-          variant="outline"
-          size="xs"
-          onClick={onClickHandler}
-        >
-          {visibleColumns === 'games'
-            ? 'Visa målkolumner'
-            : 'Visa matchkolumner'}
-        </Button>
-      </div>
-      {data.fiveSeasons.map(({ season, competitions }) => {
-        return (
-          <div
-            key={season}
-            className="flex flex-col"
-          >
-            <span className="xs:text-xs text-[10px] font-semibold md:text-sm">
+    <div className="@container/records mt-5 sm:mt-4">
+      <div className="flex max-w-7xl flex-col gap-10 pb-10">
+        {data.fiveSeasons.map(({ season, competitions }) => (
+          <section key={season}>
+            <h2 className="mb-4 font-header text-lg font-semibold @3xl/records:text-xl">
               {season}
-            </span>
-            <div>
-              {competitions.map(
-                ({ tables, competitionName }) => {
-                  return (
-                    <FiveSeasonTeamTable
-                      key={competitionName}
-                      tables={tables}
-                      competitionName={competitionName}
-                      columnVisibility={columnVisibility}
-                      setColumnVisibility={
-                        setColumnVisibility
-                      }
-                    />
-                  )
-                },
-              )}
-            </div>
-          </div>
-        )
-      })}
+            </h2>
+            <ResultTable
+              groups={competitions.map(({ competitionName, tables }) => ({
+                key: competitionName,
+                title: competitionName,
+                rows: tables.map((table) => ({
+                  key: table.group,
+                  name: table.serie.serieName,
+                  numbers: table,
+                })),
+              }))}
+            />
+          </section>
+        ))}
+      </div>
     </div>
   )
 }
