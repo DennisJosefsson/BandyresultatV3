@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import type { TeamBaseWithLogo } from '@/lib/types/team'
 import type {
   CurrInoffChampV2,
   GameRecordStreakV2,
@@ -8,22 +6,8 @@ import type {
   RecordData,
   SeasonRecordStreakV2,
 } from '@/lib/types/records'
-import { Datum } from '@/components/Common/Date'
-
-export type RecordRow = {
-  key: string
-  position: number | undefined
-  /** One team, or the home and away team of a game. */
-  teams: Array<{
-    name: string
-    logo: TeamBaseWithLogo['logo']
-  }>
-  /** Shown below the team name. */
-  detail?: ReactNode
-  value: ReactNode
-  /** Shown below the value. */
-  valueDetail?: ReactNode
-}
+import type { RecordRow } from '@/components/Common/Records/RecordList'
+import { DatePeriod, Datum } from '@/components/Common/Date'
 
 const averageFormat = new Intl.NumberFormat('sv-SE', {
   minimumFractionDigits: 2,
@@ -70,13 +54,7 @@ export const gameStreakRows = (streaks: Array<GameRecordStreakV2>): Array<Record
     key: `${team.name}-${startDate}`,
     position,
     teams: [{ name: team.casualName, logo: team.logo }],
-    detail: (
-      <>
-        <Datum className="whitespace-nowrap">{startDate}</Datum>
-        {' – '}
-        <Datum className="whitespace-nowrap">{endDate}</Datum>
-      </>
-    ),
+    detail: <DatePeriod start={startDate} end={endDate} />,
     value: count,
   }))
 

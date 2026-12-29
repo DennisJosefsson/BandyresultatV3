@@ -17,6 +17,23 @@ export function Datum({
   return <span className={className}>{datum}</span>
 }
 
+/** From one date to another. Breaks only between the dates. */
+export function DatePeriod({
+  start,
+  end,
+}: {
+  start: string
+  end: string
+}) {
+  return (
+    <>
+      <Datum className="whitespace-nowrap">{start}</Datum>
+      {' – '}
+      <Datum className="whitespace-nowrap">{end}</Datum>
+    </>
+  )
+}
+
 /** Date and time in Sweden, the same on the server and in the browser. */
 export function DateTime({
   children,

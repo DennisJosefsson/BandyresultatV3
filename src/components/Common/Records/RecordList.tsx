@@ -1,7 +1,24 @@
 import type { ReactNode } from 'react'
+import type { TeamBaseWithLogo } from '@/lib/types/team'
 import { cn } from '@/lib/utils/utils'
 import TeamLogo from '@/components/Common/TeamLogo'
-import type { RecordRow } from './recordRows'
+
+export type RecordRow = {
+  key: string
+  position: number | undefined
+  /** One team, or the home and away team of a game. */
+  teams?: Array<{
+    name: string
+    logo: TeamBaseWithLogo['logo']
+  }>
+  /** Shown instead of teams in a list that is about a single team. */
+  label?: ReactNode
+  /** Shown below the team name. */
+  detail?: ReactNode
+  value: ReactNode
+  /** Shown below the value. */
+  valueDetail?: ReactNode
+}
 
 type RecordListProps = {
   title: string
@@ -49,6 +66,7 @@ type RecordListItemProps = {
 }
 
 function RecordListItem({ row, isHolder, isLarge, isTied }: RecordListItemProps) {
+  const teams = row.teams ?? []
   return (
     <li
       className={cn(
@@ -68,13 +86,18 @@ function RecordListItem({ row, isHolder, isLarge, isTied }: RecordListItemProps)
       </span>
 
       <div className="flex min-w-0 grow flex-col gap-1.5">
-        {row.teams.map((team, index) => (
+        {row.label ? (
+          <p className={cn('text-sm font-semibold', isLarge && 'font-header text-base/snug')}>
+            {row.label}
+          </p>
+        ) : null}
+        {teams.map((team, index) => (
           <div key={index} className="flex min-w-0 items-center gap-3">
             <TeamLogo
               logoId={team.logo.logoId}
               hasDark={team.logo.hasDark}
               size={isLarge ? 128 : 64}
-              className={cn('shrink-0 object-scale-down', logoSize(isLarge, row.teams.length))}
+              className={cn('shrink-0 object-scale-down', logoSize(isLarge, teams.length))}
             />
             <div className="min-w-0">
               <p

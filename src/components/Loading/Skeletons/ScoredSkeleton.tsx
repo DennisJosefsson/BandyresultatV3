@@ -1,7 +1,7 @@
 import {
   RecordPage,
   RecordSection,
-} from '@/routes/_layout/maraton/-components/Records/RecordLayout'
+} from '@/components/Common/Records/RecordLayout'
 import { RecordListSkeleton } from './recordStatSkeletons'
 
 const ScoredSkeleton = () => {

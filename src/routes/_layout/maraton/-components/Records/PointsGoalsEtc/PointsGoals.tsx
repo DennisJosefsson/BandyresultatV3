@@ -1,7 +1,7 @@
 import type { RecordDataArrays } from '@/lib/types/records'
 import { seasonAverageRows, seasonTotalRows } from '../recordRows'
-import { RecordList } from '../RecordList'
-import { RecordSection } from '../RecordLayout'
+import { RecordList } from '@/components/Common/Records/RecordList'
+import { RecordSection } from '@/components/Common/Records/RecordLayout'
 
 const PointsGoals = ({ data }: { data: RecordDataArrays }) => {
   return (

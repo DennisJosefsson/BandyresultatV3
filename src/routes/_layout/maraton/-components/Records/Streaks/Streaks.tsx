@@ -1,8 +1,8 @@
 import { Await, getRouteApi } from '@tanstack/react-router'
 import StreaksSkeleton from '@/components/Loading/Skeletons/StreaksSkeleton'
 import { gameStreakRows, seasonStreakRows, unofficialChampionRows } from '../recordRows'
-import { RecordList } from '../RecordList'
-import { RecordPage, RecordSection } from '../RecordLayout'
+import { RecordList } from '@/components/Common/Records/RecordList'
+import { RecordPage, RecordSection } from '@/components/Common/Records/RecordLayout'
 
 const route = getRouteApi('/_layout/maraton/records/streaks')
 

@@ -1,8 +1,8 @@
 import { Await, getRouteApi } from '@tanstack/react-router'
 import GeneralStatsSkeleton from '@/components/Loading/Skeletons/GeneralStatsSkeleton'
 import { statRows } from '../recordRows'
-import { RecordList } from '../RecordList'
-import { RecordPage, RecordSection } from '../RecordLayout'
+import { RecordList } from '@/components/Common/Records/RecordList'
+import { RecordPage, RecordSection } from '@/components/Common/Records/RecordLayout'
 
 const route = getRouteApi('/_layout/maraton/records/stats')
 
