@@ -145,7 +145,7 @@ Dennis runs the commands that contain secrets, so that they stay out of chat and
 
 **Stop the staging app for `dev.bandyresultat.se` on the web hotel first**, if it is running against Aiven. It would take up to 5 more connections, and there is no room for them.
 
-Five connections are shared by all visitors. A connection is only held while a query or transaction runs, so this should be enough for normal traffic. Slow queries and view refreshes hold theirs the longest. Phase 4 tests this.
+Five connections are shared by all visitors. A connection is only held while a query or transaction runs. This turned out to be too few once visitors had moved to the Worker, so the limit was raised to 10, see phase 5.
 
 ### 3.2 Backup
 
@@ -224,7 +224,7 @@ Use `dev.bandyresultat.se`, the old staging address, rather than the `workers.de
 - [x] Log in.
 - [x] Check that a signed-out visitor cannot reach the dashboard. They are sent to `/unauthorized`.
 - [x] Save real results. A day's results and some series management were entered without problems.
-- [x] Refresh the views. `pg_cron` does this inside the database, most of them every evening, so Hyperdrive's 60-second limit does not apply. It only matters for a refresh started from the dashboard.
+- [x] Refresh the views. `pg_cron` does this inside the database, most of them every evening, so Hyperdrive's 60-second limit does not apply. The dashboard has no refresh button.
 - [ ] Look in the Worker logs for errors, CPU time and memory (limit 128 MB).
 - [ ] Check the number of connections in the Aiven console with both sites running, against the budget in 3.1.
 - [ ] Open several heavy pages at once, and refresh the views while others load. Look for connection errors and long waits. Keep it to a handful of tabs, since the live site shares the database.
@@ -246,6 +246,13 @@ Done on 2026-12-28:
 - [x] Check that both `www` and the bare domain work. Neither redirects to the other, the same as before.
 - [ ] Log in on the live site.
 - [ ] Watch the error list and the Worker logs for a few days.
+
+On 2026-12-29, visitors got "Timed out while waiting for an open slot in the pool": all 5 Hyperdrive connections were busy, with 48 requests waiting. It seemed to happen while `pg_cron` refreshed the views. A refresh without `concurrently` blocks everyone who reads the view, and the two heaviest views sometimes take several minutes on Aiven. Those slow runs also happened before the move, and their cause is not known. Changed the same day:
+
+- [x] Raise Hyperdrive's connection limit from 5 to 10.
+- [x] Use `concurrently` in all active refresh jobs.
+- [x] Move the refreshes that are not needed the same evening to the night.
+- [ ] Check after an evening refresh that the errors are gone and that "waiting clients" in Hyperdrive's metrics stays low. If not, lower `max` in `src/db/requestPool.ts` from 5 to 2 or 3, so that one request cannot take half of the connections.
 
 Leave the old site running, so that it is possible to switch back.
 
@@ -272,7 +279,7 @@ Connected on 2026-12-28. **Every push to `main` releases the live site.** The fi
 
 - Remove the old production deploy scripts from `package.json` and `.scripts/`. Also remove `utf-8-validate` if nothing needs it; the app does not import it. Check whether the `dev` scripts are still needed.
 - Remove the rule about those scripts from `CLAUDE.md`, and the reference to this file.
-- Remove the web hotel's address from Aiven's IP allowlist, if one is used. Raise Hyperdrive's connection limit from 5 to 10, which the old site's connections make room for.
+- Remove the web hotel's address from Aiven's IP allowlist, if one is used.
 - Before the web hotel account ends (about the end of July 2027), transfer the `bandyresultat.se` registration to another registrar. If the domain lapses, the site goes down whatever hosts it. The DNS stays at Cloudflare, so the name servers must remain the same.
 - Save anything worth keeping from the mailboxes, then close the web hotel. The unused A or CNAME records can then be replaced by Custom Domains.
 - Consider turning on Hyperdrive caching for public pages, with a second uncached binding for the dashboard.
