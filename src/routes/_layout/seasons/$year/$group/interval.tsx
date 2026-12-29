@@ -52,7 +52,7 @@ export const Route = createFileRoute(
 
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData.breadCrumb ?? 'Intervall',
+      match.loaderData?.breadCrumb ?? 'Intervall',
   },
   head: ({ loaderData }) => ({
     meta: [

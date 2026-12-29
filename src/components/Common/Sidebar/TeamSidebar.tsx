@@ -78,14 +78,17 @@ export function TeamSidebar() {
 }
 
 function SingleTeamSidebar() {
-  const data = singleTeamRoute.useLoaderData()
+  // There is no data if the team could not be loaded.
+  const data = singleTeamRoute.useMatch({
+    select: (match) => match.loaderData,
+  })
   const { open, isMobile, setOpenMobile } = useSidebar()
   const toggleOnMobile = () => {
     if (isMobile) {
       setOpenMobile(false)
     }
   }
-  if (data.status === 404 || !open) return null
+  if (!data || data.status === 404 || !open) return null
 
   return (
     <SidebarGroup>
