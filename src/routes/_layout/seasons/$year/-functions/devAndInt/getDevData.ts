@@ -8,7 +8,7 @@ import type { ReturnDevDataTableItem } from '@/lib/types/table'
 import { seasonIdCheck } from '@/lib/utils/utils'
 import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
-import { and, eq, getTableColumns, sql } from 'drizzle-orm'
+import { and, eq, getTableColumns, ne, sql } from 'drizzle-orm'
 import { getDevelopmentData } from './devDataFunctions'
 
 type DevDataReturn =
@@ -84,6 +84,8 @@ export const getDevData = createServerFn({ method: 'GET' })
               eq(seasons.women, women),
               eq(seasons.intYear, year),
               eq(series.group, group),
+              // Mix games belong to the series they are played between.
+              ne(series.group, 'mix'),
             ),
           )
           .then((res) => {
