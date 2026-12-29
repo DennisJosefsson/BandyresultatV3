@@ -24,8 +24,7 @@ export const Route = createFileRoute(
   component: RouteComponent,
 
   staticData: {
-    breadcrumb: (match) =>
-      match.loaderData.breadCrumb ?? 'Sviter',
+    breadcrumb: 'Sviter',
   },
   head: ({ loaderData }) => ({
     meta: [

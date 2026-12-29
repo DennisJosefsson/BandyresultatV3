@@ -32,7 +32,7 @@ export const Route = createFileRoute(
   component: RouteComponent,
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData.seasonYear ?? 'Säsong',
+      match.loaderData?.seasonYear ?? 'Säsong',
   },
   head: ({ loaderData }) => ({
     meta: [

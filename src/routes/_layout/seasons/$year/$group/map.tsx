@@ -36,11 +36,11 @@ export const Route = createFileRoute(
 
   staticData: {
     breadcrumb: (match) => {
-      if (match.loaderData.breadCrumb === undefined) {
+      if (match.loaderData?.breadCrumb === undefined) {
         return 'Karta'
       }
 
-      return match.loaderData.breadCrumb
+      return match.loaderData?.breadCrumb
     },
   },
   head: ({ loaderData }) => ({

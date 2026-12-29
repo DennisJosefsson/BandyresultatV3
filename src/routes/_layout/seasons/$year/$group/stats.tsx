@@ -37,7 +37,7 @@ export const Route = createFileRoute(
 
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData.breadCrumb ?? 'Statistik',
+      match.loaderData?.breadCrumb ?? 'Statistik',
   },
   head: ({ loaderData }) => ({
     meta: [

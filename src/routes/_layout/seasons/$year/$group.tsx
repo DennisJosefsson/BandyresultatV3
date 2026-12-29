@@ -22,7 +22,7 @@ export const Route = createFileRoute(
   },
   staticData: {
     breadcrumb: (match) => {
-      return match.loaderData.breadCrumb ?? 'Serie'
+      return match.loaderData?.breadCrumb ?? 'Serie'
     },
   },
   component: RouteComponent,

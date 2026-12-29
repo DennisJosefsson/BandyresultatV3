@@ -44,7 +44,7 @@ export const Route = createFileRoute(
   pendingComponent: () => <Loading page="singleTeam" />,
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData.breadCrumb ?? 'Lag',
+      match.loaderData?.breadCrumb ?? 'Lag',
   },
   head: ({ loaderData }) => ({
     meta: [

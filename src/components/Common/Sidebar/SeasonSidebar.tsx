@@ -27,7 +27,10 @@ export function SeasonSidebar() {
   const { lastSeason } = useGetFirstAndLastSeason()
   const params = useParams({ strict: false })
 
-  const data = route.useLoaderData()
+  // There is no data if the season could not be loaded.
+  const data = route.useMatch({
+    select: (match) => match.loaderData,
+  })
 
   const sidebarSections = useMatches().map(
     (m) => m.context.sidebarSection,
@@ -43,6 +46,16 @@ export function SeasonSidebar() {
     if (isMobile) {
       setOpenMobile(false)
     }
+  }
+
+  if (!data) {
+    return (
+      <DefaultSeasonSidebar
+        year={params.year ?? lastSeason}
+        women={women}
+        group={params.group ?? 'elitserien'}
+      />
+    )
   }
 
   if (data.status === 200) {
