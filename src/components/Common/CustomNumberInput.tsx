@@ -45,12 +45,18 @@ const CustomNumberInput = ({
   className,
   inputGroupClassName,
   error,
+  value,
   ...props
 }: CustomNumberInputProps) => {
+  // valueAsNumber is NaN while the field is empty or only has a minus sign.
+  // Passing NaN on makes React clear the input, which removes the minus sign.
+  const inputValue = Number.isNaN(value) ? '' : value
+
   return (
     <InputGroup className={cn('', inputGroupClassName)}>
       <InputGroupInput
         {...props}
+        value={inputValue}
         type="number"
         className={cn(
           'max-w-48 appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none items-center placeholder:truncate',
