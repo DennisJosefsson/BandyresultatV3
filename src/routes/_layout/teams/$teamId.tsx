@@ -1,7 +1,6 @@
 import { CustomCatchBoundary } from '@/components/ErrorComponents/CustomCatchBoundary'
 import Loading from '@/components/Loading/Loading'
 import { PageMessage } from '@/components/Common/PageMessage'
-import { useSidebar } from '@/components/base/ui/sidebar'
 import { zd } from '@/lib/utils/zod'
 import {
   Link,
@@ -86,7 +85,6 @@ export const Route = createFileRoute(
 })
 
 function SingleTeam() {
-  const { open, isMobile } = useSidebar()
   const data = Route.useLoaderData()
   const women = Route.useSearch({ select: (s) => s.women })
 
@@ -132,7 +130,7 @@ function SingleTeam() {
       <div className="@container/records mt-2 min-h-screen font-inter text-foreground">
         <div className="flex max-w-7xl flex-col gap-6">
           <TeamHeader />
-          {isMobile || !open ? <TeamMenu /> : null}
+          <TeamMenu />
           <Outlet />
         </div>
       </div>

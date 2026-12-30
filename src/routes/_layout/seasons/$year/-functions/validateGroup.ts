@@ -44,11 +44,12 @@ export const validateGroup = createServerFn({
         if (!seasonYear)
           throw new Error('Säsongen finns inte.')
 
-        const title = `Bandyresultat - ${group} - ${women === true ? 'Damer' : 'Herrar'} ${seasonYear!}`
+        const getTitle = (name: string) =>
+          `Bandyresultat - ${name} - ${women === true ? 'Damer' : 'Herrar'} ${seasonYear!}`
         const url = `https://bandyresultat.se/seasons/${year}/${group}?women=${women}`
         const description = `Serien ${group} ${seasonYear} ${women ? 'damer' : 'herrar'}`
         const meta = {
-          title,
+          title: getTitle('Serie'),
           url,
           description,
         }
@@ -88,7 +89,11 @@ export const validateGroup = createServerFn({
           breadCrumb: serie.serieName,
           serieName: serie.serieName,
           hasStatic: Boolean(serie.hasStatic),
-          meta,
+          meta: {
+            ...meta,
+            title: getTitle(serie.serieName),
+            description: `Serien ${serie.serieName} ${seasonYear} ${women ? 'damer' : 'herrar'}`,
+          },
         }
       } catch (error) {
         catchError(error)

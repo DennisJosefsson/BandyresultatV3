@@ -19,7 +19,7 @@ export const Route = createFileRoute(
   },
   staticData: { breadcrumb: 'Säsongsstatistik' },
   head: (ctx) => {
-    const title = `Bandyresultat - Säsongsstatistik ${ctx.match.context.seasonYear} ${ctx.match.search.women ? 'Damher' : 'Herrar'}`
+    const title = `Bandyresultat - Säsongsstatistik ${ctx.match.context.seasonYear} ${ctx.match.search.women ? 'Damer' : 'Herrar'}`
     const url = `https://www.bandyresultat.se${ctx.match.pathname}?women=${ctx.match.search.women}`
     return {
       meta: [
