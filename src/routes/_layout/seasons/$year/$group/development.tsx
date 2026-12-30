@@ -6,7 +6,7 @@ import {
   createFileRoute,
 } from '@tanstack/react-router'
 import DevelopmentData from '../-components/Development/DevelopmentData'
-import GroupListForErrorComponent from '../-components/GroupListForErrorComponent'
+import SeasonMessage from '../-components/SeasonMessage'
 import { getDevAndIntMeta } from '../-functions/devAndInt/getDevAndIntMeta'
 import { getDevData } from '../-functions/devAndInt/getDevData'
 
@@ -99,21 +99,7 @@ function RouteComponent() {
       {(data) => {
         if (!data) return null
         if (data.status === 404) {
-          return (
-            <div className="mt-4 flex flex-col justify-center text-sm">
-              <div className="mb-4 flex flex-row justify-center">
-                <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                  {data.message}
-                </span>
-              </div>
-
-              {data.message.includes(
-                'Välj en ny i listan',
-              ) ? (
-                <GroupListForErrorComponent />
-              ) : null}
-            </div>
-          )
+          return <SeasonMessage message={data.message} />
         }
         return (
           <CustomCatchBoundary id="development">

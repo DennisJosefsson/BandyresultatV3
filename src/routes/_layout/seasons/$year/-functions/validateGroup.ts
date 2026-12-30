@@ -19,6 +19,7 @@ type ValidateGroupReturn =
       status: 200
       breadCrumb: string
       serieName: string
+      hasStatic: boolean
       meta: Meta
     }
   | undefined
@@ -80,12 +81,13 @@ export const validateGroup = createServerFn({
             status: 404,
             breadCrumb: 'Serie',
             meta,
-            message: `Ingen ${women ? 'dam' : 'herr'}serie med detta namn ${seasonYear}. Välj en ny i listan. Groupvalidation`,
+            message: `Ingen ${women ? 'dam' : 'herr'}serie med detta namn ${seasonYear}. Välj en ny i listan.`,
           }
         return {
           status: 200,
           breadCrumb: serie.serieName,
           serieName: serie.serieName,
+          hasStatic: Boolean(serie.hasStatic),
           meta,
         }
       } catch (error) {

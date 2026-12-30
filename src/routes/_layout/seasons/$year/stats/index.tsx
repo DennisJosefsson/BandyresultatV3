@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import SeasonStats from '../-components/Stats/SeasonStats'
 import { getSeasonStats } from './-functions/getSeasonStats'
+import SeasonMessage from '../-components/SeasonMessage'
 
 export const Route = createFileRoute(
   '/_layout/seasons/$year/stats/',
@@ -61,13 +62,7 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const data = Route.useLoaderData()
   if (data.status === 404) {
-    return (
-      <div className="flex flex-row justify-center mt-4">
-        <span className="font-semibold">
-          {data.message}
-        </span>
-      </div>
-    )
+    return <SeasonMessage message={data.message} />
   }
 
   return (
