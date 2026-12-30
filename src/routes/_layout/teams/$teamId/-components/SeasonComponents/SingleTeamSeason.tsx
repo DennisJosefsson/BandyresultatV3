@@ -12,7 +12,7 @@ const SingleTeamSeason = () => {
   if (data.status === 404) return null
 
   return (
-    <div className="@container mt-2 flex flex-col gap-2 sm:mt-4">
+    <div className="@container/records mt-2 flex flex-col gap-2 sm:mt-4">
       <div className="flex flex-row items-center justify-center gap-10">
         <route.Link
           to="/teams/$teamId/seasons/$seasonId"

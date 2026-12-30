@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import GamesList from '../-components/Games/GamesList'
+import CupGames from '../-components/Games/CupGames'
 import { getCupGames } from '../-functions/getCupGames'
 
 export const Route = createFileRoute(
@@ -71,6 +71,9 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
+  const competitionName = Route.useParams({
+    select: (p) => p.competitionName,
+  })
   const data = Route.useLoaderData({
     select(match) {
       if (!match) {
@@ -92,18 +95,10 @@ function RouteComponent() {
   }
 
   return (
-    <div className="@container mx-1 flex flex-col gap-2 @sm:gap-4">
-      <div className="flex gap-4 @5xl:grid @5xl:grid-cols-2 mt-2 flex-col">
-        <GamesList
-          gamesArray={data.played}
-          title="Spelade"
-        />
-
-        <GamesList
-          gamesArray={data.unplayed}
-          title="Kommande"
-        />
-      </div>
-    </div>
+    <CupGames
+      competitionName={competitionName}
+      played={data.played}
+      unplayed={data.unplayed}
+    />
   )
 }
