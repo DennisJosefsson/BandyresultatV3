@@ -14,11 +14,11 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import {
   HeadContent,
-  Outlet,
   Scripts,
   createRootRouteWithContext,
   retainSearchParams,
 } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { z } from 'zod'
 import ClerkProvider from '../integrations/clerk/provider'
 import appCss from '../styles.css?url'
@@ -138,7 +138,27 @@ export const Route =
     shellComponent: RootDocument,
   })
 
-function RootDocument() {
+/** For when the loader fails, as this also surrounds the error page. */
+const defaultSettings = {
+  theme: 'system',
+  sortGames: 'unplayed',
+  sortPlayoffGames: 'unplayed',
+  sortPlayedGames: 'desc',
+  sortUnplayedGames: 'desc',
+} as const
+
+function useSettings() {
+  const settings:
+    | ReturnType<typeof Route.useLoaderData>
+    | undefined = Route.useLoaderData()
+  return settings ?? { ...defaultSettings, favTeams: [] }
+}
+
+function RootDocument({
+  children,
+}: {
+  children: ReactNode
+}) {
   const {
     favTeams,
     theme,
@@ -146,7 +166,7 @@ function RootDocument() {
     sortPlayoffGames,
     sortPlayedGames,
     sortUnplayedGames,
-  } = Route.useLoaderData()
+  } = useSettings()
 
   return (
     <html
@@ -168,7 +188,7 @@ function RootDocument() {
               sortUnplayedGames={sortUnplayedGames}
             >
               <TooltipProvider>
-                <Outlet />
+                {children}
               </TooltipProvider>
             </CookieProvider>
           </ThemeProvider>
