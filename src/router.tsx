@@ -23,11 +23,7 @@ export const getRouter = () => {
     routeTree,
     context: { ...rqContext, sidebarSection: undefined },
     defaultPreload: false,
-    scrollRestoration: (opts) => {
-      if (opts.location.pathname.includes('/search'))
-        return false
-      return true
-    },
+    scrollRestoration: true,
     scrollRestorationBehavior: 'smooth',
     defaultNotFoundComponent: DefaultNotFound,
     defaultErrorComponent: (errorProps) => (

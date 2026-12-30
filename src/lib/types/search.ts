@@ -88,6 +88,9 @@ export const clientSearchParams = zd.object({
   submit: zd.boolean().optional().catch(undefined),
 })
 
+/** What the visitor fills in, without what the page adds to the address. */
+export type SearchForm = Omit<zd.infer<typeof clientSearchParams>, 'submit' | 'level'>
+
 const searchParamsFields = clientSearchParams.keyof()
 
 export type SearchParamsFields = zd.infer<
