@@ -8,10 +8,8 @@ export const Route = createFileRoute('/_layout/login/')({
 
 function RouteComponent() {
   return (
-    <div className="flex flex-row items-center justify-center mt-20">
-      <div className="flex flex-col gap-4">
-        <SignIn oauthFlow="popup" />
-      </div>
+    <div className="mt-8 flex justify-center sm:mt-16">
+      <SignIn oauthFlow="popup" />
     </div>
   )
 }

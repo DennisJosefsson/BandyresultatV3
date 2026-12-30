@@ -16,7 +16,6 @@ import { Route as LayoutSearchRouteImport } from './routes/_layout/search'
 import { Route as LayoutSeasonsRouteImport } from './routes/_layout/seasons'
 import { Route as LayoutTeamsRouteImport } from './routes/_layout/teams'
 import { Route as LayoutAboutIndexRouteImport } from './routes/_layout/about/index'
-import { Route as LayoutAboutChangelogRouteImport } from './routes/_layout/about/changelog'
 import { Route as LayoutDashboardIndexRouteImport } from './routes/_layout/dashboard/index'
 import { Route as LayoutLoginIndexRouteImport } from './routes/_layout/login/index'
 import { Route as LayoutLogoutIndexRouteImport } from './routes/_layout/logout/index'
@@ -143,11 +142,6 @@ const LayoutTeamsRoute = LayoutTeamsRouteImport.update({
 const LayoutAboutIndexRoute = LayoutAboutIndexRouteImport.update({
   id: '/about/',
   path: '/about/',
-  getParentRoute: () => LayoutRoute,
-} as any)
-const LayoutAboutChangelogRoute = LayoutAboutChangelogRouteImport.update({
-  id: '/about/changelog',
-  path: '/about/changelog',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutDashboardIndexRoute = LayoutDashboardIndexRouteImport.update({
@@ -745,7 +739,6 @@ export interface FileRoutesByFullPath {
   '/search': typeof LayoutSearchRouteWithChildren
   '/seasons': typeof LayoutSeasonsRouteWithChildren
   '/teams': typeof LayoutTeamsRouteWithChildren
-  '/about/changelog': typeof LayoutAboutChangelogRoute
   '/maraton/records': typeof LayoutMaratonRecordsRouteWithChildren
   '/maraton/table': typeof LayoutMaratonTableRouteWithChildren
   '/search/help': typeof LayoutSearchHelpRoute
@@ -844,7 +837,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/teams': typeof LayoutTeamsRouteWithChildren
   '/': typeof LayoutIndexRoute
-  '/about/changelog': typeof LayoutAboutChangelogRoute
   '/maraton/records': typeof LayoutMaratonRecordsRouteWithChildren
   '/maraton/table': typeof LayoutMaratonTableRouteWithChildren
   '/search/help': typeof LayoutSearchHelpRoute
@@ -945,7 +937,6 @@ export interface FileRoutesById {
   '/_layout/seasons': typeof LayoutSeasonsRouteWithChildren
   '/_layout/teams': typeof LayoutTeamsRouteWithChildren
   '/_layout/': typeof LayoutIndexRoute
-  '/_layout/about/changelog': typeof LayoutAboutChangelogRoute
   '/_layout/maraton/records': typeof LayoutMaratonRecordsRouteWithChildren
   '/_layout/maraton/table': typeof LayoutMaratonTableRouteWithChildren
   '/_layout/search/help': typeof LayoutSearchHelpRoute
@@ -1049,7 +1040,6 @@ export interface FileRouteTypes {
     | '/search'
     | '/seasons'
     | '/teams'
-    | '/about/changelog'
     | '/maraton/records'
     | '/maraton/table'
     | '/search/help'
@@ -1148,7 +1138,6 @@ export interface FileRouteTypes {
   to:
     | '/teams'
     | '/'
-    | '/about/changelog'
     | '/maraton/records'
     | '/maraton/table'
     | '/search/help'
@@ -1248,7 +1237,6 @@ export interface FileRouteTypes {
     | '/_layout/seasons'
     | '/_layout/teams'
     | '/_layout/'
-    | '/_layout/about/changelog'
     | '/_layout/maraton/records'
     | '/_layout/maraton/table'
     | '/_layout/search/help'
@@ -1398,13 +1386,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about/'
       preLoaderRoute: typeof LayoutAboutIndexRouteImport
-      parentRoute: typeof LayoutRoute
-    }
-    '/_layout/about/changelog': {
-      id: '/_layout/about/changelog'
-      path: '/about/changelog'
-      fullPath: '/about/changelog'
-      preLoaderRoute: typeof LayoutAboutChangelogRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/dashboard/': {
@@ -2489,7 +2470,6 @@ interface LayoutRouteChildren {
   LayoutSeasonsRoute: typeof LayoutSeasonsRouteWithChildren
   LayoutTeamsRoute: typeof LayoutTeamsRouteWithChildren
   LayoutIndexRoute: typeof LayoutIndexRoute
-  LayoutAboutChangelogRoute: typeof LayoutAboutChangelogRoute
   LayoutMaratonRecordsRoute: typeof LayoutMaratonRecordsRouteWithChildren
   LayoutMaratonTableRoute: typeof LayoutMaratonTableRouteWithChildren
   LayoutAboutIndexRoute: typeof LayoutAboutIndexRoute
@@ -2505,7 +2485,6 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutSeasonsRoute: LayoutSeasonsRouteWithChildren,
   LayoutTeamsRoute: LayoutTeamsRouteWithChildren,
   LayoutIndexRoute: LayoutIndexRoute,
-  LayoutAboutChangelogRoute: LayoutAboutChangelogRoute,
   LayoutMaratonRecordsRoute: LayoutMaratonRecordsRouteWithChildren,
   LayoutMaratonTableRoute: LayoutMaratonTableRouteWithChildren,
   LayoutAboutIndexRoute: LayoutAboutIndexRoute,

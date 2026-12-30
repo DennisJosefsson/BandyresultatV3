@@ -1,7 +1,6 @@
-import Markdown from 'react-markdown'
-import { Link, createFileRoute } from '@tanstack/react-router'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/base/ui/card'
+import { createFileRoute } from '@tanstack/react-router'
 import about from '@/assets/markdown/about.md'
+import { TextPage } from '@/components/Common/TextPage'
 
 export const Route = createFileRoute('/_layout/about/')({
   beforeLoad: () => {
@@ -44,33 +43,5 @@ export const Route = createFileRoute('/_layout/about/')({
 })
 
 function About() {
-  return (
-    <div className="text-foreground w-full p-2">
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle>Om det här projektet</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col gap-2">
-            <p className="text-xs md:text-base">
-              OBS! Lista över förändringar på sidan finns{' '}
-              <Link
-                from="/about/"
-                to="/about/changelog"
-                search={(prev) => ({ women: prev.women })}
-                className="underline"
-              >
-                här
-              </Link>
-              .
-            </p>
-
-            <article className="prose prose-xs sm:prose-sm md:prose-base text-foreground dark:prose-invert">
-              <Markdown>{about}</Markdown>
-            </article>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  )
+  return <TextPage title="Om det här projektet" text={about} />
 }
