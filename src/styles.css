@@ -57,6 +57,7 @@ code {
   --foreground: oklch(0.13 0.028 261.692);
   --record: oklch(0.935 0.035 230);
   --record-foreground: oklch(0.27 0.06 250);
+  --pitch-line: oklch(0.63 0.2 25 / 45%);
   --stat-home: #2a78d6;
   --stat-draw: #98a2b3;
   --stat-away: #eb6834;
@@ -97,6 +98,7 @@ code {
   --sidebar-ring: oklch(0.551 0.027 264.364);
   --record: oklch(0.33 0.065 245);
   --record-foreground: oklch(0.96 0.02 230);
+  --pitch-line: oklch(0.7 0.17 25 / 45%);
   --stat-home: #3987e5;
   --stat-draw: #667085;
   --stat-away: #d95926;
@@ -145,6 +147,7 @@ code {
   --color-background: var(--background);
   --color-record: var(--record);
   --color-record-foreground: var(--record-foreground);
+  --color-pitch-line: var(--pitch-line);
   --color-stat-home: var(--stat-home);
   --color-stat-draw: var(--stat-draw);
   --color-stat-away: var(--stat-away);
