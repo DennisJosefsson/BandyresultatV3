@@ -1,19 +1,12 @@
+import type { ComponentProps } from 'react'
 import { CustomCatchBoundary } from '@/components/ErrorComponents/CustomCatchBoundary'
 import {
   Outlet,
   createFileRoute,
   useChildMatches,
 } from '@tanstack/react-router'
-import {
-  CalendarIcon,
-  ChartLineIcon,
-  ChevronsLeftRightEllipsisIcon,
-  FolderKanbanIcon,
-  ListIcon,
-  MapIcon,
-  TrophyIcon,
-} from 'lucide-react'
-import GroupListForErrorComponent from '../-components/GroupListForErrorComponent'
+import SeasonMessage from '../-components/SeasonMessage'
+import SerieStart from '../-components/StartPages/SerieStart'
 import { validateGroup } from '../-functions/validateGroup'
 
 export const Route = createFileRoute(
@@ -81,189 +74,25 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const data = Route.useLoaderData()
   if (data.status === 404) {
-    return (
-      <div className="mt-4 flex flex-col justify-center text-sm">
-        <div className="mb-4 flex flex-row justify-center">
-          <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-            {data.message}
-          </span>
-        </div>
-
-        {data.message.includes('Välj en ny i listan') ? (
-          <GroupListForErrorComponent />
-        ) : null}
-      </div>
-    )
+    return <SeasonMessage message={data.message} />
   }
   return (
     <CustomCatchBoundary id="groupIndexRoute">
-      <IndexRoute />
+      <IndexRoute
+        serieName={data.serieName}
+        hasStatic={data.hasStatic}
+      />
     </CustomCatchBoundary>
   )
 }
 
-function IndexRoute() {
+function IndexRoute(
+  serie: ComponentProps<typeof SerieStart>,
+) {
   const matches = useChildMatches()
 
   if (matches.length === 0) {
-    return (
-      <div>
-        <SectionMenu />
-      </div>
-    )
+    return <SerieStart {...serie} />
   }
   return <Outlet />
-}
-
-function SectionMenu() {
-  const women = Route.useSearch({ select: (s) => s.women })
-  const data = Route.useLoaderData()
-
-  if (data.status === 404) return null
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-row justify-center">
-        <h3 className="text-xs font-semibold sm:text-sm xl:text-base">
-          {data.serieName}
-        </h3>
-      </div>
-      <div className="flex flex-col gap-4 sm:gap-10 2xl:gap-12">
-        <div className="grid grid-cols-2 gap-2 sm:gap-8 lg:grid-cols-3 xl:gap-x-16 xl:gap-y-8 2xl:grid-cols-6">
-          <Route.Link
-            to="/seasons/$year/$group/games"
-            search={{ women }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <CalendarIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Matcher
-              </span>
-            </div>
-          </Route.Link>
-          <Route.Link
-            to="/seasons/$year/$group/tables/$table"
-            params={{ table: 'all' }}
-            search={{ women }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <ListIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Tabeller
-              </span>
-            </div>
-          </Route.Link>
-          <Route.Link
-            to="/seasons/$year/$group/development"
-            search={{ women, index: 0 }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <ChartLineIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Utveckling
-              </span>
-            </div>
-          </Route.Link>
-          <Route.Link
-            to="/seasons/$year/$group/interval"
-            search={{ women, start: 0 }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <ChevronsLeftRightEllipsisIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Intervall
-              </span>
-            </div>
-          </Route.Link>
-          <Route.Link
-            to="/seasons/$year/$group/stats"
-            search={{ women }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <FolderKanbanIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Statistik
-              </span>
-            </div>
-          </Route.Link>
-          <Route.Link
-            to="/seasons/$year/$group/map"
-            search={{ women }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <MapIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Karta
-              </span>
-            </div>
-          </Route.Link>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:gap-8 xl:grid-cols-4 xl:gap-16">
-          <Route.Link
-            to="/seasons/$year/playoff/table"
-            search={{ women }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <TrophyIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Slutspelsträd
-              </span>
-            </div>
-          </Route.Link>
-          <Route.Link
-            to="/seasons/$year/playoff/games"
-            search={{ women }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <CalendarIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Slutspelsmatcher
-              </span>
-            </div>
-          </Route.Link>
-          <Route.Link
-            to="/seasons/$year/playoff/stats"
-            search={{ women }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <FolderKanbanIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Slutspelsstatistik
-              </span>
-            </div>
-          </Route.Link>
-          <Route.Link
-            to="/seasons/$year/playoff/map"
-            search={{ women }}
-          >
-            <div className="flex w-full flex-row items-center justify-center gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm">
-              <span>
-                <MapIcon className="size-3 sm:size-4" />
-              </span>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                Slutspelskarta
-              </span>
-            </div>
-          </Route.Link>
-        </div>
-      </div>
-    </div>
-  )
 }

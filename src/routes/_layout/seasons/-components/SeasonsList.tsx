@@ -1,3 +1,4 @@
+import { PageMessage } from '@/components/Common/PageMessage'
 import SeasonListSkeleton from '@/components/Loading/Skeletons/SeasonListSkeleton'
 import {
   Await,
@@ -25,9 +26,7 @@ const SeasonsList = () => {
         if (!data) return null
         if (data.status === 404) {
           return (
-            <div className="mt-2 flex flex-row justify-center">
-              {data.message}
-            </div>
+            <PageMessage>{data.message}</PageMessage>
           )
         }
         return (

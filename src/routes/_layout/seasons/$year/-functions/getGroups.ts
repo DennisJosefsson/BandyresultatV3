@@ -82,7 +82,7 @@ export const getGroups = createServerFn({ method: 'GET' })
         if (year < 1930) {
           return {
             status: 204,
-            message: 'Inga seriematcher före 1931.',
+            message: 'Inga seriematcher före 1930.',
             breadCrumb,
             meta,
           }

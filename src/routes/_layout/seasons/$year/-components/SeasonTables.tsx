@@ -3,7 +3,7 @@ import SeasonTableSkeleton from '@/components/Loading/Skeletons/SeasonTableSkele
 import { SerieTable } from '@/components/Common/Tables/SerieTable'
 import { RecordPage } from '@/components/Common/Records/RecordLayout'
 import SeasonTableLinks from './Tables/SeasonTableLinks'
-import GroupListForErrorComponent from './GroupListForErrorComponent'
+import SeasonMessage from './SeasonMessage'
 
 const route = getRouteApi('/_layout/seasons/$year/$group/tables/$table')
 
@@ -16,17 +16,7 @@ const SeasonTables = () => {
       {(data) => {
         if (!data) return null
         if (data.status === 404) {
-          return (
-            <div className="mt-4 flex flex-col justify-center text-sm">
-              <div className="mb-4 flex flex-row justify-center">
-                <span className="text-[8px] font-semibold xs:text-[10px] sm:text-xs lg:text-sm">
-                  {data.message}
-                </span>
-              </div>
-
-              {data.message.includes('Välj en ny i listan') ? <GroupListForErrorComponent /> : null}
-            </div>
-          )
+          return <SeasonMessage message={data.message} />
         }
         const { serie } = data
         return (

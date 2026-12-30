@@ -7,6 +7,7 @@ import {
 import PlayoffTables from '../-components/Playoff/PlayoffTables'
 import { getPlayoffTable } from '../-functions/playoff/getPlayoffTable'
 import { getPlayoffTableMeta } from '../-functions/playoff/getPlayoffTableMeta'
+import SeasonMessage from '../-components/SeasonMessage'
 
 export const Route = createFileRoute(
   '/_layout/seasons/$year/playoff/table',
@@ -79,15 +80,7 @@ function RouteComponent() {
       {(data) => {
         if (!data) return null
         if (data.status === 404) {
-          return (
-            <div className="mt-4 flex flex-col justify-center text-sm">
-              <div className="mb-4 flex flex-row justify-center">
-                <span className="text-sm font-semibold">
-                  {data.message}
-                </span>
-              </div>
-            </div>
-          )
+          return <SeasonMessage message={data.message} />
         }
         return (
           <CustomCatchBoundary id="seasonPlayoff">

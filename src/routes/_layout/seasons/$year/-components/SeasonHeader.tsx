@@ -1,5 +1,5 @@
 import { Button } from '@/components/base/ui/button'
-import { Link, useParams } from '@tanstack/react-router'
+import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
 import { useGetFirstAndLastSeason } from '../-hooks/useGetFirstAndLastSeason'
 
@@ -11,8 +11,17 @@ const withoutInterval = <T extends object>(prev: T) => ({
 })
 
 const SeasonHeader = () => {
-  const { firstSeason, lastSeason } =
-    useGetFirstAndLastSeason()
+  const women = useSearch({
+    from: '__root__',
+    select: (search) => search.women,
+  })
+  const seasons = useGetFirstAndLastSeason()
+  const firstSeason = women
+    ? seasons.firstWomenSeason
+    : seasons.firstSeason
+  const lastSeason = women
+    ? seasons.lastWomenSeason
+    : seasons.lastSeason
 
   const year = useParams({
     from: '/_layout/seasons/$year',
