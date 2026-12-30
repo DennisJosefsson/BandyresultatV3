@@ -9,6 +9,7 @@ type PlayoffTreeProps = {
   finalGames: FinalAndBronze | null
   bronzeGames: FinalAndBronze | null
   playoffTree: Array<PlayoffTreeData> | null
+  isSharedTitle?: boolean
 }
 
 /**
@@ -35,7 +36,7 @@ const places = {
 }
 
 /** The final at the top, with the rounds that led to it below. */
-const PlayoffTree = ({ finalGames, bronzeGames, playoffTree }: PlayoffTreeProps) => {
+const PlayoffTree = ({ finalGames, bronzeGames, playoffTree, isSharedTitle }: PlayoffTreeProps) => {
   const rounds = getPlayoffRounds(playoffTree, finalGames)
 
   return (
@@ -48,7 +49,12 @@ const PlayoffTree = ({ finalGames, bronzeGames, playoffTree }: PlayoffTreeProps)
               '@md/records:col-span-2 @4xl/records:col-span-4 @4xl/records:col-start-3',
             )}
           >
-            <FinalCard title="Final" games={finalGames.games} isFinal />
+            <FinalCard
+              title="Final"
+              games={finalGames.games}
+              isFinal
+              isSharedTitle={isSharedTitle}
+            />
           </div>
         ) : null}
         {bronzeGames ? (

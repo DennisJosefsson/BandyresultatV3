@@ -8,6 +8,7 @@ type PlayoffTablesProps = {
   finalGames: FinalAndBronze | null
   bronzeGames: FinalAndBronze | null
   playoffTree: Array<TreeData> | null
+  isSharedTitle?: boolean
   playoffSeries: Array<PlayoffSeries> | null
 }
 

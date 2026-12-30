@@ -3,18 +3,19 @@ import { cn } from '@/lib/utils/utils'
 import { toGameListItem } from '@/components/Common/Records/gameListItem'
 import { Datum } from '@/components/Common/Date'
 import TeamRow from './TeamRow'
-import { getFinalWinnerId, getGoals } from '../../../-functions/playoff/getGroupScore'
+import { getFinalWinnerIds, getGoals } from '../../../-functions/playoff/getGroupScore'
 
 type FinalCardProps = {
   title: string
   games: Array<SeriesGamesV2>
   /** The bronze game is smaller and has no champion. */
   isFinal?: boolean
+  isSharedTitle?: boolean
 }
 
 /** Finals that ended in a draw were replayed, and show every game. */
-const FinalCard = ({ title, games, isFinal = false }: FinalCardProps) => {
-  const winnerId = getFinalWinnerId(games)
+const FinalCard = ({ title, games, isFinal = false, isSharedTitle = false }: FinalCardProps) => {
+  const winnerIds = getFinalWinnerIds(games, isSharedTitle)
 
   return (
     <article className="h-full divide-y border bg-card">
@@ -27,7 +28,10 @@ const FinalCard = ({ title, games, isFinal = false }: FinalCardProps) => {
       {games.map((game, index) => {
         const goals = getGoals(game)
         const isDecider = index === games.length - 1
-        const { note } = toGameListItem({ ...game, serieName: title })
+        const note =
+          isDecider && winnerIds.length === 2
+            ? 'Finalen spelades inte om, och båda lagen räknas som segrare.'
+            : toGameListItem({ ...game, serieName: title }).note
         const rows = [
           { team: game.home, teamId: game.homeTeamId, score: goals?.[0] ?? null },
           { team: game.away, teamId: game.awayTeamId, score: goals?.[1] ?? null },
@@ -49,7 +53,13 @@ const FinalCard = ({ title, games, isFinal = false }: FinalCardProps) => {
                 key={teamId}
                 team={{ ...team, teamId }}
                 score={score}
-                outcome={isDecider && winnerId ? (teamId === winnerId ? 'won' : 'lost') : undefined}
+                outcome={
+                  isDecider && winnerIds.length > 0
+                    ? winnerIds.includes(teamId)
+                      ? 'won'
+                      : 'lost'
+                    : undefined
+                }
                 isFinal={isFinal}
               />
             ))}
