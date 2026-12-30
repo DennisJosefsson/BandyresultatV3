@@ -3,6 +3,7 @@ import { StarIcon } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import type { TeamBaseWithLogo } from '@/lib/types/team'
 import { getSerieLabel } from '@/lib/utils/getSerieLabel'
+import { breakAfterSlash } from '@/lib/utils/breakAfterSlash'
 import TeamLogo from '@/components/Common/TeamLogo'
 import { Datum } from '@/components/Common/Date'
 
@@ -85,9 +86,6 @@ export function GameCard({
     </div>
   )
 }
-
-/** Lets a name such as Broberg/Söderhamn break there, and not in the middle of a word. */
-const breakAfterSlash = (name: string) => name.replace('/', '/\u200b')
 
 /** Earlier games between the teams, in place of a result. */
 function CompareLink({ game }: { game: GameItem }) {

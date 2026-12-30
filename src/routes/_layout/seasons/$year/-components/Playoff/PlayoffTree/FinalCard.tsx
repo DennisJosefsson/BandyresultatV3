@@ -1,103 +1,77 @@
-import { Datum } from '@/components/Common/Date'
-import TeamLogo from '@/components/Common/TeamLogo'
-import { useCookies } from '@/lib/contexts/cookieContext'
 import type { SeriesGamesV2 } from '@/lib/types/game'
-import { StarIcon } from 'lucide-react'
-import PlayoffCard from './PlayoffCard'
+import { cn } from '@/lib/utils/utils'
+import { toGameListItem } from '@/components/Common/Records/gameListItem'
+import { Datum } from '@/components/Common/Date'
+import TeamRow from './TeamRow'
+import { getFinalWinnerId, getGoals } from '../../../-functions/playoff/getGroupScore'
+
 type FinalCardProps = {
-  game: SeriesGamesV2
   title: string
+  games: Array<SeriesGamesV2>
+  /** The bronze game is smaller and has no champion. */
+  isFinal?: boolean
 }
 
-const FinalCard = ({ game, title }: FinalCardProps) => {
-  const { favTeams } = useCookies()
-  return (
-    <div className="grid w-auto min-w-[33%] grid-cols-1 justify-center @4xl:mx-auto">
-      <PlayoffCard group="final">
-        <PlayoffCard.Title>
-          <PlayoffCard.Group>{title}</PlayoffCard.Group>
-          <PlayoffCard.Result>
-            <Datum>{game.date}</Datum>
-          </PlayoffCard.Result>
-        </PlayoffCard.Title>
-        <PlayoffCard.Content>
-          <div className="flex flex-row justify-between text-xs @2xs/playoff:text-sm @2xl/playoff:text-xs @4xl/playoff:text-base px-1 mr-1.5 @4xl:mr-0">
-            <div className="flex flex-col gap-2 w-full">
-              <div className="flex flex-row justify-between items-center w-full">
-                <PlayoffCard.Team>
-                  <TeamLogo
-                    size={32}
-                    logoId={game.home.logo.logoId}
-                    hasDark={game.home.logo.hasDark}
-                    className="size-[1lh] object-scale-down"
-                    aria-label={game.home.casualName}
-                    title={game.home.casualName}
-                  />
-                  <span className="font-semibold">
-                    {game.home.name}
-                  </span>
-                  <StarIcon
-                    data-favteam={
-                      favTeams.includes(game.homeTeamId)
-                        ? true
-                        : false
-                    }
-                    className="size-2.5 @xs:size-3 data-[favteam=false]:hidden"
-                  />
-                </PlayoffCard.Team>
-                <div>
-                  <span className="font-semibold">
-                    {game.homeGoal}
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-row justify-between items-center w-full">
-                <PlayoffCard.Team>
-                  <TeamLogo
-                    size={32}
-                    logoId={game.away.logo.logoId}
-                    hasDark={game.away.logo.hasDark}
-                    className="size-[1lh] object-scale-down"
-                    aria-label={game.away.casualName}
-                    title={game.away.casualName}
-                  />
-                  <span className="font-semibold">
-                    {game.away.name}
-                  </span>
-                  <StarIcon
-                    data-favteam={
-                      favTeams.includes(game.awayTeamId)
-                        ? true
-                        : false
-                    }
-                    className="size-2.5 @xs:size-3 data-[favteam=false]:hidden"
-                  />
-                </PlayoffCard.Team>
-                <div>
-                  <span className="font-semibold">
-                    {game.awayGoal}
-                  </span>
-                </div>
-              </div>
+/** Finals that ended in a draw were replayed, and show every game. */
+const FinalCard = ({ title, games, isFinal = false }: FinalCardProps) => {
+  const winnerId = getFinalWinnerId(games)
 
-              {game.otResult ? (
-                <div>
-                  <span className="text-[10px] @2xl:text-xs">
-                    Matchen slutade {game.result} efter full
-                    tid och avgjordes{' '}
-                    {game.penalties
-                      ? 'på straffar'
-                      : 'under förlängningen'}
-                    .
-                  </span>
-                </div>
-              ) : null}
+  return (
+    <article className="h-full divide-y border bg-card">
+      {games.length === 0 ? (
+        <div className={cn('px-3 py-2.5', isFinal && '@xl/records:px-4')}>
+          <Title title={title} isFinal={isFinal} />
+          <p className="mt-1 text-xs font-normal text-muted-foreground">Inga matcher än</p>
+        </div>
+      ) : null}
+      {games.map((game, index) => {
+        const goals = getGoals(game)
+        const isDecider = index === games.length - 1
+        const { note } = toGameListItem({ ...game, serieName: title })
+        const rows = [
+          { team: game.home, teamId: game.homeTeamId, score: goals?.[0] ?? null },
+          { team: game.away, teamId: game.awayTeamId, score: goals?.[1] ?? null },
+        ]
+
+        return (
+          <div key={game.gameId} className="pb-1.5">
+            <div
+              className={cn(
+                'flex flex-wrap items-baseline justify-between gap-x-3 px-3 pt-2.5 pb-1.5',
+                isFinal && '@xl/records:px-4',
+              )}
+            >
+              <Title title={index === 0 ? title : 'Omspel'} isFinal={isFinal} />
+              <Datum className="text-xs font-normal text-muted-foreground">{game.date}</Datum>
             </div>
+            {rows.map(({ team, teamId, score }) => (
+              <TeamRow
+                key={teamId}
+                team={{ ...team, teamId }}
+                score={score}
+                outcome={isDecider && winnerId ? (teamId === winnerId ? 'won' : 'lost') : undefined}
+                isFinal={isFinal}
+              />
+            ))}
+            {note ? (
+              <p
+                className={cn(
+                  'px-3 py-1.5 text-xs font-normal text-muted-foreground',
+                  isFinal && '@xl/records:px-4',
+                )}
+              >
+                {note}
+              </p>
+            ) : null}
           </div>
-        </PlayoffCard.Content>
-      </PlayoffCard>
-    </div>
+        )
+      })}
+    </article>
   )
+}
+
+function Title({ title, isFinal }: { title: string; isFinal: boolean }) {
+  return <h3 className={cn('font-header text-sm font-semibold', isFinal && 'text-lg')}>{title}</h3>
 }
 
 export default FinalCard

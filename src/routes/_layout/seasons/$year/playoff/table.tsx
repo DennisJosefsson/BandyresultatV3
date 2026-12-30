@@ -4,7 +4,7 @@ import {
   Await,
   createFileRoute,
 } from '@tanstack/react-router'
-import SeasonPlayoffTables from '../-components/Playoff/SeasonPlayoffTables'
+import PlayoffTables from '../-components/Playoff/PlayoffTables'
 import { getPlayoffTable } from '../-functions/playoff/getPlayoffTable'
 import { getPlayoffTableMeta } from '../-functions/playoff/getPlayoffTableMeta'
 
@@ -82,7 +82,7 @@ function RouteComponent() {
           return (
             <div className="mt-4 flex flex-col justify-center text-sm">
               <div className="mb-4 flex flex-row justify-center">
-                <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
+                <span className="text-sm font-semibold">
                   {data.message}
                 </span>
               </div>
@@ -91,7 +91,13 @@ function RouteComponent() {
         }
         return (
           <CustomCatchBoundary id="seasonPlayoff">
-            <SeasonPlayoffTables {...data} />
+            <PlayoffTables
+              title="Slutspel"
+              finalGames={data.finalGames}
+              bronzeGames={data.bronzeGames}
+              playoffTree={data.playoffTree}
+              playoffSeries={data.playoffSeries}
+            />
           </CustomCatchBoundary>
         )
       }}
