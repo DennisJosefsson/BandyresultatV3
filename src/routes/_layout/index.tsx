@@ -1,13 +1,12 @@
-import { GameCards } from '@/components/Common/Games/GameCards'
+import { createFileRoute } from '@tanstack/react-router'
+import { useCookies } from '@/lib/contexts/cookieContext'
 import { toGameListItem } from '@/components/Common/Records/gameListItem'
-import LandingCard from '@/components/Common/Landing/LandingCard'
-import type { LinkProps } from '@tanstack/react-router'
-import {
-  Link,
-  createFileRoute,
-} from '@tanstack/react-router'
-import { getIndexGames } from './-functions/getIndexGames'
+import { SerieLinks } from '@/components/Common/Landing/SerieLinks'
+import { PitchLines } from '@/components/Common/Landing/PitchLines'
+import { MatchDay } from '@/components/Common/Landing/MatchDay'
 import { useGetFirstAndLastSeason } from './seasons/$year/-hooks/useGetFirstAndLastSeason'
+import { getMatchDays } from './-functions/getMatchDays'
+import { getIndexGames } from './-functions/getIndexGames'
 
 export const Route = createFileRoute('/_layout/')({
   loader: async () => {
@@ -23,141 +22,35 @@ export const Route = createFileRoute('/_layout/')({
 
 function App() {
   return (
-    <div className="@container font-inter flex flex-col gap-2">
-      <div className="mt-10 flex flex-col mx-1 @xs:mx-2 @3xl:mx-4 @7xl:mx-10">
-        <div className="mb-3 md:mb-6">
-          <h1 className="text-primary xs:text-base pl-2 text-sm font-bold sm:text-2xl xl:text-4xl">
-            Ett stycke bandyhistoria
-          </h1>
-        </div>
-        <div className="w-fit p-2 md:w-125 xl:w-full">
-          <h2 className="xs:max-w-fit text-primary xs:text-sm mb-4 max-w-40 text-[10px] font-bold sm:text-base xl:text-2xl">
-            Samlade resultat från de högsta serierna - 1907
-            och framåt
-          </h2>
-        </div>
+    <div className="@container/records">
+      <div className="flex max-w-7xl flex-col gap-8 pb-10 @3xl/records:gap-10">
+        <Hero />
+        <IndexGames />
       </div>
-      <IndexPageLinks />
-      <IndexGames />
     </div>
   )
 }
 
-function IndexPageLinks() {
+function Hero() {
   const { lastSeason } = useGetFirstAndLastSeason()
 
-  const mensLinks: Array<
-    LinkProps & { key: string; linkName: string }
-  > = [
-    {
-      to: '/seasons/$year/$group/games',
-      params: { group: 'elitserien', year: lastSeason },
-      search: { women: false },
-      key: 'mensGames',
-      linkName: 'Matcher',
-    },
-    {
-      to: '/seasons/$year/$group/tables/$table',
-      params: {
-        table: 'all',
-        group: 'elitserien',
-        year: lastSeason,
-      },
-      search: { women: false },
-      key: 'mensTable',
-      linkName: 'Tabell',
-    },
-    {
-      to: '/seasons/$year/playoff/table',
-      params: { year: lastSeason },
-      search: { women: false },
-      key: 'mensPlayoff',
-      linkName: 'Slutspel',
-    },
-  ]
-  const womensLinks: Array<
-    LinkProps & { key: string; linkName: string }
-  > = [
-    {
-      to: '/seasons/$year/$group/games',
-      params: { group: 'elitserien', year: lastSeason },
-      search: { women: true },
-      key: 'womensGames',
-      linkName: 'Matcher',
-    },
-    {
-      to: '/seasons/$year/$group/tables/$table',
-      params: {
-        table: 'all',
-        group: 'elitserien',
-        year: lastSeason,
-      },
-      search: { women: true },
-      key: 'womensTable',
-      linkName: 'Tabell',
-    },
-    {
-      to: '/seasons/$year/playoff/table',
-      params: { year: lastSeason },
-      search: { women: true },
-      key: 'womensPlayoff',
-      linkName: 'Slutspel',
-    },
-  ]
-
   return (
-    <div className="@container">
-      <div className="mx-1 @xs:mx-2 @3xl:mx-4 @7xl:mx-10 grid grid-cols-1 gap-y-4 @5xl:grid-cols-2 @5xl:gap-x-20">
-        <LandingCard>
-          <LandingCard.Gender>
-            Elitserien Herrar
-          </LandingCard.Gender>
-          <LandingCard.Content>
-            {mensLinks.map((link) => {
-              return (
-                <div
-                  key={link.key}
-                  className="flex flex-row justify-center"
-                >
-                  <Link
-                    to={link.to}
-                    params={link.params}
-                    search={link.search}
-                  >
-                    <span className="xs:text-xs text-[10px] font-semibold md:text-sm">
-                      {link.linkName}
-                    </span>
-                  </Link>
-                </div>
-              )
-            })}
-          </LandingCard.Content>
-        </LandingCard>
-        <LandingCard>
-          <LandingCard.Gender>
-            Elitserien Damer
-          </LandingCard.Gender>
-          <LandingCard.Content>
-            {womensLinks.map((link) => {
-              return (
-                <div
-                  key={link.key}
-                  className="flex flex-row justify-center"
-                >
-                  <Link
-                    to={link.to}
-                    params={link.params}
-                    search={link.search}
-                  >
-                    <span className="xs:text-xs text-[10px] font-semibold md:text-sm">
-                      {link.linkName}
-                    </span>
-                  </Link>
-                </div>
-              )
-            })}
-          </LandingCard.Content>
-        </LandingCard>
+    <div className="relative overflow-hidden bg-record text-record-foreground">
+      {/* Narrow screens are inside the penalty area, so that it curves around the text. */}
+      <PitchLines className="absolute top-1/2 -left-[13.5%] w-[615%] max-w-none -translate-y-1/2 text-pitch-line @max-[19rem]/records:opacity-45 @3xl/records:left-[62%] @3xl/records:h-[170%] @3xl/records:w-auto @5xl/records:left-1/2" />
+      <div className="relative flex flex-col gap-8 px-4 py-8 @3xl/records:gap-12 @3xl/records:px-10 @3xl/records:py-14">
+        <div>
+          <h1 className="max-w-[12ch] font-header text-3xl font-semibold tracking-tight text-balance @xl/records:text-5xl @5xl/records:text-6xl">
+            Ett stycke bandyhistoria
+          </h1>
+          <p className="mt-4 max-w-[34ch] text-sm font-medium @xl/records:text-base">
+            Samlade resultat från de högsta serierna, från 1907 och framåt.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-x-8 gap-y-5">
+          <SerieLinks title="Elitserien herrar" year={lastSeason} women={false} />
+          <SerieLinks title="Elitserien damer" year={lastSeason} women />
+        </div>
       </div>
     </div>
   )
@@ -165,26 +58,29 @@ function IndexPageLinks() {
 
 function IndexGames() {
   const data = Route.useLoaderData()
+  const { favTeams } = useCookies()
   if (data.status === 404) return null
-  return (
-    <div className="@container flex flex-col gap-4 mt-2 @5xl:mt-6">
-      <div className="flex flex-row justify-center">
-        <span className="text-sm font-semibold">
-          Kommande matcher
-        </span>
-      </div>
-      <div className="mx-1 @xs:mx-2 @3xl:mx-4 @7xl:mx-10">
-        <div className="@container/records">
-          <GameCards
-            games={data.games.map((game) =>
-              toGameListItem({
-                ...game,
-                serieName: `${game.group.includes('cup-') ? game.competition.competitionName + ' ' : ''}${game.serie.serieName} ${game.women ? 'Damer' : 'Herrar'}`,
-              }),
-            )}
-          />
-        </div>
-      </div>
-    </div>
-  )
+
+  const toItem = (game: (typeof data.games)[number]) =>
+    toGameListItem({
+      ...game,
+      serieName: `${game.group.includes('cup-') ? game.competition.competitionName + ' ' : ''}${game.serie.serieName} ${game.women ? 'Damer' : 'Herrar'}`,
+    })
+
+  return getMatchDays(data.games, favTeams).map(({ date, main, other }) => (
+    <MatchDay
+      key={date}
+      label={getDayLabel(date, data.today)}
+      date={date}
+      main={main.map(toItem)}
+      other={other.map(toItem)}
+    />
+  ))
+}
+
+const getDayLabel = (date: string, today: string) => {
+  const days = (Date.parse(date) - Date.parse(today)) / (24 * 60 * 60 * 1000)
+  if (days === 0) return 'I dag'
+  if (days === 1) return 'I morgon'
+  return null
 }

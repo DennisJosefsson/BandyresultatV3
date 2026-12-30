@@ -30,18 +30,28 @@ const awayTeamName = alias(teamnames, 'away_teamname')
 const homeTeamLogo = alias(teamlogos, 'home_teamlogo')
 const awayTeamLogo = alias(teamlogos, 'away_teamlogo')
 
+// The database runs on UTC, where the day changes an hour or two late.
+const today = sql`(now() AT TIME ZONE 'Europe/Stockholm')::date`
+
+const nextMatchDay = sql`(SELECT min(next.date) FROM ${games} AS next WHERE next.date >= ${today})`
+
 type ReturnType =
   | {
       status: 200
+      /** The date in Sweden. */
+      today: string
       games: Array<
         Omit<Game, 'season'> & {
           serie: { serieName: string }
-        } & { competition: { competitionName: string } }
+        } & { competition: { competitionName: string } } & {
+          level: number
+        }
       >
     }
   | { status: 404; message: string }
   | undefined
 
+/** The games of today and tomorrow, or of the next match day if there are none. */
 export const getIndexGames = createServerFn({
   method: 'GET',
 })
@@ -51,6 +61,8 @@ export const getIndexGames = createServerFn({
       const gameArray = await db
         .select({
           ...getTableColumns(games),
+          today: sql<string>`${today}::text`,
+          level: series.level as unknown as SQL<number>,
           group: series.group as unknown as SQL<string>,
           category:
             series.category as unknown as SQL<string>,
@@ -113,18 +125,28 @@ export const getIndexGames = createServerFn({
         .where(
           between(
             games.date,
-            sql`current_date`,
-            sql`current_date + 3`,
+            today,
+            sql`greatest(${today} + 1, ${nextMatchDay})`,
           ),
         )
-        .orderBy(asc(games.date), asc(series.level))
+        .orderBy(
+          asc(games.date),
+          asc(series.level),
+          asc(games.women),
+          asc(series.serieId),
+          asc(games.gameId),
+        )
 
       if (gameArray.length === 0) {
         throw new Error404({
           message: 'Inga matcher under perioden',
         })
       }
-      return { status: 200, games: gameArray }
+      return {
+        status: 200,
+        today: gameArray[0].today,
+        games: gameArray,
+      }
     } catch (error) {
       if (error instanceof Error404) {
         return { status: 404, message: error.message }
