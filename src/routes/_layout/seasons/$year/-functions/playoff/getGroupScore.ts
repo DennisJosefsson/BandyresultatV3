@@ -34,10 +34,19 @@ export const getTotalGoals = ({ games, groupArray }: PlayoffGroup): string | nul
     .join('-')
 }
 
-/** The winner of a final, which is replayed until it has one. */
-export const getFinalWinnerId = (games: Array<SeriesGamesV2>): number | null => {
+/**
+ * The winner of a final, which is replayed until it has one. The exception is
+ * a shared title, where both teams of a drawn final were given the win.
+ */
+export const getFinalWinnerIds = (
+  games: Array<SeriesGamesV2>,
+  isSharedTitle = false,
+): Array<number> => {
   const lastGame = games.at(-1)
   const goals = lastGame ? getGoals(lastGame) : null
-  if (!lastGame || !goals || goals[0] === goals[1]) return null
-  return goals[0] > goals[1] ? lastGame.homeTeamId : lastGame.awayTeamId
+  if (!lastGame || !goals) return []
+  if (goals[0] === goals[1]) {
+    return isSharedTitle ? [lastGame.homeTeamId, lastGame.awayTeamId] : []
+  }
+  return [goals[0] > goals[1] ? lastGame.homeTeamId : lastGame.awayTeamId]
 }

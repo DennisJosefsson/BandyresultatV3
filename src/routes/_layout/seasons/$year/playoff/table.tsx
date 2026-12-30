@@ -96,6 +96,7 @@ function RouteComponent() {
               finalGames={data.finalGames}
               bronzeGames={data.bronzeGames}
               playoffTree={data.playoffTree}
+              isSharedTitle={data.isSharedTitle}
               playoffSeries={data.playoffSeries}
             />
           </CustomCatchBoundary>

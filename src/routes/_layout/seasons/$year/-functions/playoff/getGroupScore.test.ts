@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { PlayoffGroup } from '@/lib/types/table'
 import type { SeriesGamesV2 } from '@/lib/types/game'
-import { getFinalWinnerId, getGroupScore, getTotalGoals } from './getGroupScore'
+import { getFinalWinnerIds, getGroupScore, getTotalGoals } from './getGroupScore'
 
 const game = (
   home: number,
@@ -65,12 +65,16 @@ test('does not add up goals when wins decide or games remain', () => {
 })
 
 test('takes the winner of a final from the last game', () => {
-  expect(getFinalWinnerId([game(1, 2, '2-2'), game(1, 2, '0-3')])).toBe(2)
-  expect(getFinalWinnerId([game(1, 2, '3-3', '4-3')])).toBe(1)
+  expect(getFinalWinnerIds([game(1, 2, '2-2'), game(1, 2, '0-3')])).toEqual([2])
+  expect(getFinalWinnerIds([game(1, 2, '3-3', '4-3')])).toEqual([1])
 })
 
 test('has no winner of a final that is drawn or not played', () => {
-  expect(getFinalWinnerId([game(1, 2, '2-2')])).toBeNull()
-  expect(getFinalWinnerId([game(1, 2, '2-2'), game(1, 2, null)])).toBeNull()
-  expect(getFinalWinnerId([])).toBeNull()
+  expect(getFinalWinnerIds([game(1, 2, '2-2')])).toEqual([])
+  expect(getFinalWinnerIds([game(1, 2, '2-2'), game(1, 2, null)])).toEqual([])
+  expect(getFinalWinnerIds([])).toEqual([])
+})
+
+test('has two winners when the title was shared', () => {
+  expect(getFinalWinnerIds([game(1, 2, '1-1')], true)).toEqual([1, 2])
 })
