@@ -1,99 +1,60 @@
-import type { CheckedState } from '@/components/base/ui/checkbox'
-import type { MapRef } from '@/components/base/ui/map'
-import CheckboxBadge from '@/components/Common/CheckboxBadge'
-import type { LngLatLike } from 'maplibre-gl'
-import type {
-  Dispatch,
-  RefObject,
-  SetStateAction,
-} from 'react'
+import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils/utils'
+import { segmentActive } from '@/components/Common/Tables/segmentStyles'
 
-type County = {
-  county: string
+type CountyListProps = {
+  counties: Array<{ county: string; count: number }>
+  /** All teams are shown when no county is chosen. */
+  chosen: Array<string>
+  onChange: (counties: Array<string>) => void
 }
 
-type CountyArray = {
-  county: string
-  center: LngLatLike
-}
-
-type CountyListProp = {
-  countyArray: Array<CountyArray>
-  counties: Array<County>
-  setCounties: Dispatch<SetStateAction<Array<County>>>
-  mapRef: RefObject<MapRef | null>
-}
-
-const CountyList = ({
-  countyArray,
-  counties,
-  setCounties,
-  mapRef,
-}: CountyListProp) => {
-  if (!mapRef) return null
-  const onCheckedChange = (
-    checked: CheckedState,
-    county: County,
-  ) => {
-    if (checked) {
-      setCounties((prev) => [...prev, county])
-    } else {
-      setCounties((prev) =>
-        prev.filter(
-          (name) => name.county !== county.county,
-        ),
-      )
-    }
-  }
-
-  const onCheckedAllChange = (checked: CheckedState) => {
-    if (checked) {
-      setCounties(
-        countyArray.map((item) => {
-          return { county: item.county }
-        }),
-      )
-    } else {
-      setCounties([])
-    }
-  }
-
-  const isChecked = (county: string) => {
-    const countyObject = counties.find(
-      (item) => item.county === county,
-    )
-
-    if (!countyObject) return false
-    return true
-  }
-
+const CountyList = ({ counties, chosen, onChange }: CountyListProps) => {
   return (
-    <div className="grid w-full grid-cols-2 gap-4">
-      <CheckboxBadge
-        name="all"
-        title="Alla"
-        checked={counties.length === countyArray.length}
-        onCheckedChange={onCheckedAllChange}
-        orientation="horizontal"
-        className="xl:max-w-60"
-      />
+    <section>
+      <h2 className="mb-3 font-header text-lg font-semibold">Län</h2>
+      <div className="flex flex-wrap gap-2">
+        <CountyButton isChosen={chosen.length === 0} onClick={() => onChange([])}>
+          Alla
+        </CountyButton>
+        {counties.map(({ county, count }) => {
+          const isChosen = chosen.includes(county)
+          return (
+            <CountyButton
+              key={county}
+              isChosen={isChosen}
+              onClick={() =>
+                onChange(isChosen ? chosen.filter((name) => name !== county) : [...chosen, county])
+              }
+            >
+              {county} <span className="font-normal tabular-nums">{count}</span>
+            </CountyButton>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
 
-      {countyArray.map((county) => {
-        return (
-          <CheckboxBadge
-            key={county.county}
-            title={county.county}
-            name={county.county}
-            checked={isChecked(county.county)}
-            onCheckedChange={(checked) =>
-              onCheckedChange(checked, county)
-            }
-            orientation="horizontal"
-            className="xl:max-w-60"
-          />
-        )
-      })}
-    </div>
+type CountyButtonProps = {
+  isChosen: boolean
+  onClick: () => void
+  children: ReactNode
+}
+
+function CountyButton({ isChosen, onClick, children }: CountyButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={isChosen}
+      onClick={onClick}
+      className={cn(
+        'border bg-card px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        isChosen ? segmentActive : 'hover:bg-muted',
+      )}
+    >
+      {children}
+    </button>
   )
 }
 

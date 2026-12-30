@@ -1,3 +1,5 @@
+import { PageMessage } from '@/components/Common/PageMessage'
+import { RecordPage } from '@/components/Common/Records/RecordLayout'
 import { CustomCatchBoundary } from '@/components/ErrorComponents/CustomCatchBoundary'
 import type { NotFoundRouteProps } from '@tanstack/react-router'
 import { createFileRoute } from '@tanstack/react-router'
@@ -63,19 +65,19 @@ export const Route = createFileRoute('/_layout/seasons/')({
 
 function Seasons() {
   return (
-    <div className="font-inter text-foreground mx-auto mb-2 min-h-screen w-full px-1">
-      <div>
-        <CustomCatchBoundary id="Säsongslista">
-          <SeasonsPagination />
-          <div className="self-center">
-            <SeasonsList />
-          </div>
-          <div className="sm:hidden">
+    <CustomCatchBoundary id="Säsongslista">
+      <div className="@container/records mt-2">
+        <RecordPage title="Säsonger">
+          <div className="flex flex-col gap-4">
             <SeasonsPagination />
+            <SeasonsList />
+            <div className="sm:hidden">
+              <SeasonsPagination />
+            </div>
           </div>
-        </CustomCatchBoundary>
+        </RecordPage>
       </div>
-    </div>
+    </CustomCatchBoundary>
   )
 }
 
@@ -84,18 +86,14 @@ function NotFound({
 }: {
   props: NotFoundRouteProps
 }) {
-  const errorString =
-    props.data && typeof props.data === 'string'
-      ? props.data
-      : 'Du blev omdirigerad hit för att föregående länk inte finns.'
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-row justify-center">
-        <span className="text-xs sm:text-sm font-semibold">
-          {errorString}
-        </span>
-      </div>
+    <>
+      <PageMessage>
+        {typeof props.data === 'string'
+          ? props.data
+          : 'Du blev omdirigerad hit för att föregående länk inte finns.'}
+      </PageMessage>
       <Seasons />
-    </div>
+    </>
   )
 }

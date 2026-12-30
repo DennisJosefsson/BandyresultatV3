@@ -1,407 +1,74 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Link,
-  useLoaderData,
-  useSearch,
-} from '@tanstack/react-router'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  EllipsisIcon,
-} from 'lucide-react'
+import type { ReactNode } from 'react'
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { getRouteApi } from '@tanstack/react-router'
+import { cn } from '@/lib/utils/utils'
+import { segmentActive } from '@/components/Common/Tables/segmentStyles'
+import { getPageNumbers } from '../-functions/getPageNumbers'
 
-const Ellips = () => {
+const route = getRouteApi('/_layout/seasons/')
+
+const item =
+  'flex h-9 min-w-0 flex-1 items-center justify-center text-sm font-medium tabular-nums text-muted-foreground @md/records:min-w-9 @md/records:flex-none @md/records:px-2'
+
+const SeasonsPagination = () => {
+  const count = route.useLoaderData({ select: (data) => data.count.count })
+  const lastPage = Math.max(1, Math.ceil(count / 12))
+  const currentPage = route.useSearch({ select: (s) => s.page }) ?? 1
+  // The number in the address can be too high. No page is then marked.
+  const page = Math.min(currentPage, lastPage)
+
   return (
-    <span
-      aria-hidden
-      className="flex h-9 w-9 items-center justify-center"
-    >
-      <EllipsisIcon className="h-4 w-4" />
-      <span className="sr-only">Fler sidor</span>
-    </span>
+    <nav aria-label="Sidor" className="flex w-full divide-x border bg-card @md/records:w-fit">
+      <PageLink page={page - 1} disabled={page === 1} label="Föregående sida">
+        <ChevronLeftIcon aria-hidden="true" className="size-4" />
+      </PageLink>
+      {getPageNumbers(page, lastPage).map((number, index) =>
+        number === null ? (
+          <span key={`gap-${index}`} aria-hidden="true" className={item}>
+            …
+          </span>
+        ) : (
+          <PageLink
+            key={number}
+            page={number}
+            isCurrent={number === currentPage}
+            label={`Sida ${number}`}
+          >
+            {number}
+          </PageLink>
+        ),
+      )}
+      <PageLink page={page + 1} disabled={page === lastPage} label="Nästa sida">
+        <ChevronRightIcon aria-hidden="true" className="size-4" />
+      </PageLink>
+    </nav>
   )
 }
 
-const MiddleButtons = ({
-  page = 1,
-  maxPage,
-}: {
-  page: number | undefined
-  maxPage: number
-}) => {
-  if (page < 4) {
-    return (
-      <>
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({ ...prev, page: 2 })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label="Sida 2"
-            >
-              2
-            </Button>
-          )}
-        </Link>
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({ ...prev, page: 3 })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label="Sida 3"
-            >
-              3
-            </Button>
-          )}
-        </Link>
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({ ...prev, page: 4 })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label="Sida 4"
-            >
-              4
-            </Button>
-          )}
-        </Link>
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({ ...prev, page: 5 })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label="Sida 5"
-            >
-              5
-            </Button>
-          )}
-        </Link>
-        <Ellips />
-      </>
-    )
-  } else if (page > maxPage - 3) {
-    return (
-      <>
-        <Ellips />
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({
-            ...prev,
-            page: maxPage - 4,
-          })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label={`Sida ${maxPage - 4}`}
-            >
-              {maxPage - 4}
-            </Button>
-          )}
-        </Link>
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({
-            ...prev,
-            page: maxPage - 3,
-          })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label={`Sida ${maxPage - 3}`}
-            >
-              {maxPage - 3}
-            </Button>
-          )}
-        </Link>
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({
-            ...prev,
-            page: maxPage - 2,
-          })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label={`Sida ${maxPage - 2}`}
-            >
-              {maxPage - 2}
-            </Button>
-          )}
-        </Link>
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({
-            ...prev,
-            page: maxPage - 1,
-          })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label={`Sida ${maxPage - 1}`}
-            >
-              {maxPage - 1}
-            </Button>
-          )}
-        </Link>
-      </>
-    )
-  } else {
-    return (
-      <>
-        <Ellips />
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({ ...prev, page: page - 1 })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label={`Sida ${page - 1}`}
-            >
-              {page - 1}
-            </Button>
-          )}
-        </Link>
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({ ...prev, page: page })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label={`Sida ${page}`}
-            >
-              {page}
-            </Button>
-          )}
-        </Link>
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({ ...prev, page: page + 1 })}
-        >
-          {({ isActive }) => (
-            <Button
-              className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-              variant={isActive ? 'outline' : 'ghost'}
-              aria-label={`Sida ${page + 1}`}
-            >
-              {page + 1}
-            </Button>
-          )}
-        </Link>
-        <Ellips />
-      </>
-    )
-  }
+type PageLinkProps = {
+  page: number
+  label: string
+  isCurrent?: boolean
+  disabled?: boolean
+  children: ReactNode
 }
 
-const SeasonsPagination = () => {
-  const count = useLoaderData({
-    from: '/_layout/seasons/',
-    select: (data) => data.count?.count,
-  })
-  const page = useSearch({
-    from: '/_layout/seasons/',
-    select: (s) => s.page,
-  })
-
-  if (!count) return null
-  const maxPage = Math.ceil(count / 12)
-
-  if (maxPage < 6) {
-    const array = Array.from(
-      { length: maxPage },
-      (_, index) => index + 1,
-    )
-
-    return (
-      <div className="flex w-full flex-row items-center justify-center gap-1">
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({
-            ...prev,
-            page: prev.page && prev.page - 1,
-          })}
-          disabled={page === 1 ? true : false}
-        >
-          <Button
-            variant="ghost"
-            disabled={page === 1 ? true : false}
-            aria-label="Gå till föregående sida"
-            aria-disabled={page === 1 ? true : false}
-          >
-            <div className="inline-flex items-center gap-1 pl-2.5">
-              <ChevronLeftIcon className="h-4 w-4" />
-              <span className="hidden sm:block">
-                Föregående
-              </span>
-            </div>
-          </Button>
-        </Link>
-        {array.map((pageNumber) => {
-          return (
-            <Link
-              key={`page-${pageNumber}`}
-              from="/seasons"
-              to="/seasons"
-              search={(prev) => ({
-                ...prev,
-                page: pageNumber,
-              })}
-            >
-              {({ isActive }) => (
-                <Button
-                  className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-                  variant={isActive ? 'outline' : 'ghost'}
-                  aria-label={`Sida ${pageNumber}`}
-                >
-                  {pageNumber}
-                </Button>
-              )}
-            </Link>
-          )
-        })}
-
-        <Link
-          from="/seasons"
-          to="/seasons"
-          search={(prev) => ({
-            ...prev,
-            page: prev.page && prev.page + 1,
-          })}
-          disabled={page === maxPage ? true : false}
-        >
-          <Button
-            variant="ghost"
-            disabled={page === maxPage ? true : false}
-            aria-label="Gå till nästa sida"
-            aria-disabled={page === maxPage ? true : false}
-          >
-            <div className="inline-flex items-center gap-1 pr-2.5">
-              <span className="hidden sm:block">Nästa</span>
-              <ChevronRightIcon className="h-4 w-4" />
-            </div>
-          </Button>
-        </Link>
-      </div>
-    )
-  }
-
+function PageLink({ page, label, isCurrent = false, disabled = false, children }: PageLinkProps) {
   return (
-    <div className="flex w-full flex-row items-center justify-center gap-1">
-      <Link
-        from="/seasons"
-        to="/seasons"
-        search={(prev) => ({
-          ...prev,
-          page: prev.page && prev.page - 1,
-        })}
-        disabled={page === 1 ? true : false}
-      >
-        <Button
-          variant="ghost"
-          disabled={page === 1 ? true : false}
-          aria-label="Gå till föregående sida"
-          aria-disabled={page === 1 ? true : false}
-        >
-          <div className="inline-flex items-center gap-1 pl-2.5">
-            <ChevronLeftIcon className="h-4 w-4" />
-            <span className="hidden sm:block">
-              Föregående
-            </span>
-          </div>
-        </Button>
-      </Link>
-      <Link
-        from="/seasons"
-        to="/seasons"
-        search={(prev) => ({ ...prev, page: 1 })}
-      >
-        {({ isActive }) => (
-          <Button
-            className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-            variant={isActive ? 'outline' : 'ghost'}
-            aria-label="Sida 1"
-          >
-            1
-          </Button>
-        )}
-      </Link>
-      <MiddleButtons
-        page={page}
-        maxPage={maxPage}
-      />
-      <Link
-        from="/seasons"
-        to="/seasons"
-        search={(prev) => ({ ...prev, page: maxPage })}
-      >
-        {({ isActive }) => (
-          <Button
-            className="xs:size-7 xs:[&_svg:not([class*='size-'])]:size-3.5 size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5"
-            variant={isActive ? 'outline' : 'ghost'}
-            aria-label={`Sida ${maxPage}`}
-          >
-            {maxPage}
-          </Button>
-        )}
-      </Link>
-      <Link
-        from="/seasons"
-        to="/seasons"
-        search={(prev) => ({
-          ...prev,
-          page: prev.page && prev.page + 1,
-        })}
-        disabled={page === maxPage ? true : false}
-      >
-        <Button
-          variant="ghost"
-          disabled={page === maxPage ? true : false}
-          aria-label="Gå till nästa sida"
-          aria-disabled={page === maxPage ? true : false}
-        >
-          <div className="inline-flex items-center gap-1 pr-2.5">
-            <span className="hidden sm:block">Nästa</span>
-            <ChevronRightIcon className="h-4 w-4" />
-          </div>
-        </Button>
-      </Link>
-    </div>
+    <route.Link
+      to="/seasons"
+      search={(prev) => ({ ...prev, page })}
+      disabled={disabled}
+      aria-label={label}
+      aria-current={isCurrent ? 'page' : undefined}
+      className={cn(
+        item,
+        'outline-none hover:text-foreground focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-40',
+        isCurrent && segmentActive,
+      )}
+    >
+      {children}
+    </route.Link>
   )
 }
 

@@ -3,11 +3,16 @@ import SeasonMapSkeleton from '@/components/Loading/Skeletons/SeasonMapSkeleton'
 import {
   Await,
   createFileRoute,
+  getRouteApi,
 } from '@tanstack/react-router'
 import SeasonMessage from '../-components/SeasonMessage'
-import GroupMap from '../-components/Maps/GroupMap'
+import SeasonMap from '../-components/Maps/SeasonMap'
 import { getTeamsForGroupMap } from '../-functions/map/getTeamsForGroupMap'
 import { getTeamsForGroupMapMeta } from '../-functions/map/getTeamsForGroupMapMeta'
+
+const groupRoute = getRouteApi(
+  '/_layout/seasons/$year/$group',
+)
 
 export const Route = createFileRoute(
   '/_layout/seasons/$year/$group/map',
@@ -88,6 +93,7 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
+  const serie = groupRoute.useLoaderData()
   const promiseData = Route.useLoaderData({
     select: (s) => s.data,
   })
@@ -103,7 +109,14 @@ function RouteComponent() {
         }
         return (
           <CustomCatchBoundary id="groupmap">
-            <GroupMap {...data} />
+            <SeasonMap
+              title={
+                serie?.status === 200
+                  ? `Karta ${serie.serieName}`
+                  : 'Karta'
+              }
+              teams={data.teams}
+            />
           </CustomCatchBoundary>
         )
       }}

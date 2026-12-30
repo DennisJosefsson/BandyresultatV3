@@ -1,153 +1,80 @@
-import { Card } from '@/components/base/ui/card'
-import type { CheckedState } from '@/components/base/ui/checkbox'
-import type { MapRef } from '@/components/base/ui/map'
-import {
-  Map as MapCn,
-  MapControls,
-} from '@/components/base/ui/map'
-import { calcBoundsFromCoordinates } from '@/routes/_layout/teams/$teamId/-functions/calcLongLatBounds'
+import { useRef, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import type { MapRef } from '@/components/base/ui/map'
+import { RecordPage } from '@/components/Common/Records/RecordLayout'
+import { TeamMarker } from '@/components/Common/Map/TeamMarker'
+import { mapFrame } from '@/components/Common/Map/mapStyles'
+import { fitOptions, getBounds } from '@/components/Common/Map/getBounds'
+import { Map as MapCn, MapControls } from '@/components/base/ui/map'
+import { Checkbox } from '@/components/base/ui/checkbox'
 import CountyList from './CountyList'
-import MapItem from './MapItem'
-
-type County = {
-  county: string
-}
+import SelectedTeams from '../SelectedTeams'
+import { useSelectedTeams } from '../../-hooks/useSelectedTeams'
 
 const route = getRouteApi('/_layout/teams/map')
 
 const Map = () => {
   const mapRef = useRef<MapRef>(null)
-  const [counties, setCounties] = useState<Array<County>>(
-    [],
-  )
-  const { teamArray } = route.useSearch()
-  const [selectedTeams, setSelectedTeams] = useState<
-    Array<number>
-  >(teamArray ?? [])
+  const [chosen, setChosen] = useState<Array<string>>([])
+  const { selectedTeams, toggleTeam } = useSelectedTeams()
+  const data = route.useLoaderData()
 
-  const teams = route.useLoaderData()
+  const teamsIn = (counties: Array<string>) =>
+    data
+      .filter(({ county }) => counties.length === 0 || counties.includes(county))
+      .flatMap(({ teams }) => teams)
 
-  const navigate = route.useNavigate()
+  // Men's and women's teams are not in the same counties.
+  const available = chosen.filter((county) => data.some((item) => item.county === county))
 
-  const countyArray = teams.map((team) => {
-    const bounds = calcBoundsFromCoordinates(
-      team.teams.map((t) => [t.long, t.lat]),
-    )
-    return {
-      county: team.county,
-      center: bounds.getCenter(),
-    }
-  })
-
-  useEffect(() => {
-    setCounties(
-      teams.map((team) => {
-        return { county: team.county }
-      }),
-    )
-  }, [teams])
-
-  const onCheckedChange = (
-    checked: CheckedState,
-    teamId: number,
-  ) => {
-    if (checked) {
-      setSelectedTeams((prev) => [...prev, teamId])
-      navigate({
-        resetScroll: false,
-        search: (prev) => {
-          if (prev.teamArray) {
-            return {
-              ...prev,
-              teamArray: [...prev.teamArray, teamId],
-            }
-          } else {
-            return { ...prev, teamArray: [teamId] }
-          }
-        },
-      })
-    } else {
-      setSelectedTeams((prev) =>
-        prev.filter((team) => team !== teamId),
-      )
-      navigate({
-        resetScroll: false,
-        search: (prev) => {
-          if (
-            prev.teamArray &&
-            prev.teamArray.includes(teamId)
-          ) {
-            if (prev.teamArray.length === 1)
-              return {
-                ...prev,
-                error: undefined,
-                teamArray: undefined,
-              }
-            return {
-              ...prev,
-              teamArray: [
-                ...prev.teamArray.filter(
-                  (team) => team !== teamId,
-                ),
-              ],
-            }
-          } else {
-            return { ...prev, teamArray: [] }
-          }
-        },
-      })
-    }
+  const chooseCounties = (counties: Array<string>) => {
+    setChosen(counties)
+    mapRef.current?.fitBounds(getBounds(teamsIn(counties)), { ...fitOptions, duration: 500 })
   }
 
   return (
-    <div className="flex min-h-screen flex-col xl:flex-row gap-6 p-1">
-      <div>
-        <Card className="mx-auto h-[80vh] xl:h-[85vh] p-2 sm:w-125 xl:w-150 ">
-          <MapCn
-            ref={mapRef}
-            center={[15, 62]}
-            zoom={4}
-            fadeDuration={0}
-          >
-            {teams
-              .filter((team) =>
-                counties
-                  .map((county) => county.county)
-                  .includes(team.county),
-              )
-              .map((county) => {
-                return (
-                  <div key={county.county}>
-                    {county.teams.map((team) => {
-                      return (
-                        <MapItem
-                          latitude={team.lat}
-                          longitude={team.long}
-                          team={team}
-                          key={team.teamId.toString()}
-                          selectedTeams={selectedTeams}
-                          onCheckedChange={onCheckedChange}
-                        />
-                      )
-                    })}
-                  </div>
-                )
-              })}
-
-            <MapControls />
-          </MapCn>
-        </Card>
-      </div>
-      <div className="mx-auto w-full sm:w-125 xl:mx-2">
-        <CountyList
-          countyArray={countyArray}
-          setCounties={setCounties}
-          counties={counties}
-          mapRef={mapRef}
-        />
-      </div>
+    <div className="@container/records mt-2">
+      <RecordPage title="Karta">
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 items-start gap-6 @3xl/records:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div className={mapFrame}>
+              <MapCn
+                ref={mapRef}
+                bounds={getBounds(teamsIn([]))}
+                fitBoundsOptions={fitOptions}
+                fadeDuration={0}
+              >
+                {teamsIn(available).map((team) => (
+                  <TeamMarker
+                    key={team.teamId}
+                    team={team}
+                    countyName={team.county.name}
+                    isSelected={selectedTeams.includes(team.teamId)}
+                  >
+                    <label className="flex cursor-pointer items-center justify-between gap-3 border-t px-3 py-2.5 text-sm font-medium hover:bg-muted">
+                      Välj för jämförelse
+                      <Checkbox
+                        checked={selectedTeams.includes(team.teamId)}
+                        onCheckedChange={() => toggleTeam(team.teamId)}
+                        className="size-5 border-muted-foreground"
+                      />
+                    </label>
+                  </TeamMarker>
+                ))}
+                <MapControls position="top-right" />
+              </MapCn>
+            </div>
+            <CountyList
+              counties={data
+                .map(({ county, teams }) => ({ county, count: teams.length }))
+                .toSorted((a, b) => a.county.localeCompare(b.county, 'sv'))}
+              chosen={available}
+              onChange={chooseCounties}
+            />
+          </div>
+          <SelectedTeams teams={teamsIn([])} />
+        </div>
+      </RecordPage>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { ErrorPage } from '@/components/ErrorComponents/ErrorPage'
 import { RecordPage } from '@/components/Common/Records/RecordLayout'
 import { CustomCatchBoundary } from '@/components/ErrorComponents/CustomCatchBoundary'
 import Loading from '@/components/Loading/Loading'
@@ -109,20 +110,13 @@ function RouteComponent() {
 }
 
 function ErrorComponent({ error }: { error: unknown }) {
-  if (error && error instanceof Error) {
-    return (
-      <div className="font-inter mt-2 flex flex-row items-center justify-center">
-        <p className="text-center text-base font-semibold">
-          {error.message ?? 'Något gick fel.'}
-          <br />
-        </p>
-      </div>
-    )
-  }
-
   return (
-    <div className="mt-2 flex flex-row items-center justify-center">
-      Något gick tyvärr fel.
-    </div>
+    <ErrorPage title="Jämförelsen kunde inte visas">
+      <p>
+        {error instanceof Error
+          ? error.message
+          : 'Något gick tyvärr fel.'}
+      </p>
+    </ErrorPage>
   )
 }

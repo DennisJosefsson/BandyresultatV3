@@ -1,6 +1,6 @@
-import DefaultNotFound from '@/components/ErrorComponents/DefaultNotFound'
-import ModuleLoadError from '@/components/ErrorComponents/ModuleLoadError'
-import Header from '@/components/Header/Header'
+import DefaultErrorComponent from '@/components/ErrorComponents/DefaultErrorComponent'
+import { RootNotFound } from '@/components/ErrorComponents/DefaultNotFound'
+import { ErrorShell } from '@/components/ErrorComponents/ErrorPage'
 import { TooltipProvider } from '@/components/base/ui/tooltip'
 import { CookieProvider } from '@/lib/contexts/cookieContext'
 import { ThemeProvider } from '@/lib/contexts/themeContext'
@@ -10,12 +10,10 @@ import { getSortPlayedGamesServerFn } from '@/lib/cookieFunctions/sortPlayedGame
 import { getSortPlayoffGamesServerFn } from '@/lib/cookieFunctions/sortPlayoffGames'
 import { getSortUnplayedGamesServerFn } from '@/lib/cookieFunctions/sortUnplayedGames'
 import { getThemeServerFn } from '@/lib/cookieFunctions/theme'
-import { getModuleLoadErrorStatus } from '@/lib/utils/moduleLoadErrors'
 import type { QueryClient } from '@tanstack/react-query'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import {
   HeadContent,
-  Link,
   Outlet,
   Scripts,
   createRootRouteWithContext,
@@ -135,7 +133,7 @@ export const Route =
         sortUnplayedGames,
       }
     },
-    notFoundComponent: DefaultNotFound,
+    notFoundComponent: RootNotFound,
     errorComponent: ErrorComponent,
     shellComponent: RootDocument,
   })
@@ -183,31 +181,9 @@ function RootDocument() {
 }
 
 function ErrorComponent({ error }: ErrorComponentProps) {
-  const moduleLoadErrorStatus = getModuleLoadErrorStatus(error)
-  if (moduleLoadErrorStatus) {
-    return (
-      <>
-        <Header />
-        <ModuleLoadError status={moduleLoadErrorStatus} />
-      </>
-    )
-  }
   return (
-    <>
-      <Header />
-      <div className="mt-10 flex flex-row items-center justify-center">
-        <p>
-          Något gick tyvärr fel,tillbaka till{' '}
-          <Link
-            to="/"
-            search={{ women: false }}
-            className="underline"
-          >
-            förstasidan
-          </Link>
-          .
-        </p>
-      </div>
-    </>
+    <ErrorShell>
+      <DefaultErrorComponent error={error} />
+    </ErrorShell>
   )
 }
