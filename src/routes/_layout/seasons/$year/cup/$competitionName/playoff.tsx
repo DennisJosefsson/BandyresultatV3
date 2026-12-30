@@ -1,6 +1,6 @@
 import { CustomCatchBoundary } from '@/components/ErrorComponents/CustomCatchBoundary'
 import { createFileRoute } from '@tanstack/react-router'
-import CupPlayoffTables from '../-components/Playoff/CupPlayoffTables'
+import PlayoffTables from '../../-components/Playoff/PlayoffTables'
 import { getCupPlayoffTables } from '../-functions/getCupPlayoffTables'
 
 export const Route = createFileRoute(
@@ -83,7 +83,7 @@ function RouteComponent() {
   if (data.status === 404) {
     return (
       <div className="mt-4 flex flex-row justify-center">
-        <span className="xs:text-xs text-[8px] sm:text-sm">
+        <span className="text-sm">
           {data.message}
         </span>
       </div>
@@ -91,7 +91,13 @@ function RouteComponent() {
   }
   return (
     <CustomCatchBoundary id="cupPlayoff">
-      <CupPlayoffTables />
+      <PlayoffTables
+        title="Slutspel"
+        finalGames={data.finalGames}
+        bronzeGames={data.bronzeGames}
+        playoffTree={data.playoffTree}
+        playoffSeries={data.playoffSeries}
+      />
     </CustomCatchBoundary>
   )
 }

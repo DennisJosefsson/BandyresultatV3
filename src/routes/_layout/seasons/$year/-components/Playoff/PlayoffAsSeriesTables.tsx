@@ -12,7 +12,7 @@ const PlayoffAsSeriesTables = ({ playoffSeriesTables }: PlayoffAsSeriesTablesPro
   }
 
   return (
-    <div className="mt-4 mb-6 flex max-w-7xl flex-col gap-10">
+    <div className="flex flex-col gap-10">
       {playoffSeriesTables.map((serie) => (
         <SerieTable
           key={serie.serieId}

@@ -9,17 +9,16 @@ type CupGame = Omit<Game, 'season'> & {
 }
 
 type CupGamesProps = {
-  competitionName: string
   played: Array<CupGame>
   unplayed: Array<CupGame>
 }
 
 const toItem = (game: CupGame) => toGameListItem({ ...game, serieName: game.serie.serieName })
 
-const CupGames = ({ competitionName, played, unplayed }: CupGamesProps) => {
+const CupGames = ({ played, unplayed }: CupGamesProps) => {
   return (
     <div className="@container/records">
-      <RecordPage title={`Matcher ${competitionName}`}>
+      <RecordPage title="Matcher">
         {played.length + unplayed.length === 0 ? (
           <p className="text-sm">Inga matcher än denna säsong.</p>
         ) : (

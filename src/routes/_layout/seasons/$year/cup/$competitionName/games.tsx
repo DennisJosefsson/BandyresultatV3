@@ -71,9 +71,6 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
-  const competitionName = Route.useParams({
-    select: (p) => p.competitionName,
-  })
   const data = Route.useLoaderData({
     select(match) {
       if (!match) {
@@ -96,7 +93,6 @@ function RouteComponent() {
 
   return (
     <CupGames
-      competitionName={competitionName}
       played={data.played}
       unplayed={data.unplayed}
     />
