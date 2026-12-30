@@ -3,6 +3,13 @@ import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
 import { useGetFirstAndLastSeason } from '../-hooks/useGetFirstAndLastSeason'
 
+/** The dates of an interval are only right for the season they were chosen in. */
+const withoutInterval = <T extends object>(prev: T) => ({
+  ...prev,
+  start: undefined,
+  end: undefined,
+})
+
 const SeasonHeader = () => {
   const { firstSeason, lastSeason } =
     useGetFirstAndLastSeason()
@@ -16,7 +23,7 @@ const SeasonHeader = () => {
     <div className="flex items-center justify-center gap-10">
       <Link
         to="."
-        search={(prev) => ({ ...prev })}
+        search={withoutInterval}
         params={{
           year:
             year === firstSeason ? lastSeason : year - 1,
@@ -37,7 +44,7 @@ const SeasonHeader = () => {
       </span>
       <Link
         to="."
-        search={(prev) => ({ ...prev })}
+        search={withoutInterval}
         params={{
           year:
             year === lastSeason ? firstSeason : year + 1,
