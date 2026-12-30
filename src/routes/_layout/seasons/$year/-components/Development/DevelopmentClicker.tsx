@@ -62,7 +62,7 @@ const DevelopmentClicker = ({
                 return (
                   <CarouselItem
                     key={arrIndex}
-                    className="flex flex-row items-center justify-center p-0 text-[10px] sm:text-xs lg:text-lg"
+                    className="flex flex-row items-center justify-center p-0 text-sm font-semibold lg:text-lg"
                   >
                     {arrIndex === 0
                       ? 'Seriestart'
@@ -72,8 +72,8 @@ const DevelopmentClicker = ({
               },
             )}
           </CarouselContent>
-          <CarouselPrevious className="h-3 w-3 lg:h-6 lg:w-6" />
-          <CarouselNext className="h-3 w-3 lg:h-6 lg:w-6" />
+          <CarouselPrevious className="size-7" />
+          <CarouselNext className="size-7" />
         </Carousel>
       </div>
 
@@ -103,7 +103,7 @@ const DevelopmentClicker = ({
                   data-shortarray={
                     dates.length < 5 ? true : false
                   }
-                  className="flex data-[shortarray=true]:basis-full basis-1/3 cursor-pointer flex-row items-center justify-center p-0 text-[8px] md:basis-1/5 md:text-sm [.is-snapped]:font-semibold "
+                  className="flex data-[shortarray=true]:basis-full basis-1/3 cursor-pointer flex-row items-center justify-center p-0 text-xs md:basis-1/5 md:text-sm [.is-snapped]:font-semibold "
                   onClick={() =>
                     api && api.scrollTo(arrIndex, true)
                   }
@@ -113,8 +113,8 @@ const DevelopmentClicker = ({
               )
             })}
           </CarouselContent>
-          <CarouselPrevious className="h-3 w-3 lg:h-6 lg:w-6" />
-          <CarouselNext className="h-3 w-3 lg:h-6 lg:w-6" />
+          <CarouselPrevious className="size-7" />
+          <CarouselNext className="size-7" />
         </Carousel>
       </div>
     </div>
