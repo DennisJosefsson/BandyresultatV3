@@ -5,7 +5,7 @@ import {
   useChildMatches,
 } from '@tanstack/react-router'
 import { RecordPage } from '@/components/Common/Records/RecordLayout'
-import PlayoffMenubar from './-components/Menubar/PlayoffMenubar'
+import SeasonMenu from './-components/Menubar/SeasonMenu'
 import PlayoffLinks from './-components/StartPages/PlayoffLinks'
 
 export const Route = createFileRoute(
@@ -46,7 +46,7 @@ function Playoff() {
   }
   return (
     <div className="flex flex-col gap-2">
-      <PlayoffMenubar />
+      <SeasonMenu />
 
       <div>
         <Outlet />

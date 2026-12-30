@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import SeasonStats from '../-components/Stats/SeasonStats'
 import { getSeasonStats } from './-functions/getSeasonStats'
+import SeasonMenu from '../-components/Menubar/SeasonMenu'
 import SeasonMessage from '../-components/SeasonMessage'
 
 export const Route = createFileRoute(
@@ -66,16 +67,19 @@ function RouteComponent() {
   }
 
   return (
-    <SeasonStats
-      title="Säsongsstatistik"
-      stats={data.stats.allStats}
-      divisionStats={data.stats.divisionStats.filter(
-        (division) =>
-          division.homeWinCount !== null &&
-          division.drawCount !== null &&
-          division.awayWinCount !== null,
-      )}
-      games={data.stats.maxMinGames}
-    />
+    <div className="flex flex-col gap-2">
+      <SeasonMenu />
+      <SeasonStats
+        title="Säsongsstatistik"
+        stats={data.stats.allStats}
+        divisionStats={data.stats.divisionStats.filter(
+          (division) =>
+            division.homeWinCount !== null &&
+            division.drawCount !== null &&
+            division.awayWinCount !== null,
+        )}
+        games={data.stats.maxMinGames}
+      />
+    </div>
   )
 }

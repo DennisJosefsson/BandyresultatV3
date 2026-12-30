@@ -3,7 +3,7 @@ import {
   Outlet,
   createFileRoute,
 } from '@tanstack/react-router'
-import GroupMenubar from './-components/Menubar/GroupMenubar'
+import SeasonMenu from './-components/Menubar/SeasonMenu'
 import { validateGroup } from './-functions/validateGroup'
 
 export const Route = createFileRoute(
@@ -39,7 +39,7 @@ function RouteComponent() {
 function Group() {
   return (
     <div className="flex flex-col gap-2">
-      <GroupMenubar />
+      <SeasonMenu />
 
       <div>
         <Outlet />

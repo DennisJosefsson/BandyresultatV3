@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-router'
 import { RecordPage } from '@/components/Common/Records/RecordLayout'
 import CupRows from './-components/StartPages/CupRows'
-import CupMenubar from './-components/Menubar/CupMenubar'
+import SeasonMenu from './-components/Menubar/SeasonMenu'
 
 export const Route = createFileRoute(
   '/_layout/seasons/$year/cup',
@@ -54,7 +54,7 @@ export const Route = createFileRoute(
 function RouteComponent() {
   return (
     <CustomCatchBoundary id="cup">
-      <CupMenubar />
+      <SeasonMenu />
       <Cup />
     </CustomCatchBoundary>
   )
