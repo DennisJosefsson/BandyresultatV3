@@ -82,6 +82,7 @@ export async function getSearchData({
   const whereArray = getWhere(searchRequest, validatedDates)
 
   const orderArray = getOrder(searchRequest)
+  const sortColumn = searchRequest.orderVar
 
   const cte = db.$with('cte').as(
     db
@@ -118,7 +119,18 @@ export async function getSearchData({
   const filteredtCte = db
     .$with('filtered_cte')
     .as(
-      db.with(cte).selectDistinctOn([cte.gameId]).from(cte),
+      // Without a chosen team, a game has a row for each side. Keeps the one that
+      // comes first in the sorting.
+      db
+        .with(cte)
+        .selectDistinctOn([cte.gameId])
+        .from(cte)
+        .orderBy(
+          cte.gameId,
+          searchRequest.order === 'asc'
+            ? asc(cte[sortColumn])
+            : desc(cte[sortColumn]),
+        ),
     )
 
   const results = await db
@@ -238,8 +250,9 @@ function getWhere(
 ) {
   const whereArray: Array<SQL<unknown>> = [
     eq(teamgames.played, true),
-    gte(seasons.year, searchParams.startSeason),
-    lte(seasons.year, searchParams.endSeason),
+    // The parsed first season is the year before, when most seasons begin.
+    gte(seasons.intYear, Number(searchParams.startSeason) + 1),
+    lte(seasons.intYear, Number(searchParams.endSeason)),
     inArray(series.category, searchParams.categoryArray),
   ]
 

@@ -185,7 +185,7 @@ export const parseSearchRequest = (
       },
       {
         message: 'Kan inte välja motståndare utan att välja lag.',
-        path: ['opponent'],
+        path: ['opponentId'],
       },
     )
 
