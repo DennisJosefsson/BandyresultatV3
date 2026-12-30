@@ -1,6 +1,5 @@
 import { CustomCatchBoundary } from '@/components/ErrorComponents/CustomCatchBoundary'
 import IntervalSkeleton from '@/components/Loading/Skeletons/IntervalSkeleton'
-import type { Game } from '@/lib/types/game'
 import type { Serie } from '@/lib/types/serie'
 import type { ReturnDevDataTableItem } from '@/lib/types/table'
 import { zd } from '@/lib/utils/zod'
@@ -9,7 +8,6 @@ import {
   Navigate,
   createFileRoute,
 } from '@tanstack/react-router'
-import { useEffect } from 'react'
 import GroupListForErrorComponent from '../-components/GroupListForErrorComponent'
 import RangeData from '../-components/Interval/RangeData'
 import { getDevAndIntMeta } from '../-functions/devAndInt/getDevAndIntMeta'
@@ -34,7 +32,7 @@ export const Route = createFileRoute(
         group: params.group,
         year: params.year,
         women: deps.women,
-        origin: 'development',
+        origin: 'interval',
       },
     })
     const data = getDevData({
@@ -122,7 +120,11 @@ function RouteComponent() {
         }
         return (
           <CustomCatchBoundary id="interval">
-            <Interval {...data} />
+            <Interval
+              serie={data.serie}
+              tables={data.tables}
+              dates={data.dates}
+            />
           </CustomCatchBoundary>
         )
       }}
@@ -135,49 +137,22 @@ type IntervalDataProps = {
     date: string
     table: Array<ReturnDevDataTableItem>
   }>
-
-  games: Array<{
-    date: string
-    games: Array<Omit<Game, 'season'>>
-  }>
   serie: Serie
   dates: Array<string>
 }
 
 function Interval({
   tables,
-  games,
   serie,
   dates,
 }: IntervalDataProps) {
   const start = Route.useSearch({ select: (s) => s.start })
   const end = Route.useSearch({ select: (s) => s.end })
-  const navigate = Route.useNavigate()
-  const cause = Route.useMatch({ select: (s) => s.cause })
-
-  useEffect(() => {
-    const dataLength = games.length
-    if (
-      cause === 'stay' &&
-      start !== 0 &&
-      end !== dataLength - 1
-    ) {
-      navigate({
-        to: '.',
-        params: (prev) => ({ year: prev.year }),
-        search: (prev) => ({
-          women: prev.women,
-          start: 0,
-          end: dataLength - 1,
-        }),
-      })
-    }
-  }, [games])
 
   if (
-    (end && end >= dates.length) ||
     start >= dates.length ||
-    (end && start >= end)
+    (end !== undefined &&
+      (end < 1 || end >= dates.length || start > end))
   ) {
     return (
       <Navigate
@@ -186,8 +161,9 @@ function Interval({
         search={(prev) => ({
           ...prev,
           start: 0,
-          end: dates.length - 1,
+          end: undefined,
         })}
+        replace
       />
     )
   }

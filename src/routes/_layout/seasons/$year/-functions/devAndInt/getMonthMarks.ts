@@ -10,8 +10,9 @@ const minGap = 13
 /**
  * Where each month starts on a slider with one step for each date. The first
  * date is the start of the serie, before any games, so it is not a month.
+ * `first` is the date the slider begins at.
  */
-export const getMonthMarks = (dates: Array<string>): Array<MonthMark> => {
+export const getMonthMarks = (dates: Array<string>, first = 0): Array<MonthMark> => {
   const marks: Array<MonthMark> = []
   const format = new Intl.DateTimeFormat('sv-SE', { month: 'short', timeZone: 'UTC' })
 
@@ -20,7 +21,7 @@ export const getMonthMarks = (dates: Array<string>): Array<MonthMark> => {
     const isNewMonth = index === 1 || date.slice(0, 7) !== dates[index - 1].slice(0, 7)
     if (!isNewMonth) return
 
-    const position = (index / (dates.length - 1)) * 100
+    const position = ((index - first) / (dates.length - 1 - first)) * 100
     if (position > 100 - minGap) return
 
     // A month with few match days gives way to the one after it.

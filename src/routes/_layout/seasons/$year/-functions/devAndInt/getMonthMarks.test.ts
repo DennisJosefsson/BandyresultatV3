@@ -28,3 +28,12 @@ test('leaves out a month that starts at the very end', () => {
 test('handles a serie with a single match day', () => {
   expect(labels(['2025-10-31', '2025-11-01'])).toEqual([])
 })
+
+test('places the months on a slider that begins at the first match day', () => {
+  const dates = ['2025-10-31', ...days('2025-11', 5), ...days('2025-12', 6)]
+
+  expect(getMonthMarks(dates, 1)).toEqual([
+    { label: 'nov', position: 0 },
+    { label: 'dec', position: 50 },
+  ])
+})
