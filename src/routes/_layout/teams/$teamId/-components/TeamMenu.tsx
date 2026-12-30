@@ -1,5 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router'
+import { cn } from '@/lib/utils/utils'
 import { segmentActive } from '@/components/Common/Tables/segmentStyles'
+import { useSidebar } from '@/components/base/ui/sidebar'
 
 const route = getRouteApi('/_layout/teams/$teamId')
 
@@ -12,12 +14,17 @@ const pages = [
 
 /** The pages of a team, for when the sidebar is closed. */
 const TeamMenu = () => {
+  const { open } = useSidebar()
   const teamId = route.useParams({ select: (params) => params.teamId })
 
   return (
     <nav
       aria-label="Lagets sidor"
-      className="grid grid-cols-2 gap-px border bg-border @md/records:grid-cols-4"
+      className={cn(
+        'grid grid-cols-2 gap-px border bg-border @md/records:grid-cols-4',
+        // On phones the sidebar is always closed.
+        open && 'md:hidden',
+      )}
     >
       {pages.map(({ to, label }) => (
         <route.Link

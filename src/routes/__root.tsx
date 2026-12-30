@@ -171,7 +171,7 @@ function RootDocument({
   return (
     <html
       className={theme}
-      lang="en"
+      lang="sv"
       suppressHydrationWarning
     >
       <head>

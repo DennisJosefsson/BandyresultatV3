@@ -23,7 +23,7 @@ import {
 
 /** The pages of a season, for when the sidebar is closed. */
 const SeasonMenu = () => {
-  const { open, isMobile } = useSidebar()
+  const { open } = useSidebar()
   const data = useLoaderData({ from: '/_layout/seasons/$year' })
   const { year } = useParams({ from: '/_layout/seasons/$year' })
   const search = useSearch({ from: '__root__', select: ({ women }) => ({ women }) })
@@ -35,8 +35,6 @@ const SeasonMenu = () => {
     shouldThrow: false,
     select: ({ loaderData }) => loaderData?.status === 200 && loaderData.hasStatic,
   })
-
-  if (open && !isMobile) return null
 
   const isWithin = (routeId: string) => matches.some((match) => match.routeId === routeId)
   // The earliest seasons only had playoffs.
@@ -52,7 +50,12 @@ const SeasonMenu = () => {
   return (
     <Menubar
       aria-label="Säsongens sidor"
-      className="flex h-auto w-full gap-0 divide-x bg-card p-0 md:w-fit"
+      className={cn(
+        'flex h-auto w-full gap-0 divide-x bg-card p-0 md:w-fit',
+        // On phones the sidebar is always closed. Hidden here rather than left
+        // out, so that the menu is there from the start.
+        open && 'md:hidden',
+      )}
     >
       {serie ? (
         <Menu
