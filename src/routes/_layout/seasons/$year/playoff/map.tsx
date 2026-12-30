@@ -5,7 +5,7 @@ import {
   Await,
   createFileRoute,
 } from '@tanstack/react-router'
-import PlayoffMap from '../-components/Maps/PlayoffMap'
+import SeasonMap from '../-components/Maps/SeasonMap'
 import { getTeamsForPlayoffMap } from '../-functions/playoff/getTeamForPlayoffMap'
 import { getTeamsForPlayoffMapMeta } from '../-functions/playoff/getTeamForPlayoffMapMeta'
 import SeasonMessage from '../-components/SeasonMessage'
@@ -89,7 +89,10 @@ function RouteComponent() {
         }
         return (
           <CustomCatchBoundary id="playoffmap">
-            <PlayoffMap {...data} />
+            <SeasonMap
+              title="Karta slutspel"
+              teams={data.teams}
+            />
           </CustomCatchBoundary>
         )
       }}

@@ -1,69 +1,31 @@
-import { Button } from '@/components/base/ui/button'
-import { getModuleLoadErrorStatus } from '@/lib/utils/moduleLoadErrors'
 import type { ErrorComponentProps } from '@tanstack/react-router'
+import { getModuleLoadErrorStatus } from '@/lib/utils/moduleLoadErrors'
+import { Button } from '@/components/base/ui/button'
 import ModuleLoadError from './ModuleLoadError'
+import { ErrorPage, MailLink } from './ErrorPage'
 
-// type ErrorComponentProps = {
-//   id: string
-//   error: Error
-//   reset: () => void
-// }
-
-const SimpleErrorComponent = ({
-  error,
-  reset,
-}: ErrorComponentProps) => {
+const SimpleErrorComponent = ({ error, reset }: ErrorComponentProps) => {
   const moduleLoadErrorStatus = getModuleLoadErrorStatus(error)
   if (moduleLoadErrorStatus) {
     return <ModuleLoadError status={moduleLoadErrorStatus} />
   }
-  if (error instanceof Error) {
-    return (
-      <div className="font-inter text-foreground mx-auto mt-10 flex items-center justify-center">
-        <div className="mx-2 max-w-3xl">
-          <p className="mb-4 text-center text-[10px] md:text-sm">
-            Om du ser det här så har något gått jättefel.
-            Maila gärna dennis@bandyresultat.se och ta med
-            det som står här nedanför i ditt meddelande.
-            Tack på förhand.
-          </p>
-          <p className="text-center text-[10px] md:text-sm">
-            {error.message}
-          </p>
-          <div className="mt-4 grid justify-center">
-            <Button
-              onClick={() => {
-                reset()
-              }}
-            >
-              Ladda om
-            </Button>
-          </div>
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div className="font-inter text-foreground mx-auto mt-10 flex items-center justify-center">
-      <div className="mx-2 max-w-3xl">
-        <p className="mb-4 text-center text-[10px] md:text-sm">
-          Om du ser det här så har något gått jättefel.
-          Maila gärna dennis@bandyresultat.se och ta med det
-          som står här nedanför i ditt meddelande. Tack på
-          förhand.
-        </p>
+  const message = error instanceof Error ? error.message : null
 
-        <div className="mt-4 grid justify-center">
-          <Button
-            onClick={() => {
-              reset()
-            }}
-          >
-            Ladda om
-          </Button>
-        </div>
-      </div>
-    </div>
+  return (
+    <ErrorPage title="Något gick fel">
+      <p>
+        Den här delen av sidan kunde inte visas. Händer det igen, maila gärna <MailLink />
+        {message ? ' och ta med texten här nedanför.' : '.'}
+      </p>
+      {message ? (
+        <p className="max-h-60 w-full overflow-y-auto border bg-card p-3 text-sm wrap-anywhere">
+          {message}
+        </p>
+      ) : null}
+      <Button size="lg" onClick={reset}>
+        Försök igen
+      </Button>
+    </ErrorPage>
   )
 }
 

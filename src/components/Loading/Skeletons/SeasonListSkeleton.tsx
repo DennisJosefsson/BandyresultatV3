@@ -2,19 +2,10 @@ import { Skeleton } from '@/components/base/ui/skeleton'
 
 const SeasonListSkeleton = () => {
   return (
-    <div className="my-2 flex flex-col">
-      <div className="mx-auto grid grid-cols-1 gap-y-2 border px-2 py-2 shadow-xs sm:grid-cols-2 sm:gap-x-8 md:shadow-md xl:grid-cols-3 xl:px-4 2xl:gap-x-24">
-        {Array.from({ length: 12 }).map((_i, index) => {
-          return (
-            <div
-              key={index}
-              className="w-55 sm:w-65 xl:w-70 2xl:w-75"
-            >
-              <Skeleton className="h-9 w-full" />
-            </div>
-          )
-        })}
-      </div>
+    <div className="grid grid-cols-1 gap-2 @2xl/records:grid-cols-2 @5xl/records:grid-cols-3">
+      {Array.from({ length: 12 }).map((_i, index) => (
+        <Skeleton key={index} className="h-10.5 w-full @max-[19rem]/records:h-21" />
+      ))}
     </div>
   )
 }
