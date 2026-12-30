@@ -1,29 +1,36 @@
-import type { PlayoffGames } from '@/lib/types/game'
-import Games from '../Games'
+import type { PlayoffGames as PlayoffGamesType } from '@/lib/types/game'
+import { RecordPage } from '@/components/Common/Records/RecordLayout'
+import { toGameListItem } from '@/components/Common/Records/gameListItem'
+import { PlayedAndUpcoming } from '@/components/Common/Games/PlayedAndUpcoming'
+import { GameCards } from '@/components/Common/Games/GameCards'
 
 type PlayoffGamesProps = {
-  games: PlayoffGames
+  games: PlayoffGamesType
 }
 
 const PlayoffGames = ({ games }: PlayoffGamesProps) => {
   return (
-    <div className="@container/playoff mx-1 flex flex-col gap-2 @sm/playoff:gap-4">
-      <div className="flex flex-row gap-x-12 items-center">
-        <h3 className="text-primary font-semibold tracking-wider text-sm">
-          Slutspel
-        </h3>
-      </div>
-      <div className="flex gap-4 @5xl:grid @5xl:grid-cols-2 mt-2">
-        <Games
-          gamesArray={games.played}
-          title="Spelade"
-        />
-
-        <Games
-          gamesArray={games.unplayed}
-          title="Kommande"
-        />
-      </div>
+    <div className="@container/records">
+      <RecordPage title="Slutspelsmatcher">
+        <PlayedAndUpcoming played={games.played} upcoming={games.unplayed}>
+          {(groups, wide) => (
+            <div className="flex flex-col gap-8">
+              {groups.map((group) => (
+                <section key={group.group}>
+                  <h3 className="mb-2 font-header text-base font-semibold">{group.name}</h3>
+                  <GameCards
+                    games={group.dates.flatMap((day) =>
+                      day.games.map((game) => toGameListItem({ ...game, serieName: group.name })),
+                    )}
+                    showSerie={false}
+                    wide={wide}
+                  />
+                </section>
+              ))}
+            </div>
+          )}
+        </PlayedAndUpcoming>
+      </RecordPage>
     </div>
   )
 }

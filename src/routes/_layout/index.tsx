@@ -1,4 +1,5 @@
-import { GameCard } from '@/components/Common/Games/GameCard'
+import { GameCards } from '@/components/Common/Games/GameCards'
+import { toGameListItem } from '@/components/Common/Records/gameListItem'
 import LandingCard from '@/components/Common/Landing/LandingCard'
 import type { LinkProps } from '@tanstack/react-router'
 import {
@@ -172,18 +173,17 @@ function IndexGames() {
           Kommande matcher
         </span>
       </div>
-      <div className="mx-1 @xs:mx-2 @3xl:mx-4 @7xl:mx-10 grid grid-cols-1 gap-y-4 @5xl:grid-cols-2 @5xl:gap-x-20">
-        {data.games.map((game) => {
-          const serieName = `${game.group.includes('cup-') ? game.competition.competitionName + ' ' : ''}${game.serie.serieName} ${game.women ? 'Damer' : 'Herrar'}`
-          return (
-            <GameCard
-              key={game.gameId.toString()}
-              serieName={serieName}
-              routePath="/"
-              game={game}
-            />
-          )
-        })}
+      <div className="mx-1 @xs:mx-2 @3xl:mx-4 @7xl:mx-10">
+        <div className="@container/records">
+          <GameCards
+            games={data.games.map((game) =>
+              toGameListItem({
+                ...game,
+                serieName: `${game.group.includes('cup-') ? game.competition.competitionName + ' ' : ''}${game.serie.serieName} ${game.women ? 'Damer' : 'Herrar'}`,
+              }),
+            )}
+          />
+        </div>
       </div>
     </div>
   )

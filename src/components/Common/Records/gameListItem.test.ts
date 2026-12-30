@@ -45,3 +45,16 @@ test('shows the final result of a game decided after full time, and how', () => 
   expect(penalties.note).toBe('4-4 vid full tid och matchen avgjordes på straffar.')
   expect(unknown.note).toBe('4-4 vid full tid och matchen avgjordes på okänt vis.')
 })
+
+test('has no result for a game that has not been played', () => {
+  const upcoming = {
+    ...game,
+    played: false,
+    homeGoal: null,
+    awayGoal: null,
+    result: null,
+    halftimeResult: null,
+  }
+
+  expect(toGameListItem(upcoming)).toMatchObject({ result: null, resultDetail: null, note: null })
+})
