@@ -1,24 +1,13 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/base/ui/popover'
-import type { Game } from '@/lib/types/game'
-import type { Serie } from '@/lib/types/serie'
+import { Navigate, getRouteApi } from '@tanstack/react-router'
 import type { ReturnDevDataTableItem } from '@/lib/types/table'
-import {
-  Navigate,
-  getRouteApi,
-} from '@tanstack/react-router'
-import DevelopmentClicker from './DevelopmentClicker'
+import type { Serie } from '@/lib/types/serie'
+import type { Game } from '@/lib/types/game'
+import { SerieTable } from '@/components/Common/Tables/SerieTable'
+import { RecordPage } from '@/components/Common/Records/RecordLayout'
 import DevelopmentGamesList from './DevelopmentGamesList'
-import DevelopmentTable from './DevelopmentTable'
-import MobileDevelopmentTable from './MobileDevelopmentTable'
+import DevelopmentClicker from './DevelopmentClicker'
 
-const route = getRouteApi(
-  '/_layout/seasons/$year/$group/development',
-)
+const route = getRouteApi('/_layout/seasons/$year/$group/development')
 
 type DevelopmentDataProps = {
   tables: Array<{
@@ -33,12 +22,7 @@ type DevelopmentDataProps = {
   dates: Array<string>
 }
 
-const DevelopmentData = ({
-  tables,
-  games,
-  serie,
-  dates,
-}: DevelopmentDataProps) => {
+const DevelopmentData = ({ tables, games, serie, dates }: DevelopmentDataProps) => {
   const index = route.useSearch({ select: (s) => s.index })
   if (index >= dates.length) {
     return (
@@ -50,44 +34,25 @@ const DevelopmentData = ({
     )
   }
   return (
-    <div className="@container/dev font-inter text-foreground mx-auto flex w-full flex-col pt-2">
-      <DevelopmentClicker dates={dates} />
-      <div className="flex flex-row gap-x-12 items-center mt-2 sm:mt-4">
-        <h3 className="text-primary text-xs font-semibold tracking-wider @md:text-sm">
-          {serie.serieName}
-        </h3>
-        {serie.comment ? (
-          <Popover>
-            <PopoverTrigger
-              render={
-                <Button variant="outline">Kommentar</Button>
-              }
-            />
-            <PopoverContent>
-              <span className="p-2 text-xs @sm:text-sm font-semibold">
-                {serie.comment}
-              </span>
-            </PopoverContent>
-          </Popover>
-        ) : null}
-      </div>
-      <div className="grid grid-cols-1 gap-2 @5xl/dev:grid-cols-7 @5xl/dev:gap-4 mt-2">
-        <div className="@5xl/dev:col-span-3">
-          <DevelopmentGamesList games={games} />
+    <div className="@container/records">
+      <RecordPage title={`Utveckling ${serie.serieName}`}>
+        <div className="@container/dev">
+          <DevelopmentClicker dates={dates} />
+          {/* Side by side only where the table has room for all its columns. */}
+          <div className="mt-6 grid grid-cols-1 gap-6 @min-[61.5rem]/dev:grid-cols-[18rem_1fr]">
+            <DevelopmentGamesList date={games[index].date} games={games[index].games} />
+            <div className="min-w-0 @min-[61.5rem]/dev:mt-10">
+              <SerieTable
+                rows={tables[index].table}
+                dividers={serie.serieStructure}
+                comment={serie.comment}
+                emptyText="Inga tabeller."
+                showMovement
+              />
+            </div>
+          </div>
         </div>
-        <div className="hidden @md/dev:block @5xl/dev:col-span-4 @5xl/dev:mt-6">
-          <DevelopmentTable
-            tables={tables}
-            serie={serie}
-          />
-        </div>
-        <div className="@md/dev:hidden">
-          <MobileDevelopmentTable
-            tables={tables}
-            serie={serie}
-          />
-        </div>
-      </div>
+      </RecordPage>
     </div>
   )
 }

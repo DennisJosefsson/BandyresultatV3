@@ -1,40 +1,28 @@
-import { Button } from '@/components/base/ui/button'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/base/ui/popover'
-import { getRouteApi } from '@tanstack/react-router'
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
+import { getRouteApi } from '@tanstack/react-router'
+import { SerieTable } from '@/components/Common/Tables/SerieTable'
+import { Button } from '@/components/base/ui/button'
 import Games from './Games/Games'
-import TableList from './Tables/TableList'
 
-const route = getRouteApi(
-  '/_layout/teams/$teamId/seasons/$seasonId/',
-)
+const route = getRouteApi('/_layout/teams/$teamId/seasons/$seasonId/')
 
 const SingleTeamSeason = () => {
   const data = route.useLoaderData()
+  const teamId = route.useParams({ select: (p) => p.teamId })
   if (data.status === 404) return null
 
   return (
-    <div className="@container flex flex-col gap-2 mt-2 sm:mt-4">
+    <div className="@container mt-2 flex flex-col gap-2 sm:mt-4">
       <div className="flex flex-row items-center justify-center gap-10">
         <route.Link
           to="/teams/$teamId/seasons/$seasonId"
           search={(prev) => ({ ...prev })}
           params={(prev) => ({
             ...prev,
-            seasonId:
-              data.previousSeason?.seasonId ??
-              data.lastSeason?.seasonId,
+            seasonId: data.previousSeason?.seasonId ?? data.lastSeason?.seasonId,
           })}
         >
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Gå till föregående säsong"
-          >
+          <Button variant="ghost" size="icon" aria-label="Gå till föregående säsong">
             <ArrowLeftIcon className="size-3 lg:size-6" />
             <span className="sr-only">Tidigare säsong</span>
           </Button>
@@ -47,83 +35,40 @@ const SingleTeamSeason = () => {
           search={(prev) => ({ ...prev })}
           params={(prev) => ({
             ...prev,
-            seasonId:
-              data.nextSeason?.seasonId ??
-              data.firstSeason?.seasonId,
+            seasonId: data.nextSeason?.seasonId ?? data.firstSeason?.seasonId,
           })}
         >
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Gå till nästa säsong"
-          >
+          <Button variant="ghost" size="icon" aria-label="Gå till nästa säsong">
             <ArrowRightIcon className="size-3 lg:size-6" />
             <span className="sr-only">Senare säsong</span>
           </Button>
         </route.Link>
       </div>
-      <div className="flex flex-col gap-2 md:gap-4">
-        {data.seasonResult.map((comp) => {
-          if (comp.seriesArray === null) {
-            return (
-              <div className="flex flex-row justify-center">
-                <span>
-                  Laget har inga matcher i tävlingen än.
-                </span>
-              </div>
-            )
-          }
-          return (
-            <div
-              key={comp.competitionName}
-              className="mb-6 @container/teamseason"
-            >
-              <div>
-                <h3 className="text-primary text-xs font-semibold tracking-wider @md:text-sm">
-                  {comp.competitionName}
-                </h3>
-              </div>
-              {comp.seriesArray.flatMap((serie) => {
-                return (
-                  <div
-                    key={`${comp.competitionName}-${serie.serieName}`}
-                    className="mt-1 flex flex-col gap-2"
-                  >
-                    <div className="flex flex-row gap-x-12 items-center mb-2">
-                      <h3 className="text-primary text-xs font-semibold tracking-wider @md:text-sm">
-                        {serie.serieName}
-                      </h3>
-                      {serie.comment ? (
-                        <Popover>
-                          <PopoverTrigger
-                            render={
-                              <Button variant="outline">
-                                Kommentar
-                              </Button>
-                            }
-                          />
-                          <PopoverContent>
-                            <span className="p-2 text-xs @sm:text-sm font-semibold">
-                              {serie.comment}
-                            </span>
-                          </PopoverContent>
-                        </Popover>
-                      ) : null}
-                    </div>
-                    <TableList
-                      tableArray={serie.tableArray}
-                      serieStructure={serie.serieStructure}
-                    />
-                    <Games
-                      gameObject={serie.games}
-                      serieName={serie.serieName}
-                    />
-                  </div>
-                )
-              })}
-            </div>
-          )
-        })}
+      <div className="flex flex-col gap-10">
+        {data.seasonResult.map((comp) => (
+          <section key={comp.competitionName} className="flex flex-col gap-6">
+            <h1 className="font-header text-2xl font-semibold tracking-tight">
+              {comp.competitionName}
+            </h1>
+            {comp.seriesArray === null ? (
+              <p className="text-sm">Laget har inga matcher i tävlingen än.</p>
+            ) : (
+              comp.seriesArray.map((serie) => (
+                <div key={serie.serieName} className="flex flex-col gap-2">
+                  <SerieTable
+                    name={serie.serieName}
+                    rows={serie.tableArray}
+                    dividers={serie.serieStructure}
+                    comment={serie.comment}
+                    emptyText="Inga tabeller genererade för denna serie."
+                    currentTeamId={teamId}
+                  />
+                  <Games gameObject={serie.games} serieName={serie.serieName} />
+                </div>
+              ))
+            )}
+          </section>
+        ))}
       </div>
     </div>
   )

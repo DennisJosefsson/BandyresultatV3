@@ -64,7 +64,9 @@ function RouteComponent() {
   }
   return (
     <CustomCatchBoundary id="maratontable">
-      <Outlet />
+      <div className="xs:p-2 p-1 sm:p-3 @container/records">
+        <Outlet />
+      </div>
     </CustomCatchBoundary>
   )
 }
