@@ -1,3 +1,4 @@
+import { PageMessage } from '@/components/Common/PageMessage'
 import { CustomCatchBoundary } from '@/components/ErrorComponents/CustomCatchBoundary'
 import SingleTeamSeasonSkeleton from '@/components/Loading/Skeletons/SingleTeamSeasonSkeleton'
 import { zd } from '@/lib/utils/zod'
@@ -83,11 +84,7 @@ function RouteComponent() {
   const data = Route.useLoaderData()
   if (data.status === 404) {
     return (
-      <div className="mt-4 flex flex-row justify-center">
-        <span className="xs:text-xs text-[8px] font-semibold sm:text-sm xl:text-base">
-          {data.message}
-        </span>
-      </div>
+      <PageMessage>{data.message}</PageMessage>
     )
   }
   return (
