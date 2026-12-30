@@ -1,10 +1,6 @@
 import { CustomCatchBoundary } from '@/components/ErrorComponents/CustomCatchBoundary'
 import Loading from '@/components/Loading/Loading'
-import {
-  Menubar,
-  MenubarMenu,
-  MenubarTrigger,
-} from '@/components/base/ui/menubar'
+import { PageMessage } from '@/components/Common/PageMessage'
 import { useSidebar } from '@/components/base/ui/sidebar'
 import { zd } from '@/lib/utils/zod'
 import {
@@ -15,6 +11,7 @@ import {
   useChildMatches,
 } from '@tanstack/react-router'
 import TeamHeader from './$teamId/-components/TeamHeader'
+import TeamMenu from './$teamId/-components/TeamMenu'
 import { getSingleTeam } from './$teamId/-functions/getSingleTeam'
 
 export const Route = createFileRoute(
@@ -91,35 +88,31 @@ export const Route = createFileRoute(
 function SingleTeam() {
   const { open, isMobile } = useSidebar()
   const data = Route.useLoaderData()
-  const teamId = Route.useParams({
-    select: (s) => s.teamId,
-  })
+  const women = Route.useSearch({ select: (s) => s.women })
 
   const childMatches = useChildMatches()
 
   if (data.status === 404) {
     return (
-      <div className="mt-2 flex flex-row justify-center">
-        <p>
-          Finns tyvärr inget sådant lag, men det finns en{' '}
-          <Link
-            to="/teams"
-            search={{ women: false }}
-            className="underline"
-          >
-            lista
-          </Link>{' '}
-          och man kan också söka via{' '}
-          <Link
-            to="/teams/map"
-            search={{ women: false }}
-            className="underline"
-          >
-            karta
-          </Link>
-          .
-        </p>
-      </div>
+      <PageMessage>
+        Laget finns inte. Hitta ett annat i{' '}
+        <Link
+          to="/teams/list"
+          search={{ women }}
+          className="underline"
+        >
+          laglistan
+        </Link>{' '}
+        eller på{' '}
+        <Link
+          to="/teams/map"
+          search={{ women }}
+          className="underline"
+        >
+          kartan
+        </Link>
+        .
+      </PageMessage>
     )
   }
 
@@ -135,94 +128,14 @@ function SingleTeam() {
   }
 
   return (
-    <div>
-      <CustomCatchBoundary id="singleteam">
-        <div className="font-inter text-foreground mt-6 flex min-h-screen flex-col">
+    <CustomCatchBoundary id="singleteam">
+      <div className="@container/records mt-2 min-h-screen font-inter text-foreground">
+        <div className="flex max-w-7xl flex-col gap-6">
           <TeamHeader />
-          {isMobile || !open ? (
-            <Menubar>
-              <MenubarMenu>
-                <MenubarTrigger
-                  className="text-[8px] xs:text-[10px] md:text-sm"
-                  value="tables"
-                  nativeButton={false}
-                  render={
-                    <Route.Link
-                      to="/teams/$teamId/tables"
-                      params={{ teamId }}
-                      search={(prev) => ({
-                        women: prev.women,
-                      })}
-                    >
-                      <span className="truncate">
-                        Tabeller
-                      </span>
-                    </Route.Link>
-                  }
-                />
-
-                <MenubarTrigger
-                  className="text-[8px] xs:text-[10px] md:text-sm"
-                  value="latest"
-                  nativeButton={false}
-                  render={
-                    <Route.Link
-                      to="/teams/$teamId/latest"
-                      params={{ teamId }}
-                      search={(prev) => ({
-                        women: prev.women,
-                      })}
-                    >
-                      <span className="xs:max-w-fit max-w-12 truncate">
-                        5 senaste säsongerna
-                      </span>
-                    </Route.Link>
-                  }
-                />
-                <MenubarTrigger
-                  className="text-[8px] xs:text-[10px] md:text-sm"
-                  value="seasons"
-                  nativeButton={false}
-                  render={
-                    <Route.Link
-                      to="/teams/$teamId/seasons"
-                      params={{ teamId }}
-                      search={(prev) => ({
-                        women: prev.women,
-                      })}
-                    >
-                      <span className="truncate">
-                        Alla säsonger
-                      </span>
-                    </Route.Link>
-                  }
-                />
-                <MenubarTrigger
-                  className="text-[8px] xs:text-[10px] md:text-sm"
-                  value="stats"
-                  nativeButton={false}
-                  render={
-                    <Route.Link
-                      to="/teams/$teamId/stats"
-                      params={{ teamId }}
-                      search={(prev) => ({
-                        women: prev.women,
-                      })}
-                    >
-                      <span className="truncate">
-                        Statistik
-                      </span>
-                    </Route.Link>
-                  }
-                />
-              </MenubarMenu>
-            </Menubar>
-          ) : null}
-          <div>
-            <Outlet />
-          </div>
+          {isMobile || !open ? <TeamMenu /> : null}
+          <Outlet />
         </div>
-      </CustomCatchBoundary>
-    </div>
+      </div>
+    </CustomCatchBoundary>
   )
 }

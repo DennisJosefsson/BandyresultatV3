@@ -12,7 +12,7 @@ const SingleTeamSeason = () => {
   if (data.status === 404) return null
 
   return (
-    <div className="@container/records mt-2 flex flex-col gap-2 sm:mt-4">
+    <div className="@container/records flex flex-col gap-2 pb-10">
       <div className="flex flex-row items-center justify-center gap-10">
         <route.Link
           to="/teams/$teamId/seasons/$seasonId"
@@ -47,9 +47,9 @@ const SingleTeamSeason = () => {
       <div className="flex flex-col gap-10">
         {data.seasonResult.map((comp) => (
           <section key={comp.competitionName} className="flex flex-col gap-6">
-            <h1 className="font-header text-2xl font-semibold tracking-tight">
+            <h2 className="font-header text-xl font-semibold tracking-tight">
               {comp.competitionName}
-            </h1>
+            </h2>
             {comp.seriesArray === null ? (
               <p className="text-sm">Laget har inga matcher i tävlingen än.</p>
             ) : (
