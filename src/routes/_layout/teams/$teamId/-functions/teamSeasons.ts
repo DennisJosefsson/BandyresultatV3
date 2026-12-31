@@ -23,10 +23,6 @@ type TeamSeasonReturn =
         seasonId: number
         year: string
       }>
-      rest: Array<{
-        seasonId: number
-        year: string
-      }>
     }
   | undefined
 
@@ -97,24 +93,11 @@ export const getTeamSeasons = createServerFn({
         description = `Säsongslista för ${team.teamname.name}`
         url = `https://bandyresultat.se/teams/${team.teamId}/seasons?women=${team.women}`
 
-        if (teamSeasons.length > 10) {
-          const copy = [...teamSeasons]
-          const head = copy.splice(0, 8)
-          return {
-            status: 200,
-            seasons: head,
-            rest: copy,
-            breadCrumb,
-            meta: { description, title, url },
-          }
-        } else {
-          return {
-            status: 200,
-            seasons: teamSeasons,
-            rest: [],
-            breadCrumb,
-            meta: { description, title, url },
-          }
+        return {
+          status: 200,
+          seasons: teamSeasons,
+          breadCrumb,
+          meta: { description, title, url },
         }
       } catch (error) {
         catchError(error)

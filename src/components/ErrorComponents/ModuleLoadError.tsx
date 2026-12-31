@@ -1,4 +1,5 @@
 import { Button } from '@/components/base/ui/button'
+import { ErrorPage, MailLink } from './ErrorPage'
 
 type ModuleLoadErrorProps = {
   status: 'reloading' | 'failed'
@@ -7,19 +8,23 @@ type ModuleLoadErrorProps = {
 function ModuleLoadError({ status }: ModuleLoadErrorProps) {
   if (status === 'reloading') {
     return (
-      <div role="status" className="mt-10 flex flex-row justify-center">
-        <p>Laddar om sidan...</p>
-      </div>
+      <p role="status" className="px-1 py-4 text-base font-normal">
+        Laddar om sidan...
+      </p>
     )
   }
 
   return (
-    <div role="alert" className="mx-2 mt-10 flex flex-col items-center gap-4 text-center">
-      <p>
-        En del av sidan kunde inte laddas. Kontrollera din internetanslutning och ladda om sidan.
-        Hjälper inte det, hör gärna av dig till dennis@bandyresultat.se.
-      </p>
-      <Button onClick={() => window.location.reload()}>Ladda om</Button>
+    <div role="alert">
+      <ErrorPage title="Sidan kunde inte laddas">
+        <p>
+          Kontrollera din internetanslutning och ladda om sidan. Hjälper inte det, hör gärna av dig
+          till <MailLink />.
+        </p>
+        <Button size="lg" onClick={() => window.location.reload()}>
+          Ladda om
+        </Button>
+      </ErrorPage>
     </div>
   )
 }

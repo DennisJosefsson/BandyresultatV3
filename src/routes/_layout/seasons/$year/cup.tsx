@@ -5,7 +5,9 @@ import {
   useChildMatches,
   useLoaderData,
 } from '@tanstack/react-router'
-import CupMenubar from './-components/Menubar/CupMenubar'
+import { RecordPage } from '@/components/Common/Records/RecordLayout'
+import CupRows from './-components/StartPages/CupRows'
+import SeasonMenu from './-components/Menubar/SeasonMenu'
 
 export const Route = createFileRoute(
   '/_layout/seasons/$year/cup',
@@ -36,7 +38,7 @@ export const Route = createFileRoute(
         },
         {
           property: 'og:url',
-          content: `https://bandyresultat.se/seasons/${match.params.year}}/cup?women=${women}`,
+          content: `https://bandyresultat.se/seasons/${match.params.year}/cup?women=${women}`,
         },
         {
           property: 'og:image',
@@ -52,14 +54,13 @@ export const Route = createFileRoute(
 function RouteComponent() {
   return (
     <CustomCatchBoundary id="cup">
-      <CupMenubar />
+      <SeasonMenu />
       <Cup />
     </CustomCatchBoundary>
   )
 }
 
 function Cup() {
-  const women = Route.useSearch({ select: (s) => s.women })
   const data = useLoaderData({
     from: '/_layout/seasons/$year',
   })
@@ -67,43 +68,16 @@ function Cup() {
 
   if (childMatches.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-row justify-center">
-          <h3 className="text-xs font-semibold sm:text-sm md:text-base">
-            Välj cup
-          </h3>
-        </div>
-        <div className="flex flex-row justify-center">
+      <div className="@container/records">
+        <RecordPage title="Cuper">
           {data.status === 200 && data.cups.length > 0 ? (
-            <div className="flex flex-row gap-2 justify-center">
-              {data.cups.map((cup) => {
-                return (
-                  <Route.Link
-                    to="/seasons/$year/cup/$competitionName"
-                    search={{ women }}
-                    params={(prev) => ({
-                      ...prev,
-                      competitionName: cup.competitionName,
-                    })}
-                    key={cup.competitionId.toString()}
-                  >
-                    <div className="grid grid-cols-2 xs:flex flex-row items-center justify-center gap-2 xs:gap-4 border px-4 py-2 shadow-xs sm:gap-8 md:shadow-sm w-50 xs:w-full">
-                      <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm justify-self-start">
-                        {cup.competitionName}
-                      </span>
-                    </div>
-                  </Route.Link>
-                )
-              })}
-            </div>
+            <CupRows />
           ) : (
-            <div>
-              <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm justify-self-start">
-                Finns inga cuper inlagda det här året.
-              </span>
-            </div>
+            <p className="text-base font-normal">
+              Det finns inga cuper inlagda för den här säsongen.
+            </p>
           )}
-        </div>
+        </RecordPage>
       </div>
     )
   }

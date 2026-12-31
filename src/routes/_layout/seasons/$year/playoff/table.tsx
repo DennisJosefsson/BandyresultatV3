@@ -4,9 +4,10 @@ import {
   Await,
   createFileRoute,
 } from '@tanstack/react-router'
-import SeasonPlayoffTables from '../-components/Playoff/SeasonPlayoffTables'
+import PlayoffTables from '../-components/Playoff/PlayoffTables'
 import { getPlayoffTable } from '../-functions/playoff/getPlayoffTable'
 import { getPlayoffTableMeta } from '../-functions/playoff/getPlayoffTableMeta'
+import SeasonMessage from '../-components/SeasonMessage'
 
 export const Route = createFileRoute(
   '/_layout/seasons/$year/playoff/table',
@@ -79,19 +80,18 @@ function RouteComponent() {
       {(data) => {
         if (!data) return null
         if (data.status === 404) {
-          return (
-            <div className="mt-4 flex flex-col justify-center text-sm">
-              <div className="mb-4 flex flex-row justify-center">
-                <span className="xs:text-[10px] text-[8px] font-semibold sm:text-xs lg:text-sm">
-                  {data.message}
-                </span>
-              </div>
-            </div>
-          )
+          return <SeasonMessage message={data.message} />
         }
         return (
           <CustomCatchBoundary id="seasonPlayoff">
-            <SeasonPlayoffTables {...data} />
+            <PlayoffTables
+              title="Slutspel"
+              finalGames={data.finalGames}
+              bronzeGames={data.bronzeGames}
+              playoffTree={data.playoffTree}
+              isSharedTitle={data.isSharedTitle}
+              playoffSeries={data.playoffSeries}
+            />
           </CustomCatchBoundary>
         )
       }}

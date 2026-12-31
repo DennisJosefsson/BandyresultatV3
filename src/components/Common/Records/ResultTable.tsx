@@ -33,10 +33,11 @@ const groupSpacing = '[&:not(:last-child)>tr:last-child>*]:pb-4'
 /** One team's results in several series, with a row for each. */
 export function ResultTable({ groups }: { groups: Array<TableGroup> }) {
   return (
-    <div className="border bg-card p-3 @sm/records:p-4">
-      <table className="w-full table-fixed text-sm tabular-nums">
+    <div className="border bg-card p-3 @max-[19rem]/records:px-2 @sm/records:p-4">
+      {/* On phones, columns are as wide as their numbers need, to fit four digits. */}
+      <table className="w-full text-sm tabular-nums @max-[19rem]/records:text-[11px] @md/records:table-fixed">
         <thead>
-          <tr className="text-xs text-muted-foreground">
+          <tr className="text-xs text-muted-foreground @max-[19rem]/records:text-[11px]">
             <th scope="col" className="hidden w-2/5 text-left font-normal @2xl/records:table-cell">
               Serie
             </th>
@@ -56,7 +57,7 @@ export function ResultTable({ groups }: { groups: Array<TableGroup> }) {
                 <th
                   colSpan={columns.length}
                   scope="colgroup"
-                  className="pt-4 pb-1 text-left font-header font-semibold"
+                  className="pt-4 pb-1 text-left font-header text-sm font-semibold"
                 >
                   {group.title}
                 </th>
@@ -80,7 +81,7 @@ function Rows({ name, numbers, isTotal }: Omit<TableRow, 'key'>) {
         <th
           colSpan={columns.length}
           scope="rowgroup"
-          className={cn('pt-2 text-left font-normal', isTotal && 'font-semibold')}
+          className={cn('pt-2 text-left text-sm font-normal', isTotal && 'font-semibold')}
         >
           {name}
         </th>

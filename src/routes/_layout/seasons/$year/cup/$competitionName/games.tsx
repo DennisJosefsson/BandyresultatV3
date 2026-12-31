@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import GamesList from '../-components/Games/GamesList'
+import CupGames from '../-components/Games/CupGames'
 import { getCupGames } from '../-functions/getCupGames'
+import SeasonMessage from '../../-components/SeasonMessage'
 
 export const Route = createFileRoute(
   '/_layout/seasons/$year/cup/$competitionName/games',
@@ -82,28 +83,13 @@ function RouteComponent() {
   })
 
   if (data.status === 404) {
-    return (
-      <div className="mt-4 flex flex-row justify-center">
-        <span className="xs:text-xs text-[8px] sm:text-sm">
-          {data.message}
-        </span>
-      </div>
-    )
+    return <SeasonMessage message={data.message} />
   }
 
   return (
-    <div className="@container mx-1 flex flex-col gap-2 @sm:gap-4">
-      <div className="flex gap-4 @5xl:grid @5xl:grid-cols-2 mt-2 flex-col">
-        <GamesList
-          gamesArray={data.played}
-          title="Spelade"
-        />
-
-        <GamesList
-          gamesArray={data.unplayed}
-          title="Kommande"
-        />
-      </div>
-    </div>
+    <CupGames
+      played={data.played}
+      unplayed={data.unplayed}
+    />
   )
 }

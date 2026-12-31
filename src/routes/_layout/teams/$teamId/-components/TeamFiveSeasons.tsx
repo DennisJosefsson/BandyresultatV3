@@ -1,16 +1,17 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { ResultTable } from '@/components/Common/Records/ResultTable'
+import { PageMessage } from '@/components/Common/PageMessage'
 
 const route = getRouteApi('/_layout/teams/$teamId/latest/')
 
 const TeamFiveSeasonsTables = () => {
   const data = route.useLoaderData()
   if (data.status === 404) {
-    return <p className="mt-4 text-center text-sm font-semibold">{data.message}</p>
+    return <PageMessage>{data.message}</PageMessage>
   }
 
   return (
-    <div className="@container/records mt-5 sm:mt-4">
+    <div className="@container/records">
       <div className="flex max-w-7xl flex-col gap-10 pb-10">
         {data.fiveSeasons.map(({ season, competitions }) => (
           <section key={season}>

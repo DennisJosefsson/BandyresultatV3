@@ -3,6 +3,7 @@ import {
   competitions,
   playoffseason,
   seasons,
+  teamgames,
 } from '@/db/schema'
 import { mvPlayoff } from '@/db/views/playoffViews'
 import { catchError } from '@/lib/middlewares/errors/catchError'
@@ -28,6 +29,8 @@ type PlayoffTableReturn =
       bronzeGames: FinalAndBronze | null
       playoffTree: Array<PlayoffTree> | null
       playoffSeries: Array<PlayoffSeries> | null
+      /** A drawn final that was never replayed, with both teams as winners. */
+      isSharedTitle: boolean
       playoffSeason: typeof playoffseason.$inferSelect
     }
   | {
@@ -124,9 +127,23 @@ export const getPlayoffTable = createServerFn({
           )
           .then((res) => res[0])
 
+        const finalGameIds =
+          playoffDataV2?.finalGames?.games.map((game) => game.gameId) ?? []
+        const drawnWins = await db
+          .select({ teamGameId: teamgames.teamGameId })
+          .from(teamgames)
+          .where(
+            and(
+              inArray(teamgames.gameId, finalGameIds),
+              eq(teamgames.win, true),
+              eq(teamgames.draw, true),
+            ),
+          )
+
         return {
           status: 200,
           ...playoffDataV2,
+          isSharedTitle: drawnWins.length === 2,
           playoffSeason,
         }
       } catch (error) {

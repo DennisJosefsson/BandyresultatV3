@@ -1,8 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router'
-import Loading from '@/components/Loading/Loading'
+import { getSearchResults } from './-functions/getSearchResults'
 import Search from './-components/Search'
 
 export const Route = createFileRoute('/_layout/search/')({
+  // The address holds the whole search, so that it can be shared, reloaded and
+  // returned to.
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps }) => {
+    if (!deps.submit) return null
+    const results = await getSearchResults({ data: deps })
+    if (!results) throw new Error('Missing search results')
+
+    return results
+  },
   head: () => ({
     meta: [
       {
@@ -36,5 +46,4 @@ export const Route = createFileRoute('/_layout/search/')({
     ],
   }),
   component: Search,
-  pendingComponent: () => <Loading page="search" />,
 })

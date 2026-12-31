@@ -1,17 +1,12 @@
 import { getRouteApi } from '@tanstack/react-router'
-import TableList from './TableList'
+import { SerieTable } from '@/components/Common/Tables/SerieTable'
 
-const route = getRouteApi(
-  '/_layout/seasons/$year/cup/$competitionName/tables',
-)
+const route = getRouteApi('/_layout/seasons/$year/cup/$competitionName/tables')
 
 const CupTables = () => {
   const data = route.useLoaderData({
     select(match) {
-      if (!match)
-        throw new Error(
-          'Missing data in CupTables useLoaderData',
-        )
+      if (!match) throw new Error('Missing data in CupTables useLoaderData')
 
       return match.data
     },
@@ -20,20 +15,21 @@ const CupTables = () => {
   if (data.status === 404) return null
 
   if (data.tableLength === 0) {
-    return (
-      <div className="mt-4 flex flex-row justify-center">
-        <span className="xs:text-xs text-[8px] sm:text-sm">
-          Inga tabeller för denna turnering än.
-        </span>
-      </div>
-    )
+    return <p className="mt-4 text-center text-sm">Inga tabeller för denna turnering än.</p>
   }
 
   return (
-    <div>
-      {data.tables.length > 0 ? (
-        <TableList tableArray={data.tables} />
-      ) : null}
+    <div className="mt-2 mb-6 flex max-w-7xl flex-col gap-10">
+      {data.tables.map((serie) => (
+        <SerieTable
+          key={serie.serieId}
+          name={serie.serieName}
+          rows={serie.tableArray}
+          dividers={serie.serieStructure}
+          comment={serie.comment}
+          emptyText="Finns ingen tabell för denna grupp än."
+        />
+      ))}
     </div>
   )
 }

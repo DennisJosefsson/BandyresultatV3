@@ -17,6 +17,14 @@ export function Datum({
   return <span className={className}>{datum}</span>
 }
 
+/** Short, for dates where the year is clear from the page. */
+export function DayAndMonth({ children }: { children: string }) {
+  const date = new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'long' }).format(
+    new Date(children),
+  )
+  return <span className="whitespace-nowrap">{date}</span>
+}
+
 /** From one date to another. Breaks only between the dates. */
 export function DatePeriod({
   start,

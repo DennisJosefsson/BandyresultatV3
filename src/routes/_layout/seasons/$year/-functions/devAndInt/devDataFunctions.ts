@@ -750,6 +750,7 @@ function tableSorting({
           ) {
             return teamA.team.casualName.localeCompare(
               teamB.team.casualName,
+              'sv',
             )
           }
 
@@ -796,6 +797,7 @@ function tableSorting({
             ) {
               return teamA.team.casualName.localeCompare(
                 teamB.team.casualName,
+                'sv',
               )
             }
 

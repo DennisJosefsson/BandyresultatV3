@@ -125,7 +125,10 @@ export const getSearchTeams = createServerFn({
           ),
         )
 
-      const teamArray = [...firstDivTeams, ...allTeams]
+      const teamArray = [
+        ...firstDivTeams.map((team) => ({ ...team, isTopDivision: true })),
+        ...allTeams.map((team) => ({ ...team, isTopDivision: false })),
+      ]
 
       return teamArray
     } catch (error) {

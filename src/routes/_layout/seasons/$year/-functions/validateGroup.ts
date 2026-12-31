@@ -19,6 +19,7 @@ type ValidateGroupReturn =
       status: 200
       breadCrumb: string
       serieName: string
+      hasStatic: boolean
       meta: Meta
     }
   | undefined
@@ -43,11 +44,12 @@ export const validateGroup = createServerFn({
         if (!seasonYear)
           throw new Error('Säsongen finns inte.')
 
-        const title = `Bandyresultat - ${group} - ${women === true ? 'Damer' : 'Herrar'} ${seasonYear!}`
+        const getTitle = (name: string) =>
+          `Bandyresultat - ${name} - ${women === true ? 'Damer' : 'Herrar'} ${seasonYear!}`
         const url = `https://bandyresultat.se/seasons/${year}/${group}?women=${women}`
         const description = `Serien ${group} ${seasonYear} ${women ? 'damer' : 'herrar'}`
         const meta = {
-          title,
+          title: getTitle('Serie'),
           url,
           description,
         }
@@ -80,13 +82,18 @@ export const validateGroup = createServerFn({
             status: 404,
             breadCrumb: 'Serie',
             meta,
-            message: `Ingen ${women ? 'dam' : 'herr'}serie med detta namn ${seasonYear}. Välj en ny i listan. Groupvalidation`,
+            message: `Ingen ${women ? 'dam' : 'herr'}serie med detta namn ${seasonYear}. Välj en ny i listan.`,
           }
         return {
           status: 200,
           breadCrumb: serie.serieName,
           serieName: serie.serieName,
-          meta,
+          hasStatic: Boolean(serie.hasStatic),
+          meta: {
+            ...meta,
+            title: getTitle(serie.serieName),
+            description: `Serien ${serie.serieName} ${seasonYear} ${women ? 'damer' : 'herrar'}`,
+          },
         }
       } catch (error) {
         catchError(error)

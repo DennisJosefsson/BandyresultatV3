@@ -1,37 +1,53 @@
-import { Datum } from '@/components/Common/Date'
+import { StarIcon } from 'lucide-react'
 import type { Game } from '@/lib/types/game'
-import { getRouteApi } from '@tanstack/react-router'
-import GamesDataTable from './GamesDataTable'
-import { columns } from './gamesColumn'
+import { cn } from '@/lib/utils/utils'
+import { useCookies } from '@/lib/contexts/cookieContext'
+import { Datum } from '@/components/Common/Date'
 
-const route = getRouteApi(
-  '/_layout/seasons/$year/$group/development',
-)
+type DevelopmentGame = Omit<Game, 'season'>
 
 type DevelopmentGamesListProps = {
-  games: Array<{
-    date: string
-    games: Array<Omit<Game, 'season'>>
-  }>
+  date: string
+  games: Array<DevelopmentGame>
 }
 
-const DevelopmentGamesList = ({
-  games,
-}: DevelopmentGamesListProps) => {
-  const index = route.useSearch({ select: (s) => s.index })
-
+/** The games of one match day, with one line for each to leave room for the table. */
+const DevelopmentGamesList = ({ date, games }: DevelopmentGamesListProps) => {
   return (
-    <div>
-      <div className="text-[10px] font-semibold tracking-wide @sm/dev:text-xs @3xl/dev:text-sm mt-2">
-        <Datum>{games[index]?.date}</Datum>
-      </div>
-      {games[index]?.games.length > 0 ? (
-        <GamesDataTable
-          columns={columns}
-          data={games[index]?.games}
-        />
-      ) : null}
+    <div className="min-w-0">
+      <h2 className="mb-3 font-header text-lg font-semibold">
+        <Datum>{date}</Datum>
+      </h2>
+      {games.length > 0 ? (
+        <ul className="divide-y border bg-card text-xs font-normal @sm/dev:text-sm">
+          {games.map((game) => (
+            <li
+              key={game.gameId}
+              className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 px-2 py-2 @sm/dev:px-3"
+            >
+              <TeamName teamId={game.homeTeamId} name={game.home.casualName} />
+              <TeamName teamId={game.awayTeamId} name={game.away.casualName} />
+              <span className="min-w-8 text-right font-semibold whitespace-nowrap tabular-nums">
+                {game.result}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm font-normal">Inga matcher spelade än.</p>
+      )}
     </div>
+  )
+}
+
+function TeamName({ teamId, name }: { teamId: number; name: string }) {
+  const { favTeams } = useCookies()
+  const isFavourite = favTeams.includes(teamId)
+  return (
+    <span className={cn('flex min-w-0 items-center gap-1', isFavourite && 'font-semibold')}>
+      <span className="truncate">{name}</span>
+      {isFavourite ? <StarIcon aria-label="Favoritlag" className="size-3 shrink-0" /> : null}
+    </span>
   )
 }
 

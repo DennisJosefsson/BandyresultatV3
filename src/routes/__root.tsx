@@ -1,6 +1,6 @@
-import DefaultNotFound from '@/components/ErrorComponents/DefaultNotFound'
-import ModuleLoadError from '@/components/ErrorComponents/ModuleLoadError'
-import Header from '@/components/Header/Header'
+import DefaultErrorComponent from '@/components/ErrorComponents/DefaultErrorComponent'
+import { RootNotFound } from '@/components/ErrorComponents/DefaultNotFound'
+import { ErrorShell } from '@/components/ErrorComponents/ErrorPage'
 import { TooltipProvider } from '@/components/base/ui/tooltip'
 import { CookieProvider } from '@/lib/contexts/cookieContext'
 import { ThemeProvider } from '@/lib/contexts/themeContext'
@@ -10,17 +10,15 @@ import { getSortPlayedGamesServerFn } from '@/lib/cookieFunctions/sortPlayedGame
 import { getSortPlayoffGamesServerFn } from '@/lib/cookieFunctions/sortPlayoffGames'
 import { getSortUnplayedGamesServerFn } from '@/lib/cookieFunctions/sortUnplayedGames'
 import { getThemeServerFn } from '@/lib/cookieFunctions/theme'
-import { getModuleLoadErrorStatus } from '@/lib/utils/moduleLoadErrors'
 import type { QueryClient } from '@tanstack/react-query'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import {
   HeadContent,
-  Link,
-  Outlet,
   Scripts,
   createRootRouteWithContext,
   retainSearchParams,
 } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { z } from 'zod'
 import ClerkProvider from '../integrations/clerk/provider'
 import appCss from '../styles.css?url'
@@ -135,12 +133,32 @@ export const Route =
         sortUnplayedGames,
       }
     },
-    notFoundComponent: DefaultNotFound,
+    notFoundComponent: RootNotFound,
     errorComponent: ErrorComponent,
     shellComponent: RootDocument,
   })
 
-function RootDocument() {
+/** For when the loader fails, as this also surrounds the error page. */
+const defaultSettings = {
+  theme: 'system',
+  sortGames: 'unplayed',
+  sortPlayoffGames: 'unplayed',
+  sortPlayedGames: 'desc',
+  sortUnplayedGames: 'desc',
+} as const
+
+function useSettings() {
+  const settings:
+    | ReturnType<typeof Route.useLoaderData>
+    | undefined = Route.useLoaderData()
+  return settings ?? { ...defaultSettings, favTeams: [] }
+}
+
+function RootDocument({
+  children,
+}: {
+  children: ReactNode
+}) {
   const {
     favTeams,
     theme,
@@ -148,12 +166,12 @@ function RootDocument() {
     sortPlayoffGames,
     sortPlayedGames,
     sortUnplayedGames,
-  } = Route.useLoaderData()
+  } = useSettings()
 
   return (
     <html
       className={theme}
-      lang="en"
+      lang="sv"
       suppressHydrationWarning
     >
       <head>
@@ -170,7 +188,7 @@ function RootDocument() {
               sortUnplayedGames={sortUnplayedGames}
             >
               <TooltipProvider>
-                <Outlet />
+                {children}
               </TooltipProvider>
             </CookieProvider>
           </ThemeProvider>
@@ -183,31 +201,9 @@ function RootDocument() {
 }
 
 function ErrorComponent({ error }: ErrorComponentProps) {
-  const moduleLoadErrorStatus = getModuleLoadErrorStatus(error)
-  if (moduleLoadErrorStatus) {
-    return (
-      <>
-        <Header />
-        <ModuleLoadError status={moduleLoadErrorStatus} />
-      </>
-    )
-  }
   return (
-    <>
-      <Header />
-      <div className="mt-10 flex flex-row items-center justify-center">
-        <p>
-          Något gick tyvärr fel,tillbaka till{' '}
-          <Link
-            to="/"
-            search={{ women: false }}
-            className="underline"
-          >
-            förstasidan
-          </Link>
-          .
-        </p>
-      </div>
-    </>
+    <ErrorShell>
+      <DefaultErrorComponent error={error} />
+    </ErrorShell>
   )
 }

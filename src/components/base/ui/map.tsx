@@ -26,6 +26,8 @@ function getDocumentTheme(): Theme | null {
   if (typeof document === 'undefined') return null
   if (document.documentElement.classList.contains('dark')) return 'dark'
   if (document.documentElement.classList.contains('light')) return 'light'
+  // The site is light until the visitor chooses a theme, whatever the system uses.
+  if (document.documentElement.classList.contains('system')) return 'light'
   return null
 }
 
@@ -692,10 +694,10 @@ function MapControls({
     >
       {showZoom && (
         <ControlGroup>
-          <ControlButton onClick={handleZoomIn} label="Zoom in">
+          <ControlButton onClick={handleZoomIn} label="Zooma in">
             <Plus className="size-4" />
           </ControlButton>
-          <ControlButton onClick={handleZoomOut} label="Zoom out">
+          <ControlButton onClick={handleZoomOut} label="Zooma ut">
             <Minus className="size-4" />
           </ControlButton>
         </ControlGroup>

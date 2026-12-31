@@ -11,7 +11,7 @@ const TeamCuriosities = () => {
   const { stats } = data
 
   return (
-    <div className="@container/records mt-2 sm:mt-4">
+    <div className="@container/records">
       <div className="flex max-w-7xl flex-col gap-10 pb-10">
         <SeasonTotals stats={stats} />
         <Streaks stats={stats} />

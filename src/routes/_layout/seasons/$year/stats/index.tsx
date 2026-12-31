@@ -2,6 +2,8 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import SeasonStats from '../-components/Stats/SeasonStats'
 import { getSeasonStats } from './-functions/getSeasonStats'
+import SeasonMenu from '../-components/Menubar/SeasonMenu'
+import SeasonMessage from '../-components/SeasonMessage'
 
 export const Route = createFileRoute(
   '/_layout/seasons/$year/stats/',
@@ -17,7 +19,7 @@ export const Route = createFileRoute(
   },
   staticData: { breadcrumb: 'Säsongsstatistik' },
   head: (ctx) => {
-    const title = `Bandyresultat - Säsongsstatistik ${ctx.match.context.seasonYear} ${ctx.match.search.women ? 'Damher' : 'Herrar'}`
+    const title = `Bandyresultat - Säsongsstatistik ${ctx.match.context.seasonYear} ${ctx.match.search.women ? 'Damer' : 'Herrar'}`
     const url = `https://www.bandyresultat.se${ctx.match.pathname}?women=${ctx.match.search.women}`
     return {
       meta: [
@@ -61,26 +63,23 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const data = Route.useLoaderData()
   if (data.status === 404) {
-    return (
-      <div className="flex flex-row justify-center mt-4">
-        <span className="font-semibold">
-          {data.message}
-        </span>
-      </div>
-    )
+    return <SeasonMessage message={data.message} />
   }
 
   return (
-    <SeasonStats
-      title="Säsongsstatistik"
-      stats={data.stats.allStats}
-      divisionStats={data.stats.divisionStats.filter(
-        (division) =>
-          division.homeWinCount !== null &&
-          division.drawCount !== null &&
-          division.awayWinCount !== null,
-      )}
-      games={data.stats.maxMinGames}
-    />
+    <div className="flex flex-col gap-2">
+      <SeasonMenu />
+      <SeasonStats
+        title="Säsongsstatistik"
+        stats={data.stats.allStats}
+        divisionStats={data.stats.divisionStats.filter(
+          (division) =>
+            division.homeWinCount !== null &&
+            division.drawCount !== null &&
+            division.awayWinCount !== null,
+        )}
+        games={data.stats.maxMinGames}
+      />
+    </div>
   )
 }
