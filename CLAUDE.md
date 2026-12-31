@@ -63,7 +63,7 @@ Tests sit next to the code they test, inside the `-functions` folders. Never put
 - A `serie` is one group within a season, identified by its `group` code (`elitserien`, `AllsvNorr`, `Q1`). Display names are in `groupConstant` in `src/lib/utils/constants.ts`.
 - Each game has one row in `games` and two in `teamgames`, one from each team's perspective. Any write to a game must keep all three in sync.
 - A win gives 2 points and a draw 1. Some series also have bonus points.
-- League tables come from materialized views, so new results do not show until the views are refreshed (`refreshMaterializedViews.ts`).
+- League tables come from materialized views, so new results do not show until the views are refreshed. `pg_cron` does this inside the production database, some views in the evening and the rest at night or weekly. The jobs are not in the repo. They must use `concurrently`, or pages that read the view have to wait. The dashboard has no refresh button: `refreshMaterializedViews.ts` is only used by a test.
 - The views are declared with `.existing()`: their SQL lives in the database. `tests/db/schema.sql` has a copy to read. Changing the TypeScript declaration or the copy does not change the view.
 
 ### Levels
