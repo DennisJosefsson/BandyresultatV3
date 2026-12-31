@@ -252,7 +252,8 @@ On 2026-12-29, visitors got "Timed out while waiting for an open slot in the poo
 - [x] Raise Hyperdrive's connection limit from 5 to 10.
 - [x] Use `concurrently` in all active refresh jobs.
 - [x] Move the refreshes that are not needed the same evening to the night.
-- [ ] Check after an evening refresh that the errors are gone and that "waiting clients" in Hyperdrive's metrics stays low. If not, lower `max` in `src/db/requestPool.ts` from 5 to 2 or 3, so that one request cannot take half of the connections.
+- [x] Lower `max` in `src/db/requestPool.ts` from 5 to 2 connections per request. A few errors remained on 2026-12-30, mostly in batches that looked like bots. Locally, no page used more than 3 connections before, and load times did not change, so expect a small effect.
+- [ ] Check after the release that the errors stay rare and that "waiting clients" in Hyperdrive's metrics stays low.
 
 Leave the old site running, so that it is possible to switch back.
 
