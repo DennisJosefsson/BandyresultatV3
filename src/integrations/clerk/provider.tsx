@@ -1,7 +1,9 @@
 import { clientEnv } from '@/lib/env/clientEnv'
-import { svSE } from '@clerk/localizations'
 import { ClerkProvider } from '@clerk/react'
 import { shadcn } from '@clerk/ui/themes'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import type { ComponentProps } from 'react'
+import { SwedishTextsContext } from './swedishTexts'
 // import '@clerk/ui/themes/shadcn.css'
 
 const PUBLISHABLE_KEY = clientEnv.VITE_CLERK_PUBLISHABLE_KEY
@@ -11,11 +13,37 @@ if (!PUBLISHABLE_KEY) {
   )
 }
 
+type Localization = ComponentProps<
+  typeof ClerkProvider
+>['localization']
+
 export default function AppClerkProvider({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const [localization, setLocalization] =
+    useState<Localization>()
+  const [isReady, setIsReady] = useState(false)
+  const isLoading = useRef(false)
+
+  const load = useCallback(() => {
+    if (isLoading.current) return
+    isLoading.current = true
+    import('@clerk/localizations/sv-SE')
+      .then(({ svSE }) => setLocalization(svSE))
+      // Logging in works in English too.
+      .catch((error: unknown) =>
+        console.error('Clerk texts: ', error),
+      )
+      .finally(() => setIsReady(true))
+  }, [])
+
+  const swedishTexts = useMemo(
+    () => ({ isReady, load }),
+    [isReady, load],
+  )
+
   return (
     <ClerkProvider
       publishableKey={PUBLISHABLE_KEY}
@@ -38,9 +66,11 @@ export default function AppClerkProvider({
           },
         },
       }}
-      localization={svSE}
+      localization={localization}
     >
-      {children}
+      <SwedishTextsContext value={swedishTexts}>
+        {children}
+      </SwedishTextsContext>
     </ClerkProvider>
   )
 }
