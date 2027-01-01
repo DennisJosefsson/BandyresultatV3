@@ -27,13 +27,11 @@ export const Route = createFileRoute(
   }),
   shouldReload: false,
   loader: async ({ params, deps }) => {
-    const intMeta = await getDevAndIntMeta({
-      data: {
-        group: params.group,
-        year: params.year,
-        women: deps.women,
-        origin: 'interval',
-      },
+    const intMeta = getDevAndIntMeta({
+      group: params.group,
+      year: params.year,
+      women: deps.women,
+      origin: 'interval',
     })
     const data = getDevData({
       data: {
@@ -42,7 +40,6 @@ export const Route = createFileRoute(
         women: deps.women,
       },
     })
-    if (!data || !intMeta) throw new Error('Missing data')
 
     return { data, intMeta }
   },
@@ -50,7 +47,7 @@ export const Route = createFileRoute(
 
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData?.breadCrumb ?? 'Intervall',
+      match.loaderData?.intMeta.breadCrumb ?? 'Intervall',
   },
   head: ({ loaderData }) => ({
     meta: [

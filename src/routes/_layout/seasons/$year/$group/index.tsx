@@ -7,19 +7,14 @@ import {
 } from '@tanstack/react-router'
 import SeasonMessage from '../-components/SeasonMessage'
 import SerieStart from '../-components/StartPages/SerieStart'
-import { validateGroup } from '../-functions/validateGroup'
 
 export const Route = createFileRoute(
   '/_layout/seasons/$year/$group/',
 )({
   loaderDeps: ({ search: { women } }) => ({ women }),
-  loader: async ({
-    params: { year, group },
-    deps: { women },
-  }) => {
-    const data = await validateGroup({
-      data: { year, group, women },
-    })
+  loader: async ({ parentMatchPromise }) => {
+    // The parent route has already fetched the same group.
+    const { loaderData: data } = await parentMatchPromise
 
     if (!data)
       throw new Error('Missing groupValidation data')

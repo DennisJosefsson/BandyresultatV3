@@ -824,16 +824,20 @@ export const getAllFirstDivisionSeasonsV2 = (
 export const getCompareStats = async (
   teamArray: Array<number>,
 ) => {
-  const { firstGames, latestGames } =
-    await getFirstAndLastGames(teamArray)
-
-  const latestHomeWin = await getLatestHomeWin(teamArray)
-  const latestAwayWin = await getLatestAwayWin(teamArray)
-
-  const stats = await db
-    .select()
-    .from(mvTeamStats)
-    .where(inArray(mvTeamStats.teamId, teamArray))
+  const [
+    { firstGames, latestGames },
+    latestHomeWin,
+    latestAwayWin,
+    stats,
+  ] = await Promise.all([
+    getFirstAndLastGames(teamArray),
+    getLatestHomeWin(teamArray),
+    getLatestAwayWin(teamArray),
+    db
+      .select()
+      .from(mvTeamStats)
+      .where(inArray(mvTeamStats.teamId, teamArray)),
+  ])
 
   return {
     stats,

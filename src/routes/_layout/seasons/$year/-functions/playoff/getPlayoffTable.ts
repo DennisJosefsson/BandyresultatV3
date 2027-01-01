@@ -129,16 +129,19 @@ export const getPlayoffTable = createServerFn({
 
         const finalGameIds =
           playoffDataV2?.finalGames?.games.map((game) => game.gameId) ?? []
-        const drawnWins = await db
-          .select({ teamGameId: teamgames.teamGameId })
-          .from(teamgames)
-          .where(
-            and(
-              inArray(teamgames.gameId, finalGameIds),
-              eq(teamgames.win, true),
-              eq(teamgames.draw, true),
-            ),
-          )
+        const drawnWins =
+          finalGameIds.length === 0
+            ? []
+            : await db
+                .select({ teamGameId: teamgames.teamGameId })
+                .from(teamgames)
+                .where(
+                  and(
+                    inArray(teamgames.gameId, finalGameIds),
+                    eq(teamgames.win, true),
+                    eq(teamgames.draw, true),
+                  ),
+                )
 
         return {
           status: 200,

@@ -50,6 +50,12 @@ export const getPlayoffStats = createServerFn({
           )
           .then((res) => res[0])
 
+        if (!playoffStats) {
+          throw new Error404({
+            message: 'Ingen statistik för slutspelet.',
+          })
+        }
+
         const everyNull = Object.values(
           playoffStats.allStats,
         ).every((val) => val === null)

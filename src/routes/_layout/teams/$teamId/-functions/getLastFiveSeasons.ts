@@ -187,6 +187,7 @@ export const getLastFiveSeasons = async ({
         and(
           eq(tables.teamId, teamId),
           inArray(tables.seasonId, unparsedSeasons),
+          eq(series.hasStatic, true),
         ),
       )
       .orderBy(

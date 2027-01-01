@@ -39,13 +39,11 @@ export const Route = createFileRoute(
     }
   },
   loader: async ({ deps, params }) => {
-    const tableMeta = await getTableMeta({
-      data: {
-        group: params.group,
-        year: params.year,
-        women: deps.women,
-        table: params.table,
-      },
+    const tableMeta = getTableMeta({
+      group: params.group,
+      year: params.year,
+      women: deps.women,
+      table: params.table,
     })
     const data = getTables({
       data: {
@@ -55,7 +53,6 @@ export const Route = createFileRoute(
         table: params.table,
       },
     })
-    if (!data || !tableMeta) throw new Error('Missing data')
 
     return { data, tableMeta }
   },
@@ -63,7 +60,7 @@ export const Route = createFileRoute(
 
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData?.breadCrumb ?? 'Tabell',
+      match.loaderData?.tableMeta.breadCrumb ?? 'Tabell',
   },
   head: ({ loaderData }) => ({
     meta: [

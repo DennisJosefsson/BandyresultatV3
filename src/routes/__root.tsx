@@ -5,10 +5,6 @@ import { TooltipProvider } from '@/components/base/ui/tooltip'
 import { CookieProvider } from '@/lib/contexts/cookieContext'
 import { ThemeProvider } from '@/lib/contexts/themeContext'
 import { getFavTeamsServerFn } from '@/lib/cookieFunctions/favTeams'
-import { getSortGamesServerFn } from '@/lib/cookieFunctions/sortGames'
-import { getSortPlayedGamesServerFn } from '@/lib/cookieFunctions/sortPlayedGames'
-import { getSortPlayoffGamesServerFn } from '@/lib/cookieFunctions/sortPlayoffGames'
-import { getSortUnplayedGamesServerFn } from '@/lib/cookieFunctions/sortUnplayedGames'
 import { getThemeServerFn } from '@/lib/cookieFunctions/theme'
 import type { QueryClient } from '@tanstack/react-query'
 import type { ErrorComponentProps } from '@tanstack/react-router'
@@ -115,23 +111,11 @@ export const Route =
       middlewares: [retainSearchParams(['women'])],
     },
     loader: async () => {
-      const favTeams = await getFavTeamsServerFn()
-      const sortGames = await getSortGamesServerFn()
-      const sortPlayoffGames =
-        await getSortPlayoffGamesServerFn()
-      const sortPlayedGames =
-        await getSortPlayedGamesServerFn()
-      const sortUnplayedGames =
-        await getSortUnplayedGamesServerFn()
-      const theme = await getThemeServerFn()
-      return {
-        favTeams,
-        theme,
-        sortGames,
-        sortPlayoffGames,
-        sortPlayedGames,
-        sortUnplayedGames,
-      }
+      const [favTeams, theme] = await Promise.all([
+        getFavTeamsServerFn(),
+        getThemeServerFn(),
+      ])
+      return { favTeams, theme }
     },
     notFoundComponent: RootNotFound,
     errorComponent: ErrorComponent,
@@ -139,13 +123,7 @@ export const Route =
   })
 
 /** For when the loader fails, as this also surrounds the error page. */
-const defaultSettings = {
-  theme: 'system',
-  sortGames: 'unplayed',
-  sortPlayoffGames: 'unplayed',
-  sortPlayedGames: 'desc',
-  sortUnplayedGames: 'desc',
-} as const
+const defaultSettings = { theme: 'system' } as const
 
 function useSettings() {
   const settings:
@@ -159,14 +137,7 @@ function RootDocument({
 }: {
   children: ReactNode
 }) {
-  const {
-    favTeams,
-    theme,
-    sortGames,
-    sortPlayoffGames,
-    sortPlayedGames,
-    sortUnplayedGames,
-  } = useSettings()
+  const { favTeams, theme } = useSettings()
 
   return (
     <html
@@ -180,13 +151,7 @@ function RootDocument({
       <body>
         <ClerkProvider>
           <ThemeProvider theme={theme}>
-            <CookieProvider
-              favTeams={favTeams}
-              sortGames={sortGames}
-              sortPlayoffGames={sortPlayoffGames}
-              sortPlayedGames={sortPlayedGames}
-              sortUnplayedGames={sortUnplayedGames}
-            >
+            <CookieProvider favTeams={favTeams}>
               <TooltipProvider>
                 {children}
               </TooltipProvider>

@@ -19,12 +19,10 @@ export const Route = createFileRoute(
 )({
   loaderDeps: ({ search: { women } }) => ({ women }),
   loader: async ({ deps, params }) => {
-    const mapMeta = await getTeamsForGroupMapMeta({
-      data: {
-        group: params.group,
-        year: params.year,
-        women: deps.women,
-      },
+    const mapMeta = getTeamsForGroupMapMeta({
+      group: params.group,
+      year: params.year,
+      women: deps.women,
     })
     const data = getTeamsForGroupMap({
       data: {
@@ -33,20 +31,14 @@ export const Route = createFileRoute(
         women: deps.women,
       },
     })
-    if (!data || !mapMeta) throw new Error('Missing data')
 
     return { data, mapMeta }
   },
   component: RouteComponent,
 
   staticData: {
-    breadcrumb: (match) => {
-      if (match.loaderData?.breadCrumb === undefined) {
-        return 'Karta'
-      }
-
-      return match.loaderData?.breadCrumb
-    },
+    breadcrumb: (match) =>
+      match.loaderData?.mapMeta.breadCrumb ?? 'Karta',
   },
   head: ({ loaderData }) => ({
     meta: [

@@ -18,13 +18,11 @@ export const Route = createFileRoute(
   validateSearch: searchParams,
   loaderDeps: ({ search: { women } }) => ({ women }),
   loader: async ({ params, deps }) => {
-    const devMeta = await getDevAndIntMeta({
-      data: {
-        group: params.group,
-        year: params.year,
-        women: deps.women,
-        origin: 'development',
-      },
+    const devMeta = getDevAndIntMeta({
+      group: params.group,
+      year: params.year,
+      women: deps.women,
+      origin: 'development',
     })
     const data = getDevData({
       data: {
@@ -33,7 +31,6 @@ export const Route = createFileRoute(
         women: deps.women,
       },
     })
-    if (!data || !devMeta) throw new Error('Missing data')
 
     return { data, devMeta }
   },
@@ -41,7 +38,7 @@ export const Route = createFileRoute(
 
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData?.breadCrumb ?? 'Utveckling',
+      match.loaderData?.devMeta.breadCrumb ?? 'Utveckling',
   },
   head: ({ loaderData }) => ({
     meta: [

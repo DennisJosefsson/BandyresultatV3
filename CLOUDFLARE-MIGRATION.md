@@ -122,7 +122,7 @@ The files that import `@/db` should not need changes.
 - [x] Errors are saved in the `errors` table. `getRequestIP()` gave no address on Workers, so `insertError.ts` reads the `CF-Connecting-IP` header first.
 - [x] A production build works, and the browser files contain no database code.
 - [x] As admin: save a game, edit it, delete it and refresh the views. Done by Dennis.
-- [x] The theme cookie works in the browser. Favourite teams and sort order use the same functions, but have not been tried.
+- [x] The theme cookie works in the browser. Favourite teams use the same functions, but have not been tried.
 - [x] The built app works in `pnpm serve`. Done by Dennis.
 
 **Done when:** everything above passes. **If it fails:** the branch is dropped and nothing else is affected.

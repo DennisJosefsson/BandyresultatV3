@@ -14,12 +14,10 @@ export const Route = createFileRoute(
 )({
   loaderDeps: ({ search: { women } }) => ({ women }),
   loader: async ({ deps, params }) => {
-    const statsMeta = await getGroupStatsMeta({
-      data: {
-        group: params.group,
-        year: params.year,
-        women: deps.women,
-      },
+    const statsMeta = getGroupStatsMeta({
+      group: params.group,
+      year: params.year,
+      women: deps.women,
     })
     const data = getGroupStats({
       data: {
@@ -28,7 +26,6 @@ export const Route = createFileRoute(
         women: deps.women,
       },
     })
-    if (!data || !statsMeta) throw new Error('Missing data')
 
     return { data, statsMeta }
   },
@@ -37,7 +34,7 @@ export const Route = createFileRoute(
 
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData?.breadCrumb ?? 'Statistik',
+      match.loaderData?.statsMeta.breadCrumb ?? 'Statistik',
   },
   head: ({ loaderData }) => ({
     meta: [

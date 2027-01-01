@@ -9,14 +9,10 @@ export const Route = createFileRoute(
 )({
   loaderDeps: ({ search: { women } }) => ({ women }),
   loader: async ({ deps }) => {
-    const concededMeta = await getConcededMeta({
-      data: { women: deps.women },
-    })
+    const concededMeta = getConcededMeta({ women: deps.women })
     const data = getConcededRecords({
       data: { women: deps.women },
     })
-    if (!data || !concededMeta)
-      throw new Error('Missing data')
 
     return { data, concededMeta }
   },

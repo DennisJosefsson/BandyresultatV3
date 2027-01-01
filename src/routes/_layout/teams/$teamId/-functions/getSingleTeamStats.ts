@@ -1,9 +1,7 @@
 import { catchError } from '@/lib/middlewares/errors/catchError'
 import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
-import type {
-  SingleTeam,
-  TeamSeasonStats,
-} from '@/lib/types/team'
+import { db } from '@/db'
+import type { TeamSeasonStats } from '@/lib/types/team'
 import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
 import {
@@ -12,7 +10,6 @@ import {
   preparedTeamStats,
   preparedTeamStreaks,
 } from './preparedQueries/teamseason/preparedTeamSeasonStats'
-import { getTeam } from './singleTeamQueries'
 
 type TablesResponse =
   | {
@@ -21,9 +18,7 @@ type TablesResponse =
     }
   | {
       status: 200
-      team: SingleTeam
       stats: TeamSeasonStats
-      executionTime: number
     }
   | undefined
 
@@ -42,34 +37,28 @@ export const getSingleTeamStats = createServerFn({
   .handler(
     async ({ data: teamId }): Promise<TablesResponse> => {
       try {
-        const team = await getTeam(teamId)
+        const team = await db.query.teams.findFirst({
+          columns: { teamId: true },
+          where: (teams, { eq }) => eq(teams.teamId, teamId),
+        })
         if (!team) {
           return {
             status: 404,
             message: 'Laget finns inte.',
           }
         }
-        const start = performance.now()
 
-        const homeStats = await preparedTeamRecordsHome
-          .execute({ teamId })
-          .then((res) => res[0])
-        const awayStats = await preparedTeamRecordsAway
-          .execute({ teamId })
-          .then((res) => res[0])
-
-        const teamStreaks = await preparedTeamStreaks
-          .execute({
-            teamId,
-          })
-          .then((res) => res[0])
-        const teamStats = await preparedTeamStats
-          .execute({
-            teamId,
-          })
-          .then((res) => res[0])
-
-        const end = performance.now()
+        const [
+          [homeStats],
+          [awayStats],
+          [teamStreaks],
+          [teamStats],
+        ] = await Promise.all([
+          preparedTeamRecordsHome.execute({ teamId }),
+          preparedTeamRecordsAway.execute({ teamId }),
+          preparedTeamStreaks.execute({ teamId }),
+          preparedTeamStats.execute({ teamId }),
+        ])
 
         return {
           status: 200,
@@ -79,9 +68,6 @@ export const getSingleTeamStats = createServerFn({
             ...teamStreaks,
             ...teamStats,
           },
-
-          team,
-          executionTime: end - start,
         }
       } catch (error) {
         catchError(error)

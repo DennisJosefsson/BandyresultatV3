@@ -7,10 +7,7 @@ import type { SeriesTableV2 } from '@/lib/types/table'
 import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
 import { and, eq, getTableColumns } from 'drizzle-orm'
-import {
-  getSortedCupSeriesTables,
-  getSortedCupSeriesTablesV2,
-} from './cupQueries'
+import { getSortedCupSeriesTablesV2 } from './cupQueries'
 
 type CupTablesReturn =
   | {
@@ -84,27 +81,21 @@ export const getCupSeriesTables = createServerFn({
           })
         }
 
-        const tables = await getSortedCupSeriesTables({
-          competitionName,
-          seasonYear: season.intYear,
-          women,
-        })
-
-        const tablesV2 = await getSortedCupSeriesTablesV2({
+        const tables = await getSortedCupSeriesTablesV2({
           competitionName,
           seasonYear: season.intYear,
           women,
         })
 
         const tableLength = tables.reduce(
-          (acc, curr) => acc + curr.tableArray.length,
+          (acc, curr) => acc + (curr.tableArray?.length ?? 0),
           0,
         )
 
         return {
           status: 200,
           competition,
-          tables: tablesV2,
+          tables,
           tableLength,
         }
       } catch (error) {
