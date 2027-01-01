@@ -1,25 +1,22 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import type { MarkerOptions, PopupOptions } from 'maplibre-gl'
-import type { FeatureCollection } from 'geojson'
+import type { ReactNode, Ref } from 'react'
+import type * as Leaflet from 'leaflet'
 import { createPortal } from 'react-dom'
 import {
   createContext,
-  forwardRef,
-  useCallback,
   useContext,
   useEffect,
-  useId,
+  useEffectEvent,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
 } from 'react'
-import 'maplibre-gl/dist/maplibre-gl.css'
-import MapLibreGL from 'maplibre-gl'
+import './map.css'
 import { Loader2, Locate, Maximize, Minus, Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils/utils'
+import { MAP_TILES_PATH } from '@/lib/utils/mapTilesPath'
+import { clientEnv } from '@/lib/env/clientEnv'
 
 // Check document class for theme (works with next-themes, etc.)
 function getDocumentTheme(): Theme | null {
@@ -77,8 +74,9 @@ function useResolvedTheme(themeProp?: 'light' | 'dark'): 'light' | 'dark' {
 }
 
 type MapContextValue = {
-  map: MapLibreGL.Map | null
-  isLoaded: boolean
+  /** Leaflet needs a browser, so it is loaded with the map and never imported directly. */
+  L: typeof Leaflet
+  map: Leaflet.Map
 }
 
 const MapContext = createContext<MapContextValue | null>(null)
@@ -91,154 +89,186 @@ function useMap() {
   return context
 }
 
-const defaultStyles = {
-  dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-  light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+// Visible to everyone, so the key is locked to the domain in the Carto dashboard.
+const key = clientEnv.VITE_CARTO_KEY ? `?key=${encodeURIComponent(clientEnv.VITE_CARTO_KEY)}` : ''
+
+const tileUrls = {
+  dark: `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png${key}`,
+  light: `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png${key}`,
 }
 
-type MapStyleOption = string | MapLibreGL.StyleSpecification
+const attribution =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
 
 type Theme = 'light' | 'dark'
 
+/** Longitude first, as in GeoJSON. Leaflet has latitude first. */
+type LngLat = [number, number]
+/** The south-western and north-eastern corners. */
+type Bounds = [LngLat, LngLat]
+
+type FitBoundsOptions = {
+  /** Pixels to keep free along each edge */
+  padding?: number
+  maxZoom?: number
+}
+
+const toLatLng = ([lng, lat]: LngLat): Leaflet.LatLngTuple => [lat, lng]
+const toLatLngBounds = ([sw, ne]: Bounds): Leaflet.LatLngBoundsLiteral => [
+  toLatLng(sw),
+  toLatLng(ne),
+]
+const toLeafletOptions = ({
+  padding = 0,
+  maxZoom,
+}: FitBoundsOptions): Leaflet.FitBoundsOptions => ({
+  padding: [padding, padding],
+  maxZoom,
+})
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+type MapRef = {
+  /** Moves the map to show the bounds. The duration is in milliseconds. */
+  fitBounds: (bounds: Bounds, options?: FitBoundsOptions & { duration?: number }) => void
+}
+
 type MapProps = {
   children?: ReactNode
-  /**
-   * Theme for the map. If not provided, automatically detects system preference.
-   * Pass your theme value here.
-   */
+  ref?: Ref<MapRef>
+  /** Theme for the map. If not provided, it follows the theme of the site. */
   theme?: Theme
-  /** Custom map styles for light and dark themes. Overrides the default Carto styles. */
-  styles?: {
-    light?: MapStyleOption
-    dark?: MapStyleOption
-  }
-  /** Map projection type. Use `{ type: "globe" }` for 3D globe view. */
-  projection?: MapLibreGL.ProjectionSpecification
-} & Omit<MapLibreGL.MapOptions, 'container' | 'style'>
-
-type MapRef = MapLibreGL.Map
+  /** What the map shows at the start. Takes precedence over center and zoom. */
+  bounds?: Bounds
+  fitBoundsOptions?: FitBoundsOptions
+  center?: LngLat
+  zoom?: number
+}
 
 const DefaultLoader = () => (
   <div className="absolute inset-0 flex items-center justify-center">
     <div className="flex gap-1">
-      <span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full" />
-      <span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full [animation-delay:150ms]" />
-      <span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full [animation-delay:300ms]" />
+      <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground/60" />
+      <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground/60 [animation-delay:150ms]" />
+      <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground/60 [animation-delay:300ms]" />
     </div>
   </div>
 )
 
-const Map = forwardRef<MapRef, MapProps>(function Map(
-  { children, theme: themeProp, styles, projection, ...props },
+function Map({
+  children,
   ref,
-) {
+  theme: themeProp,
+  bounds,
+  fitBoundsOptions = {},
+  center = [0, 0],
+  zoom = 1,
+}: MapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [mapInstance, setMapInstance] = useState<MapLibreGL.Map | null>(null)
+  const [context, setContext] = useState<MapContextValue | null>(null)
   const [isLoaded, setIsLoaded] = useState(false)
-  const [isStyleLoaded, setIsStyleLoaded] = useState(false)
-  const currentStyleRef = useRef<MapStyleOption | null>(null)
-  const styleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  const hasReported = useRef(false)
   const resolvedTheme = useResolvedTheme(themeProp)
 
-  const mapStyles = useMemo(
+  useImperativeHandle(
+    ref,
     () => ({
-      dark: styles?.dark ?? defaultStyles.dark,
-      light: styles?.light ?? defaultStyles.light,
+      fitBounds: (newBounds, { duration = 500, ...options } = {}) => {
+        const leafletOptions = toLeafletOptions(options)
+        if (prefersReducedMotion()) {
+          context?.map.fitBounds(toLatLngBounds(newBounds), { ...leafletOptions, animate: false })
+        } else {
+          context?.map.flyToBounds(toLatLngBounds(newBounds), {
+            ...leafletOptions,
+            duration: duration / 1000,
+          })
+        }
+      },
     }),
-    [styles],
+    [context],
   )
 
-  useImperativeHandle(ref, () => mapInstance as MapLibreGL.Map, [mapInstance])
-
-  const clearStyleTimeout = useCallback(() => {
-    if (styleTimeoutRef.current) {
-      clearTimeout(styleTimeoutRef.current)
-      styleTimeoutRef.current = null
-    }
-  }, [])
+  const createMap = useEffectEvent((L: typeof Leaflet, container: HTMLDivElement) => {
+    const map = L.map(container, {
+      zoomControl: false,
+      // Half steps fit the teams closer than whole ones.
+      zoomSnap: 0.5,
+      minZoom: 1,
+      zoomAnimation: !prefersReducedMotion(),
+    })
+    if (bounds) map.fitBounds(toLatLngBounds(bounds), toLeafletOptions(fitBoundsOptions))
+    else map.setView(toLatLng(center), zoom)
+    return map
+  })
 
   useEffect(() => {
-    if (!containerRef.current) return
+    const container = containerRef.current
+    if (!container) return
 
-    const initialStyle = resolvedTheme === 'dark' ? mapStyles.dark : mapStyles.light
-    currentStyleRef.current = initialStyle
+    let isRemoved = false
+    let map: Leaflet.Map | undefined
+    // Leaflet only notices when the window is resized, not the container.
+    const observer = new ResizeObserver(() => map?.invalidateSize())
 
-    const map = new MapLibreGL.Map({
-      container: containerRef.current,
-      style: initialStyle,
-      renderWorldCopies: false,
-      attributionControl: {
-        compact: true,
-      },
-      ...props,
-    })
-
-    const styleDataHandler = () => {
-      clearStyleTimeout()
-      // Delay to ensure style is fully processed before allowing layer operations
-      // This is a workaround to avoid race conditions with the style loading
-      // else we have to force update every layer on setStyle change
-      styleTimeoutRef.current = setTimeout(() => {
-        setIsStyleLoaded(true)
-        if (projection) {
-          map.setProjection(projection)
-        }
-      }, 100)
-    }
-    const loadHandler = () => setIsLoaded(true)
-
-    map.on('load', loadHandler)
-    map.on('styledata', styleDataHandler)
-    setMapInstance(map)
+    import('leaflet')
+      .then((L) => {
+        if (isRemoved) return
+        map = createMap(L, container)
+        observer.observe(container)
+        setContext({ L, map })
+      })
+      .catch((reason: unknown) => {
+        if (!isRemoved) setError(reason)
+      })
 
     return () => {
-      clearStyleTimeout()
-      map.off('load', loadHandler)
-      map.off('styledata', styleDataHandler)
-      map.remove()
+      isRemoved = true
+      observer.disconnect()
+      map?.remove()
+      setContext(null)
       setIsLoaded(false)
-      setIsStyleLoaded(false)
-      setMapInstance(null)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
-    if (!mapInstance || !resolvedTheme) return
+    if (!context) return
 
-    const newStyle = resolvedTheme === 'dark' ? mapStyles.dark : mapStyles.light
+    const tiles = context.L.tileLayer(tileUrls[resolvedTheme], {
+      attribution,
+      maxZoom: 20,
+      noWrap: true,
+    })
+    tiles.once('load', () => setIsLoaded(true))
+    tiles.once('tileload', () => {
+      if (hasReported.current) return
+      hasReported.current = true
+      navigator.sendBeacon(MAP_TILES_PATH)
+    })
+    tiles.addTo(context.map)
 
-    if (currentStyleRef.current === newStyle) return
+    return () => {
+      tiles.remove()
+    }
+  }, [context, resolvedTheme])
 
-    clearStyleTimeout()
-    currentStyleRef.current = newStyle
-    setIsStyleLoaded(false)
-
-    mapInstance.setStyle(newStyle, { diff: true })
-  }, [mapInstance, resolvedTheme, mapStyles, clearStyleTimeout])
-
-  const contextValue = useMemo(
-    () => ({
-      map: mapInstance,
-      isLoaded: isLoaded && isStyleLoaded,
-    }),
-    [mapInstance, isLoaded, isStyleLoaded],
-  )
+  // Lets the error boundary of the page show it.
+  if (error) throw error
 
   return (
-    <MapContext.Provider value={contextValue}>
-      <div ref={containerRef} className="relative h-full w-full">
-        {!isLoaded && <DefaultLoader />}
-        {/* SSR-safe: children render only when map is loaded on client */}
-        {mapInstance && children}
-      </div>
-    </MapContext.Provider>
+    // Leaflet uses high z-indexes, which are kept inside the map.
+    <div className="relative isolate h-full w-full">
+      <div ref={containerRef} className="z-0 h-full w-full" />
+      {!isLoaded && <DefaultLoader />}
+      {context && <MapContext value={context}>{children}</MapContext>}
+    </div>
   )
-})
+}
 
 type MarkerContextValue = {
-  marker: MapLibreGL.Marker
-  map: MapLibreGL.Map | null
+  marker: Leaflet.Marker
+  /** What the marker looks like is rendered here. */
+  element: HTMLElement
 }
 
 const MarkerContext = createContext<MarkerContextValue | null>(null)
@@ -258,6 +288,9 @@ type MapMarkerProps = {
   latitude: number
   /** Marker subcomponents (MarkerContent, MarkerPopup, MarkerTooltip, MarkerLabel) */
   children: ReactNode
+  /** Name of the marker for screen readers */
+  label?: string
+  draggable?: boolean
   /** Callback when marker is clicked */
   onClick?: (e: MouseEvent) => void
   /** Callback when mouse enters marker */
@@ -270,97 +303,83 @@ type MapMarkerProps = {
   onDrag?: (lngLat: { lng: number; lat: number }) => void
   /** Callback when marker drag ends (requires draggable: true) */
   onDragEnd?: (lngLat: { lng: number; lat: number }) => void
-} & Omit<MarkerOptions, 'element'>
+}
 
 function MapMarker({
   longitude,
   latitude,
   children,
+  label,
+  draggable = false,
   onClick,
   onMouseEnter,
   onMouseLeave,
   onDragStart,
   onDrag,
   onDragEnd,
-  draggable = false,
-  ...markerOptions
 }: MapMarkerProps) {
-  const { map } = useMap()
+  const { L, map } = useMap()
 
-  const marker = useMemo(() => {
-    const markerInstance = new MapLibreGL.Marker({
-      ...markerOptions,
-      element: document.createElement('div'),
+  const [context] = useState<MarkerContextValue>(() => {
+    const element = document.createElement('div')
+    // The icon has no size, so this puts the middle of the content on the position.
+    element.className = 'absolute w-max -translate-1/2'
+    const marker = L.marker([latitude, longitude], {
+      icon: L.divIcon({ className: '', html: element, iconSize: [0, 0] }),
       draggable,
-    }).setLngLat([longitude, latitude])
+    })
+    return { marker, element }
+  })
+  const { marker, element } = context
 
-    const handleClick = (e: MouseEvent) => onClick?.(e)
-    const handleMouseEnter = (e: MouseEvent) => onMouseEnter?.(e)
-    const handleMouseLeave = (e: MouseEvent) => onMouseLeave?.(e)
-
-    markerInstance.getElement()?.addEventListener('click', handleClick)
-    markerInstance.getElement()?.addEventListener('mouseenter', handleMouseEnter)
-    markerInstance.getElement()?.addEventListener('mouseleave', handleMouseLeave)
-
-    const handleDragStart = () => {
-      const lngLat = markerInstance.getLngLat()
-      onDragStart?.({ lng: lngLat.lng, lat: lngLat.lat })
-    }
-    const handleDrag = () => {
-      const lngLat = markerInstance.getLngLat()
-      onDrag?.({ lng: lngLat.lng, lat: lngLat.lat })
-    }
-    const handleDragEnd = () => {
-      const lngLat = markerInstance.getLngLat()
-      onDragEnd?.({ lng: lngLat.lng, lat: lngLat.lat })
-    }
-
-    markerInstance.on('dragstart', handleDragStart)
-    markerInstance.on('drag', handleDrag)
-    markerInstance.on('dragend', handleDragEnd)
-
-    return markerInstance
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const handleClick = useEffectEvent((e: MouseEvent) => onClick?.(e))
+  const handleMouseEnter = useEffectEvent((e: MouseEvent) => onMouseEnter?.(e))
+  const handleMouseLeave = useEffectEvent((e: MouseEvent) => onMouseLeave?.(e))
+  const getPosition = () => {
+    const { lng, lat } = marker.getLatLng()
+    return { lng, lat }
+  }
+  const handleDragStart = useEffectEvent(() => onDragStart?.(getPosition()))
+  const handleDrag = useEffectEvent(() => onDrag?.(getPosition()))
+  const handleDragEnd = useEffectEvent(() => onDragEnd?.(getPosition()))
 
   useEffect(() => {
-    if (!map) return
+    const controller = new AbortController()
+    const { signal } = controller
+    element.addEventListener('click', (e) => handleClick(e), { signal })
+    element.addEventListener('mouseenter', (e) => handleMouseEnter(e), { signal })
+    element.addEventListener('mouseleave', (e) => handleMouseLeave(e), { signal })
 
+    const dragHandlers = {
+      dragstart: () => handleDragStart(),
+      drag: () => handleDrag(),
+      dragend: () => handleDragEnd(),
+    }
+    marker.on(dragHandlers)
     marker.addTo(map)
 
     return () => {
+      controller.abort()
+      marker.off(dragHandlers)
       marker.remove()
     }
+  }, [map, marker, element])
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map])
+  useEffect(() => {
+    marker.setLatLng([latitude, longitude])
+  }, [marker, latitude, longitude])
 
-  if (marker.getLngLat().lng !== longitude || marker.getLngLat().lat !== latitude) {
-    marker.setLngLat([longitude, latitude])
-  }
-  if (marker.isDraggable() !== draggable) {
-    marker.setDraggable(draggable)
-  }
+  useEffect(() => {
+    if (draggable) marker.dragging?.enable()
+    else marker.dragging?.disable()
+  }, [marker, draggable])
 
-  const currentOffset = marker.getOffset()
-  const newOffset = markerOptions.offset ?? [0, 0]
-  const [newOffsetX, newOffsetY] = Array.isArray(newOffset) ? newOffset : [newOffset.x, newOffset.y]
-  if (currentOffset.x !== newOffsetX || currentOffset.y !== newOffsetY) {
-    marker.setOffset(newOffset)
-  }
+  useEffect(() => {
+    if (label) marker.getElement()?.setAttribute('aria-label', label)
+    else marker.getElement()?.removeAttribute('aria-label')
+  }, [marker, label])
 
-  if (marker.getRotation() !== markerOptions.rotation) {
-    marker.setRotation(markerOptions.rotation ?? 0)
-  }
-  if (marker.getRotationAlignment() !== markerOptions.rotationAlignment) {
-    marker.setRotationAlignment(markerOptions.rotationAlignment ?? 'auto')
-  }
-  if (marker.getPitchAlignment() !== markerOptions.pitchAlignment) {
-    marker.setPitchAlignment(markerOptions.pitchAlignment ?? 'auto')
-  }
-
-  return <MarkerContext.Provider value={{ marker, map }}>{children}</MarkerContext.Provider>
+  return <MarkerContext value={context}>{children}</MarkerContext>
 }
 
 type MarkerContentProps = {
@@ -371,19 +390,64 @@ type MarkerContentProps = {
 }
 
 function MarkerContent({ children, className }: MarkerContentProps) {
-  const { marker } = useMarkerContext()
+  const { element } = useMarkerContext()
 
   return createPortal(
     <div className={cn('relative cursor-pointer', className)}>
       {children || <DefaultMarkerIcon />}
     </div>,
-    marker.getElement(),
+    element,
   )
 }
 
 function DefaultMarkerIcon() {
   return (
     <div className="relative h-4 w-4 rounded-full border-2 border-white bg-blue-500 shadow-lg" />
+  )
+}
+
+/** Pixels between a position and its popup or tooltip. */
+const defaultOffset = 16
+
+function createPopup(L: typeof Leaflet, offset: number) {
+  const container = document.createElement('div')
+  const popup = L.popup({
+    offset: [0, -offset],
+    closeButton: false,
+    // The content decides the width.
+    minWidth: 0,
+    maxWidth: 1000,
+  }).setContent(container)
+  return { popup, container }
+}
+
+type PopupBoxProps = {
+  children: ReactNode
+  className?: string
+  closeButton: boolean
+  onClose: () => void
+}
+
+function PopupBox({ children, className, closeButton, onClose }: PopupBoxProps) {
+  return (
+    <div
+      className={cn(
+        'relative animate-in rounded-md border bg-popover p-3 text-popover-foreground shadow-sm fade-in-0 zoom-in-95',
+        className,
+      )}
+    >
+      {closeButton && (
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-1 right-1 z-10 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
+          aria-label="Stäng"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+      {children}
+    </div>
   )
 }
 
@@ -394,80 +458,46 @@ type MarkerPopupProps = {
   className?: string
   /** Show a close button in the popup (default: false) */
   closeButton?: boolean
-} & Omit<PopupOptions, 'className' | 'closeButton'>
+  /** Pixels between the marker and the popup (default: 16) */
+  offset?: number
+}
 
 function MarkerPopup({
   children,
   className,
   closeButton = false,
-  ...popupOptions
+  offset = defaultOffset,
 }: MarkerPopupProps) {
-  const { marker, map } = useMarkerContext()
-  const container = useMemo(() => document.createElement('div'), [])
-  const prevPopupOptions = useRef(popupOptions)
-
-  const popup = useMemo(() => {
-    const popupInstance = new MapLibreGL.Popup({
-      offset: 16,
-      ...popupOptions,
-      closeButton: false,
-    })
-      .setMaxWidth('none')
-      .setDOMContent(container)
-
-    return popupInstance
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const { L } = useMap()
+  const { marker } = useMarkerContext()
+  const [{ popup, container }] = useState(() => createPopup(L, offset))
 
   useEffect(() => {
-    if (!map) return
-
-    popup.setDOMContent(container)
-    marker.setPopup(popup)
-
+    marker.bindPopup(popup)
     return () => {
-      marker.setPopup(null)
+      marker.unbindPopup()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map])
-
-  if (popup.isOpen()) {
-    const prev = prevPopupOptions.current
-
-    if (prev.offset !== popupOptions.offset) {
-      popup.setOffset(popupOptions.offset ?? 16)
-    }
-    if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
-      popup.setMaxWidth(popupOptions.maxWidth ?? 'none')
-    }
-
-    prevPopupOptions.current = popupOptions
-  }
-
-  const handleClose = () => popup.remove()
+  }, [marker, popup])
 
   return createPortal(
-    <div
-      className={cn(
-        'bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 relative rounded-md border p-3 shadow-sm',
-        className,
-      )}
-    >
-      {closeButton && (
-        <button
-          type="button"
-          onClick={handleClose}
-          className="ring-offset-background focus:ring-ring absolute top-1 right-1 z-10 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none"
-          aria-label="Close popup"
-        >
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </button>
-      )}
+    <PopupBox className={className} closeButton={closeButton} onClose={() => popup.close()}>
       {children}
-    </div>,
+    </PopupBox>,
     container,
   )
+}
+
+/** The side of the marker with room for the tooltip. */
+function getTooltipPlacement(
+  map: Leaflet.Map,
+  position: Leaflet.LatLng,
+  offset: number,
+): { direction: Leaflet.Direction; offset: Leaflet.PointTuple } {
+  const { x, y } = map.latLngToContainerPoint(position)
+  if (x < 120) return { direction: 'right', offset: [offset, 0] }
+  if (x > map.getSize().x - 120) return { direction: 'left', offset: [-offset, 0] }
+  if (y < 60) return { direction: 'bottom', offset: [0, offset] }
+  return { direction: 'top', offset: [0, -offset] }
 }
 
 type MarkerTooltipProps = {
@@ -475,63 +505,47 @@ type MarkerTooltipProps = {
   children: ReactNode
   /** Additional CSS classes for the tooltip container */
   className?: string
-} & Omit<PopupOptions, 'className' | 'closeButton' | 'closeOnClick'>
+  /** Pixels between the marker and the tooltip (default: 16) */
+  offset?: number
+}
 
-function MarkerTooltip({ children, className, ...popupOptions }: MarkerTooltipProps) {
-  const { marker, map } = useMarkerContext()
-  const container = useMemo(() => document.createElement('div'), [])
-  const prevTooltipOptions = useRef(popupOptions)
-
-  const tooltip = useMemo(() => {
-    const tooltipInstance = new MapLibreGL.Popup({
-      offset: 16,
-      ...popupOptions,
-      closeOnClick: true,
-      closeButton: false,
-    }).setMaxWidth('none')
-
-    return tooltipInstance
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+function MarkerTooltip({ children, className, offset = defaultOffset }: MarkerTooltipProps) {
+  const { L, map } = useMap()
+  const { marker, element } = useMarkerContext()
+  const [container] = useState(() => document.createElement('div'))
 
   useEffect(() => {
-    if (!map) return
-
-    tooltip.setDOMContent(container)
-
-    const handleMouseEnter = () => {
-      tooltip.setLngLat(marker.getLngLat()).addTo(map)
+    let tooltip: Leaflet.Tooltip | undefined
+    const close = () => {
+      tooltip?.remove()
+      tooltip = undefined
     }
-    const handleMouseLeave = () => tooltip.remove()
+    const open = () => {
+      close()
+      if (marker.isPopupOpen()) return
+      const position = marker.getLatLng()
+      tooltip = L.tooltip({ ...getTooltipPlacement(map, position, offset), opacity: 1 })
+        .setLatLng(position)
+        .setContent(container)
+        .addTo(map)
+    }
 
-    marker.getElement()?.addEventListener('mouseenter', handleMouseEnter)
-    marker.getElement()?.addEventListener('mouseleave', handleMouseLeave)
+    element.addEventListener('mouseenter', open)
+    element.addEventListener('mouseleave', close)
+    marker.on('popupopen dragstart', close)
 
     return () => {
-      marker.getElement()?.removeEventListener('mouseenter', handleMouseEnter)
-      marker.getElement()?.removeEventListener('mouseleave', handleMouseLeave)
-      tooltip.remove()
+      element.removeEventListener('mouseenter', open)
+      element.removeEventListener('mouseleave', close)
+      marker.off('popupopen dragstart', close)
+      close()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map])
-
-  if (tooltip.isOpen()) {
-    const prev = prevTooltipOptions.current
-
-    if (prev.offset !== popupOptions.offset) {
-      tooltip.setOffset(popupOptions.offset ?? 16)
-    }
-    if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
-      tooltip.setMaxWidth(popupOptions.maxWidth ?? 'none')
-    }
-
-    prevTooltipOptions.current = popupOptions
-  }
+  }, [L, map, marker, element, container, offset])
 
   return createPortal(
     <div
       className={cn(
-        'bg-foreground text-background animate-in fade-in-0 zoom-in-95 rounded-md px-2 py-1 text-xs shadow-sm',
+        'animate-in rounded-md bg-foreground px-2 py-1 text-xs text-background shadow-sm fade-in-0 zoom-in-95',
         className,
       )}
     >
@@ -560,7 +574,7 @@ function MarkerLabel({ children, className, position = 'top' }: MarkerLabelProps
     <div
       className={cn(
         'absolute left-1/2 -translate-x-1/2 whitespace-nowrap',
-        'text-foreground text-[10px] font-medium',
+        'text-[10px] font-medium text-foreground',
         positionClasses[position],
         className,
       )}
@@ -575,8 +589,6 @@ type MapControlsProps = {
   position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
   /** Show zoom in/out buttons (default: true) */
   showZoom?: boolean
-  /** Show compass button to reset bearing (default: false) */
-  showCompass?: boolean
   /** Show locate button to find user's location (default: false) */
   showLocate?: boolean
   /** Show fullscreen toggle button (default: false) */
@@ -596,7 +608,7 @@ const positionClasses = {
 
 function ControlGroup({ children }: { children: React.ReactNode }) {
   return (
-    <div className="border-border bg-background [&>button:not(:last-child)]:border-border flex flex-col overflow-hidden rounded-md border shadow-sm [&>button:not(:last-child)]:border-b">
+    <div className="flex flex-col overflow-hidden rounded-md border border-border bg-background shadow-sm [&>button:not(:last-child)]:border-b [&>button:not(:last-child)]:border-border">
       {children}
     </div>
   )
@@ -619,7 +631,7 @@ function ControlButton({
       aria-label={label}
       type="button"
       className={cn(
-        'hover:bg-accent dark:hover:bg-accent/40 flex size-8 items-center justify-center transition-colors',
+        'flex size-8 items-center justify-center transition-colors hover:bg-accent dark:hover:bg-accent/40',
         disabled && 'pointer-events-none cursor-not-allowed opacity-50',
       )}
       disabled={disabled}
@@ -632,7 +644,6 @@ function ControlButton({
 function MapControls({
   position = 'bottom-right',
   showZoom = true,
-  showCompass = false,
   showLocate = false,
   showFullscreen = false,
   className,
@@ -641,52 +652,28 @@ function MapControls({
   const { map } = useMap()
   const [waitingForLocation, setWaitingForLocation] = useState(false)
 
-  const handleZoomIn = useCallback(() => {
-    map?.zoomTo(map.getZoom() + 1, { duration: 300 })
-  }, [map])
-
-  const handleZoomOut = useCallback(() => {
-    map?.zoomTo(map.getZoom() - 1, { duration: 300 })
-  }, [map])
-
-  const handleResetBearing = useCallback(() => {
-    map?.resetNorthPitch({ duration: 300 })
-  }, [map])
-
-  const handleLocate = useCallback(() => {
+  const handleLocate = () => {
+    if (!('geolocation' in navigator)) return
     setWaitingForLocation(true)
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const coords = {
-            longitude: pos.coords.longitude,
-            latitude: pos.coords.latitude,
-          }
-          map?.flyTo({
-            center: [coords.longitude, coords.latitude],
-            zoom: 14,
-            duration: 1500,
-          })
-          onLocate?.(coords)
-          setWaitingForLocation(false)
-        },
-        (error) => {
-          console.error('Error getting location:', error)
-          setWaitingForLocation(false)
-        },
-      )
-    }
-  }, [map, onLocate])
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: { longitude, latitude } }) => {
+        map.flyTo([latitude, longitude], 15, { duration: 1.5 })
+        onLocate?.({ longitude, latitude })
+        setWaitingForLocation(false)
+      },
+      (error) => {
+        console.error('Error getting location:', error)
+        setWaitingForLocation(false)
+      },
+    )
+  }
 
-  const handleFullscreen = useCallback(() => {
-    const container = map?.getContainer()
-    if (!container) return
-    if (document.fullscreenElement) {
-      document.exitFullscreen()
-    } else {
-      container.requestFullscreen()
-    }
-  }, [map])
+  const handleFullscreen = () => {
+    // The parent also holds the controls.
+    const container = map.getContainer().parentElement
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void container?.requestFullscreen()
+  }
 
   return (
     <div
@@ -694,24 +681,19 @@ function MapControls({
     >
       {showZoom && (
         <ControlGroup>
-          <ControlButton onClick={handleZoomIn} label="Zooma in">
+          <ControlButton onClick={() => map.zoomIn(1)} label="Zooma in">
             <Plus className="size-4" />
           </ControlButton>
-          <ControlButton onClick={handleZoomOut} label="Zooma ut">
+          <ControlButton onClick={() => map.zoomOut(1)} label="Zooma ut">
             <Minus className="size-4" />
           </ControlButton>
-        </ControlGroup>
-      )}
-      {showCompass && (
-        <ControlGroup>
-          <CompassButton onClick={handleResetBearing} />
         </ControlGroup>
       )}
       {showLocate && (
         <ControlGroup>
           <ControlButton
             onClick={handleLocate}
-            label="Find my location"
+            label="Visa min position"
             disabled={waitingForLocation}
           >
             {waitingForLocation ? (
@@ -724,54 +706,12 @@ function MapControls({
       )}
       {showFullscreen && (
         <ControlGroup>
-          <ControlButton onClick={handleFullscreen} label="Toggle fullscreen">
+          <ControlButton onClick={handleFullscreen} label="Helskärm">
             <Maximize className="size-4" />
           </ControlButton>
         </ControlGroup>
       )}
     </div>
-  )
-}
-
-function CompassButton({ onClick }: { onClick: () => void }) {
-  const { map } = useMap()
-  const compassRef = useRef<SVGSVGElement>(null)
-
-  useEffect(() => {
-    if (!map || !compassRef.current) return
-
-    const compass = compassRef.current
-
-    const updateRotation = () => {
-      const bearing = map.getBearing()
-      const pitch = map.getPitch()
-      compass.style.transform = `rotateX(${pitch}deg) rotateZ(${-bearing}deg)`
-    }
-
-    map.on('rotate', updateRotation)
-    map.on('pitch', updateRotation)
-    updateRotation()
-
-    return () => {
-      map.off('rotate', updateRotation)
-      map.off('pitch', updateRotation)
-    }
-  }, [map])
-
-  return (
-    <ControlButton onClick={onClick} label="Reset bearing to north">
-      <svg
-        ref={compassRef}
-        viewBox="0 0 24 24"
-        className="size-5 transition-transform duration-200"
-        style={{ transformStyle: 'preserve-3d' }}
-      >
-        <path d="M12 2L16 12H12V2Z" className="fill-red-500" />
-        <path d="M12 2L8 12H12V2Z" className="fill-red-300" />
-        <path d="M12 22L16 12H12V22Z" className="fill-muted-foreground/60" />
-        <path d="M12 22L8 12H12V22Z" className="fill-muted-foreground/30" />
-      </svg>
-    </ControlButton>
   )
 }
 
@@ -782,13 +722,7 @@ type MapPopupProps = {
   latitude: number
   /** Callback when popup is closed */
   onClose?: () => void
-  /** Popup content */
-  children: ReactNode
-  /** Additional CSS classes for the popup container */
-  className?: string
-  /** Show a close button in the popup (default: false) */
-  closeButton?: boolean
-} & Omit<PopupOptions, 'className' | 'closeButton'>
+} & MarkerPopupProps
 
 function MapPopup({
   longitude,
@@ -797,100 +731,45 @@ function MapPopup({
   children,
   className,
   closeButton = false,
-  ...popupOptions
+  offset = defaultOffset,
 }: MapPopupProps) {
-  const { map } = useMap()
-  const popupOptionsRef = useRef(popupOptions)
-  const container = useMemo(() => document.createElement('div'), [])
-
-  const popup = useMemo(() => {
-    const popupInstance = new MapLibreGL.Popup({
-      offset: 16,
-      ...popupOptions,
-      closeButton: false,
-    })
-      .setMaxWidth('none')
-      .setLngLat([longitude, latitude])
-
-    return popupInstance
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const { L, map } = useMap()
+  const [{ popup, container }] = useState(() => createPopup(L, offset))
+  const handleClose = useEffectEvent(() => onClose?.())
 
   useEffect(() => {
-    if (!map) return
+    popup.setLatLng([latitude, longitude])
+  }, [popup, latitude, longitude])
 
-    const onCloseProp = () => onClose?.()
-    popup.on('close', onCloseProp)
-
-    popup.setDOMContent(container)
-    popup.addTo(map)
+  useEffect(() => {
+    const onRemove = () => handleClose()
+    popup.on('remove', onRemove)
+    popup.openOn(map)
 
     return () => {
-      popup.off('close', onCloseProp)
-      if (popup.isOpen()) {
-        popup.remove()
-      }
+      popup.off('remove', onRemove)
+      popup.remove()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map])
-
-  if (popup.isOpen()) {
-    const prev = popupOptionsRef.current
-
-    if (popup.getLngLat().lng !== longitude || popup.getLngLat().lat !== latitude) {
-      popup.setLngLat([longitude, latitude])
-    }
-
-    if (prev.offset !== popupOptions.offset) {
-      popup.setOffset(popupOptions.offset ?? 16)
-    }
-    if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
-      popup.setMaxWidth(popupOptions.maxWidth ?? 'none')
-    }
-    popupOptionsRef.current = popupOptions
-  }
-
-  const handleClose = () => {
-    popup.remove()
-    onClose?.()
-  }
+  }, [map, popup])
 
   return createPortal(
-    <div
-      className={cn(
-        'bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 relative rounded-md border p-3 shadow-sm',
-        className,
-      )}
-    >
-      {closeButton && (
-        <button
-          type="button"
-          onClick={handleClose}
-          className="ring-offset-background focus:ring-ring absolute top-1 right-1 z-10 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none"
-          aria-label="Close popup"
-        >
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </button>
-      )}
+    <PopupBox className={className} closeButton={closeButton} onClose={() => popup.close()}>
       {children}
-    </div>,
+    </PopupBox>,
     container,
   )
 }
 
 type MapRouteProps = {
-  /** Optional unique identifier for the route layer */
-  id?: string
   /** Array of [longitude, latitude] coordinate pairs defining the route */
-  coordinates: Array<[number, number]>
+  coordinates: Array<LngLat>
   /** Line color as CSS color value (default: "#4285F4") */
   color?: string
   /** Line width in pixels (default: 3) */
   width?: number
   /** Line opacity from 0 to 1 (default: 0.8) */
   opacity?: number
-  /** Dash pattern [dash length, gap length] for dashed lines */
+  /** Dash pattern [dash length, gap length] for dashed lines, in line widths */
   dashArray?: [number, number]
   /** Callback when the route line is clicked */
   onClick?: () => void
@@ -903,7 +782,6 @@ type MapRouteProps = {
 }
 
 function MapRoute({
-  id: propId,
   coordinates,
   color = '#4285F4',
   width = 3,
@@ -914,381 +792,37 @@ function MapRoute({
   onMouseLeave,
   interactive = true,
 }: MapRouteProps) {
-  const { map, isLoaded } = useMap()
-  const autoId = useId()
-  const id = propId ?? autoId
-  const sourceId = `route-source-${id}`
-  const layerId = `route-layer-${id}`
+  const { L, map } = useMap()
+  const handleClick = useEffectEvent(() => onClick?.())
+  const handleMouseEnter = useEffectEvent(() => onMouseEnter?.())
+  const handleMouseLeave = useEffectEvent(() => onMouseLeave?.())
+  const dashes = dashArray?.map((length) => length * width).join(' ')
 
-  // Add source and layer on mount
   useEffect(() => {
-    if (!isLoaded || !map) return
-
-    map.addSource(sourceId, {
-      type: 'geojson',
-      data: {
-        type: 'Feature',
-        properties: {},
-        geometry: { type: 'LineString', coordinates: [] },
-      },
+    const line = L.polyline(coordinates.map(toLatLng), {
+      color,
+      weight: width,
+      opacity,
+      dashArray: dashes,
+      interactive,
     })
-
-    map.addLayer({
-      id: layerId,
-      type: 'line',
-      source: sourceId,
-      layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: {
-        'line-color': color,
-        'line-width': width,
-        'line-opacity': opacity,
-        ...(dashArray && { 'line-dasharray': dashArray }),
-      },
+    line.on({
+      click: () => handleClick(),
+      mouseover: () => handleMouseEnter(),
+      mouseout: () => handleMouseLeave(),
     })
+    line.addTo(map)
 
     return () => {
-      try {
-        if (map.getLayer(layerId)) map.removeLayer(layerId)
-        if (map.getSource(sourceId)) map.removeSource(sourceId)
-      } catch {
-        // ignore
-      }
+      line.remove()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, map])
-
-  // When coordinates change, update the source data
-  useEffect(() => {
-    if (!isLoaded || !map || coordinates.length < 2) return
-
-    const source = map.getSource(sourceId) as MapLibreGL.GeoJSONSource
-    if (source) {
-      source.setData({
-        type: 'Feature',
-        properties: {},
-        geometry: { type: 'LineString', coordinates },
-      })
-    }
-  }, [isLoaded, map, coordinates, sourceId])
-
-  useEffect(() => {
-    if (!isLoaded || !map || !map.getLayer(layerId)) return
-
-    map.setPaintProperty(layerId, 'line-color', color)
-    map.setPaintProperty(layerId, 'line-width', width)
-    map.setPaintProperty(layerId, 'line-opacity', opacity)
-    if (dashArray) {
-      map.setPaintProperty(layerId, 'line-dasharray', dashArray)
-    }
-  }, [isLoaded, map, layerId, color, width, opacity, dashArray])
-
-  // Handle click and hover events
-  useEffect(() => {
-    if (!isLoaded || !map || !interactive) return
-
-    const handleClick = () => {
-      onClick?.()
-    }
-    const handleMouseEnter = () => {
-      map.getCanvas().style.cursor = 'pointer'
-      onMouseEnter?.()
-    }
-    const handleMouseLeave = () => {
-      map.getCanvas().style.cursor = ''
-      onMouseLeave?.()
-    }
-
-    map.on('click', layerId, handleClick)
-    map.on('mouseenter', layerId, handleMouseEnter)
-    map.on('mouseleave', layerId, handleMouseLeave)
-
-    return () => {
-      map.off('click', layerId, handleClick)
-      map.off('mouseenter', layerId, handleMouseEnter)
-      map.off('mouseleave', layerId, handleMouseLeave)
-    }
-  }, [isLoaded, map, layerId, onClick, onMouseEnter, onMouseLeave, interactive])
-
-  return null
-}
-
-type MapClusterLayerProps<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonProperties> = {
-  /** GeoJSON FeatureCollection data or URL to fetch GeoJSON from */
-  data: string | FeatureCollection<GeoJSON.Point, P>
-  /** Maximum zoom level to cluster points on (default: 14) */
-  clusterMaxZoom?: number
-  /** Radius of each cluster when clustering points in pixels (default: 50) */
-  clusterRadius?: number
-  /** Colors for cluster circles: [small, medium, large] based on point count (default: ["#51bbd6", "#f1f075", "#f28cb1"]) */
-  clusterColors?: [string, string, string]
-  /** Point count thresholds for color/size steps: [medium, large] (default: [100, 750]) */
-  clusterThresholds?: [number, number]
-  /** Color for unclustered individual points (default: "#3b82f6") */
-  pointColor?: string
-  /** Callback when an unclustered point is clicked */
-  onPointClick?: (feature: GeoJSON.Feature<GeoJSON.Point, P>, coordinates: [number, number]) => void
-  /** Callback when a cluster is clicked. If not provided, zooms into the cluster */
-  onClusterClick?: (clusterId: number, coordinates: [number, number], pointCount: number) => void
-}
-
-function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonProperties>({
-  data,
-  clusterMaxZoom = 14,
-  clusterRadius = 50,
-  clusterColors = ['#51bbd6', '#f1f075', '#f28cb1'],
-  clusterThresholds = [100, 750],
-  pointColor = '#3b82f6',
-  onPointClick,
-  onClusterClick,
-}: MapClusterLayerProps<P>) {
-  const { map, isLoaded } = useMap()
-  const id = useId()
-  const sourceId = `cluster-source-${id}`
-  const clusterLayerId = `clusters-${id}`
-  const clusterCountLayerId = `cluster-count-${id}`
-  const unclusteredLayerId = `unclustered-point-${id}`
-
-  const stylePropsRef = useRef({
-    clusterColors,
-    clusterThresholds,
-    pointColor,
-  })
-
-  // Add source and layers on mount
-  useEffect(() => {
-    if (!isLoaded || !map) return
-
-    // Add clustered GeoJSON source
-    map.addSource(sourceId, {
-      type: 'geojson',
-      data,
-      cluster: true,
-      clusterMaxZoom,
-      clusterRadius,
-    })
-
-    // Add cluster circles layer
-    map.addLayer({
-      id: clusterLayerId,
-      type: 'circle',
-      source: sourceId,
-      filter: ['has', 'point_count'],
-      paint: {
-        'circle-color': [
-          'step',
-          ['get', 'point_count'],
-          clusterColors[0],
-          clusterThresholds[0],
-          clusterColors[1],
-          clusterThresholds[1],
-          clusterColors[2],
-        ],
-        'circle-radius': [
-          'step',
-          ['get', 'point_count'],
-          20,
-          clusterThresholds[0],
-          30,
-          clusterThresholds[1],
-          40,
-        ],
-      },
-    })
-
-    // Add cluster count text layer
-    map.addLayer({
-      id: clusterCountLayerId,
-      type: 'symbol',
-      source: sourceId,
-      filter: ['has', 'point_count'],
-      layout: {
-        'text-field': '{point_count_abbreviated}',
-        'text-size': 12,
-      },
-      paint: {
-        'text-color': '#fff',
-      },
-    })
-
-    // Add unclustered point layer
-    map.addLayer({
-      id: unclusteredLayerId,
-      type: 'circle',
-      source: sourceId,
-      filter: ['!', ['has', 'point_count']],
-      paint: {
-        'circle-color': pointColor,
-        'circle-radius': 6,
-      },
-    })
-
-    return () => {
-      try {
-        if (map.getLayer(clusterCountLayerId)) map.removeLayer(clusterCountLayerId)
-        if (map.getLayer(unclusteredLayerId)) map.removeLayer(unclusteredLayerId)
-        if (map.getLayer(clusterLayerId)) map.removeLayer(clusterLayerId)
-        if (map.getSource(sourceId)) map.removeSource(sourceId)
-      } catch {
-        // ignore
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, map, sourceId])
-
-  // Update source data when data prop changes (only for non-URL data)
-  useEffect(() => {
-    if (!isLoaded || !map || typeof data === 'string') return
-
-    const source = map.getSource(sourceId) as MapLibreGL.GeoJSONSource
-    if (source) {
-      source.setData(data)
-    }
-  }, [isLoaded, map, data, sourceId])
-
-  // Update layer styles when props change
-  useEffect(() => {
-    if (!isLoaded || !map) return
-
-    const prev = stylePropsRef.current
-    const colorsChanged =
-      prev.clusterColors !== clusterColors || prev.clusterThresholds !== clusterThresholds
-
-    // Update cluster layer colors and sizes
-    if (map.getLayer(clusterLayerId) && colorsChanged) {
-      map.setPaintProperty(clusterLayerId, 'circle-color', [
-        'step',
-        ['get', 'point_count'],
-        clusterColors[0],
-        clusterThresholds[0],
-        clusterColors[1],
-        clusterThresholds[1],
-        clusterColors[2],
-      ])
-      map.setPaintProperty(clusterLayerId, 'circle-radius', [
-        'step',
-        ['get', 'point_count'],
-        20,
-        clusterThresholds[0],
-        30,
-        clusterThresholds[1],
-        40,
-      ])
-    }
-
-    // Update unclustered point layer color
-    if (map.getLayer(unclusteredLayerId) && prev.pointColor !== pointColor) {
-      map.setPaintProperty(unclusteredLayerId, 'circle-color', pointColor)
-    }
-
-    stylePropsRef.current = {
-      clusterColors,
-      clusterThresholds,
-      pointColor,
-    }
-  }, [
-    isLoaded,
-    map,
-    clusterLayerId,
-    unclusteredLayerId,
-    clusterColors,
-    clusterThresholds,
-    pointColor,
-  ])
-
-  // Handle click events
-  useEffect(() => {
-    if (!isLoaded || !map) return
-
-    // Cluster click handler - zoom into cluster
-    const handleClusterClick = async (
-      e: MapLibreGL.MapMouseEvent & {
-        features?: Array<MapLibreGL.MapGeoJSONFeature>
-      },
-    ) => {
-      const features = map.queryRenderedFeatures(e.point, {
-        layers: [clusterLayerId],
-      })
-      if (!features.length) return
-
-      const feature = features[0]
-      const clusterId = feature.properties?.cluster_id as number
-      const pointCount = feature.properties?.point_count as number
-      const coordinates = (feature.geometry as GeoJSON.Point).coordinates as [number, number]
-
-      if (onClusterClick) {
-        onClusterClick(clusterId, coordinates, pointCount)
-      } else {
-        // Default behavior: zoom to cluster expansion zoom
-        const source = map.getSource(sourceId) as MapLibreGL.GeoJSONSource
-        const zoom = await source.getClusterExpansionZoom(clusterId)
-        map.easeTo({
-          center: coordinates,
-          zoom,
-        })
-      }
-    }
-
-    // Unclustered point click handler
-    const handlePointClick = (
-      e: MapLibreGL.MapMouseEvent & {
-        features?: Array<MapLibreGL.MapGeoJSONFeature>
-      },
-    ) => {
-      if (!onPointClick || !e.features?.length) return
-
-      const feature = e.features[0]
-      const coordinates = (feature.geometry as GeoJSON.Point).coordinates.slice() as [
-        number,
-        number,
-      ]
-
-      // Handle world copies
-      while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
-        coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360
-      }
-
-      onPointClick(feature as unknown as GeoJSON.Feature<GeoJSON.Point, P>, coordinates)
-    }
-
-    // Cursor style handlers
-    const handleMouseEnterCluster = () => {
-      map.getCanvas().style.cursor = 'pointer'
-    }
-    const handleMouseLeaveCluster = () => {
-      map.getCanvas().style.cursor = ''
-    }
-    const handleMouseEnterPoint = () => {
-      if (onPointClick) {
-        map.getCanvas().style.cursor = 'pointer'
-      }
-    }
-    const handleMouseLeavePoint = () => {
-      map.getCanvas().style.cursor = ''
-    }
-
-    map.on('click', clusterLayerId, handleClusterClick)
-    map.on('click', unclusteredLayerId, handlePointClick)
-    map.on('mouseenter', clusterLayerId, handleMouseEnterCluster)
-    map.on('mouseleave', clusterLayerId, handleMouseLeaveCluster)
-    map.on('mouseenter', unclusteredLayerId, handleMouseEnterPoint)
-    map.on('mouseleave', unclusteredLayerId, handleMouseLeavePoint)
-
-    return () => {
-      map.off('click', clusterLayerId, handleClusterClick)
-      map.off('click', unclusteredLayerId, handlePointClick)
-      map.off('mouseenter', clusterLayerId, handleMouseEnterCluster)
-      map.off('mouseleave', clusterLayerId, handleMouseLeaveCluster)
-      map.off('mouseenter', unclusteredLayerId, handleMouseEnterPoint)
-      map.off('mouseleave', unclusteredLayerId, handleMouseLeavePoint)
-    }
-  }, [isLoaded, map, clusterLayerId, unclusteredLayerId, sourceId, onClusterClick, onPointClick])
+  }, [L, map, coordinates, color, width, opacity, dashes, interactive])
 
   return null
 }
 
 export {
   Map,
-  MapClusterLayer,
   MapControls,
   MapMarker,
   MapPopup,

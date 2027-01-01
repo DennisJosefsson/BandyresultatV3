@@ -30,7 +30,6 @@ const SeasonMap = ({ title, teams }: SeasonMapProps) => {
               key={sorted.map(({ team }) => team.teamId).join()}
               bounds={getBounds(teams.map(({ team }) => team))}
               fitBoundsOptions={fitOptions}
-              fadeDuration={0}
             >
               {teams.map(({ team, county }) => (
                 <TeamMarker key={team.teamId} team={team} countyName={county.name} />

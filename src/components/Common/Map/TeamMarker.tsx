@@ -28,7 +28,7 @@ export function TeamMarker({ team, countyName, isSelected = false, children }: T
   const { name, logo } = team.teamname
 
   return (
-    <MapMarker latitude={team.lat} longitude={team.long}>
+    <MapMarker latitude={team.lat} longitude={team.long} label={name}>
       <MarkerContent>
         <div
           className={cn(
