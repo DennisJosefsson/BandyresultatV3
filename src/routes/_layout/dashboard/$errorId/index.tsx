@@ -13,6 +13,7 @@ import {
   ArrowLeftIcon,
   CheckIcon,
   CopyIcon,
+  ExternalLinkIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useCopyToClipboard } from 'usehooks-ts'
@@ -104,7 +105,7 @@ function ErrorDetails({
               {error.backend ? 'Backend' : 'Frontend'}
             </Fact>
             <Fact title="Ursprung">
-              {error.origin?.trim() || 'Saknas'}
+              <Origin origin={error.origin?.trim()} />
             </Fact>
           </dl>
         </CardContent>
@@ -153,6 +154,30 @@ function ErrorDetails({
         </CardContent>
       </Card>
     </>
+  )
+}
+
+const ipAddress = zd.union([zd.ipv4(), zd.ipv6()])
+
+function Origin({ origin }: { origin: string | undefined }) {
+  if (!origin) return 'Saknas'
+  // The column also holds texts such as "Ingen IP".
+  if (!ipAddress.safeParse(origin).success) return origin
+
+  return (
+    <a
+      href={`https://ipinfo.io/${origin}`}
+      target="_blank"
+      rel="noreferrer"
+      title="Slå upp IP-adressen på ipinfo.io"
+      className="underline underline-offset-2"
+    >
+      {origin}
+      <ExternalLinkIcon
+        className="ml-1 inline size-3.5"
+        aria-hidden="true"
+      />
+    </a>
   )
 }
 
