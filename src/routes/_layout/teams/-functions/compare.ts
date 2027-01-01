@@ -183,7 +183,7 @@ export const getCompareTeams = createServerFn({
         const breadCrumb = `H2H: ${compareHomeTeam.team.name} - ${compareAwayTeam.team.name}`
 
         const message = `${teamStrings} har inga spelade matcher mot varandra i databasen.`
-        const url = `https://bandyresultat.se/teams/compare?women=${women}&teamArray=[$${compareHomeTeam.teamId},${compareAwayTeam.teamId}]`
+        const url = `https://bandyresultat.se/teams/compare?women=${women}&teamArray=[${compareHomeTeam.teamId},${compareAwayTeam.teamId}]`
 
         throw new CompareRequestError({
           message: message,
@@ -197,17 +197,18 @@ export const getCompareTeams = createServerFn({
       const categoryData =
         compareSortDivisionFunction(catTables)
 
-      const allData = await getAllGamesTables({
-        homeTeamId: compareHomeTeam.teamId,
-        awayTeamId: compareAwayTeam.teamId,
-      })
+      const [allData, statsData] = await Promise.all([
+        getAllGamesTables({
+          homeTeamId: compareHomeTeam.teamId,
+          awayTeamId: compareAwayTeam.teamId,
+        }),
+        getCompareStats([
+          compareHomeTeam.teamId,
+          compareAwayTeam.teamId,
+        ]),
+      ])
 
       const gameCount = allData.length
-
-      const statsData = await getCompareStats([
-        compareHomeTeam.teamId,
-        compareAwayTeam.teamId,
-      ])
 
       const statsObject = statsData.stats
         .map((s) => {

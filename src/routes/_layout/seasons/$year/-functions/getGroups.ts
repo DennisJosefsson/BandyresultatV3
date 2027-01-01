@@ -88,45 +88,46 @@ export const getGroups = createServerFn({ method: 'GET' })
           }
         }
 
-        const groups = await db
-          .select({
-            group: series.group,
-            name: series.serieName,
-            serieId: series.serieId,
-          })
-          .from(series)
-          .leftJoin(
-            seasons,
-            eq(seasons.seasonId, series.seasonId),
-          )
-          .where(
-            and(
-              eq(seasons.intYear, year),
-              eq(seasons.women, women),
-              inArray(series.category, [
-                'regular',
-                'qualification',
-              ]),
-              ne(series.group, 'mix'),
-            ),
-          )
-          .orderBy(asc(series.level), asc(series.group))
-
-        const cups = await db
-          .select({ ...getTableColumns(competitions) })
-          .from(competitions)
-          .leftJoin(
-            seasons,
-            eq(seasons.seasonId, competitions.seasonId),
-          )
-          .where(
-            and(
-              eq(seasons.intYear, year),
-              eq(seasons.women, women),
-              eq(competitions.isCup, true),
-            ),
-          )
-          .orderBy(asc(competitions.division))
+        const [groups, cups] = await Promise.all([
+          db
+            .select({
+              group: series.group,
+              name: series.serieName,
+              serieId: series.serieId,
+            })
+            .from(series)
+            .leftJoin(
+              seasons,
+              eq(seasons.seasonId, series.seasonId),
+            )
+            .where(
+              and(
+                eq(seasons.intYear, year),
+                eq(seasons.women, women),
+                inArray(series.category, [
+                  'regular',
+                  'qualification',
+                ]),
+                ne(series.group, 'mix'),
+              ),
+            )
+            .orderBy(asc(series.level), asc(series.group)),
+          db
+            .select({ ...getTableColumns(competitions) })
+            .from(competitions)
+            .leftJoin(
+              seasons,
+              eq(seasons.seasonId, competitions.seasonId),
+            )
+            .where(
+              and(
+                eq(seasons.intYear, year),
+                eq(seasons.women, women),
+                eq(competitions.isCup, true),
+              ),
+            )
+            .orderBy(asc(competitions.division)),
+        ])
 
         return {
           status: 200,

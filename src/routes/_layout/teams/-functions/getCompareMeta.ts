@@ -108,8 +108,8 @@ export const getCompareMeta = createServerFn({
 
       const breadCrumb = `H2H:  ${compareHomeTeam.teamname.name} - ${compareAwayTeam.teamname.name}`
       const title = `Bandyresultat - ${breadCrumb}`
-      const description = `Möten mellan $${compareHomeTeam.teamname.name} och ${compareAwayTeam.teamname.name}`
-      const url = `https://bandyresultat.se/teams/compare?women=${women}&teamArray=[$${compareHomeTeam.teamId},${compareAwayTeam.teamId}]`
+      const description = `Möten mellan ${compareHomeTeam.teamname.name} och ${compareAwayTeam.teamname.name}`
+      const url = `https://bandyresultat.se/teams/compare?women=${women}&teamArray=[${compareHomeTeam.teamId},${compareAwayTeam.teamId}]`
 
       return {
         breadCrumb,

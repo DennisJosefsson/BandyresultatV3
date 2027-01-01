@@ -32,6 +32,7 @@ export const Route = createFileRoute(
   beforeLoad: async ({
     params: { year },
     search: { women },
+    context: { queryClient },
   }) => {
     const seasonYear = seasonIdCheck.safeParse(year)
     if (seasonYear.error) {
@@ -46,8 +47,13 @@ export const Route = createFileRoute(
       })
     }
 
-    const season = await getSeason({
-      data: { women, year: year },
+    // This runs on every navigation within the season, also when only the
+    // search params change. A missing season is not kept, as it may be added.
+    const season = await queryClient.fetchQuery({
+      queryKey: ['season', { year, women }],
+      queryFn: async () =>
+        (await getSeason({ data: { women, year } })) ?? null,
+      staleTime: (query) => (query.state.data ? Infinity : 0),
     })
     if (!season) {
       throw notFound({
@@ -58,7 +64,6 @@ export const Route = createFileRoute(
     return {
       sidebarSection: 'year',
       seasonYear: seasonYear.data,
-      season,
     }
   },
   loaderDeps: ({ search: { women } }) => ({ women }),

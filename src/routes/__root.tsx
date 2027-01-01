@@ -115,15 +115,21 @@ export const Route =
       middlewares: [retainSearchParams(['women'])],
     },
     loader: async () => {
-      const favTeams = await getFavTeamsServerFn()
-      const sortGames = await getSortGamesServerFn()
-      const sortPlayoffGames =
-        await getSortPlayoffGamesServerFn()
-      const sortPlayedGames =
-        await getSortPlayedGamesServerFn()
-      const sortUnplayedGames =
-        await getSortUnplayedGamesServerFn()
-      const theme = await getThemeServerFn()
+      const [
+        favTeams,
+        sortGames,
+        sortPlayoffGames,
+        sortPlayedGames,
+        sortUnplayedGames,
+        theme,
+      ] = await Promise.all([
+        getFavTeamsServerFn(),
+        getSortGamesServerFn(),
+        getSortPlayoffGamesServerFn(),
+        getSortPlayedGamesServerFn(),
+        getSortUnplayedGamesServerFn(),
+        getThemeServerFn(),
+      ])
       return {
         favTeams,
         theme,

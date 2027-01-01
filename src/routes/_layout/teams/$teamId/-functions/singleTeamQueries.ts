@@ -11,7 +11,7 @@ import {
 } from '@/db/schema'
 import { zd } from '@/lib/utils/zod'
 import type { SQL } from 'drizzle-orm'
-import { asc, desc, eq } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import {
   getPreparedFirstDivisionSeasons,
   getPreparedFirstFirstDivisionSeason,
@@ -31,22 +31,6 @@ export const getTeam = (teamId: number) =>
       equal(teams.teamId, teamId),
     with: {
       teamname: { with: { logo: true } },
-      county: true,
-      municipality: true,
-      teamseasons: {
-        with: {
-          season: {
-            columns: {
-              year: true,
-              seasonId: true,
-            },
-          },
-        },
-        columns: {
-          qualification: true,
-        },
-        orderBy: desc(teamseasons.seasonId),
-      },
     },
   })
 

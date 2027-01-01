@@ -18,12 +18,10 @@ export const Route = createFileRoute(
 
   loaderDeps: ({ search: { women } }) => ({ women }),
   loader: async ({ deps, params }) => {
-    const gamesMeta = await getGamesMeta({
-      data: {
-        group: params.group,
-        year: params.year,
-        women: deps.women,
-      },
+    const gamesMeta = getGamesMeta({
+      group: params.group,
+      year: params.year,
+      women: deps.women,
     })
     const data = getGames({
       data: {
@@ -32,8 +30,6 @@ export const Route = createFileRoute(
         women: deps.women,
       },
     })
-    if (!data || !gamesMeta)
-      throw new Error('Missing games data')
 
     return { data, gamesMeta }
   },
@@ -43,7 +39,7 @@ export const Route = createFileRoute(
   ),
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData?.breadCrumb ?? 'Matcher',
+      match.loaderData?.gamesMeta.breadCrumb ?? 'Matcher',
   },
   head: ({ loaderData }) => ({
     meta: [

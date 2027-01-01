@@ -10,14 +10,10 @@ export const Route = createFileRoute(
 )({
   loaderDeps: ({ search: { women } }) => ({ women }),
   loader: async ({ deps }) => {
-    const streakMeta = await getStreakMeta({
-      data: { women: deps.women },
-    })
+    const streakMeta = getStreakMeta({ women: deps.women })
     const data = getStreakRecords({
       data: { women: deps.women },
     })
-    if (!data || !streakMeta)
-      throw new Error('Missing data')
 
     return { data, streakMeta }
   },

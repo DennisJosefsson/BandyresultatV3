@@ -21,25 +21,21 @@ export const Route = createFileRoute(
   },
   loaderDeps: ({ search: { women } }) => ({ women }),
   loader: async ({ params, deps }) => {
-    const maratonMeta = await getMaratonMeta({
-      data: {
-        women: deps.women,
-        table: params.maratonTable,
-      },
+    const maratonMeta = getMaratonMeta({
+      women: deps.women,
+      table: params.maratonTable,
     })
     const data = getMaratonTables({
       data: {
         women: deps.women,
       },
     })
-    if (!data || !maratonMeta)
-      throw new Error('Missing data')
 
     return { maratonMeta, data }
   },
   staticData: {
     breadcrumb: (match) => {
-      return match.loaderData?.breadCrumb ?? 'Maratontabell'
+      return match.loaderData?.maratonMeta.breadCrumb ?? 'Maratontabell'
     },
   },
   head: ({ loaderData }) => ({

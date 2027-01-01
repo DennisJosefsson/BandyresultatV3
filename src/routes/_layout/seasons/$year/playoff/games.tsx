@@ -17,13 +17,10 @@ export const Route = createFileRoute(
   },
   loaderDeps: ({ search: { women } }) => ({ women }),
   loader: async ({ deps, params }) => {
-    const gamesMeta = await getPlayoffGamesMeta({
-      data: { year: params.year, women: deps.women },
-    })
+    const gamesMeta = getPlayoffGamesMeta({ year: params.year, women: deps.women })
     const data = getPlayoffGames({
       data: { year: params.year, women: deps.women },
     })
-    if (!data || !gamesMeta) throw new Error('Missing data')
 
     return { data, gamesMeta }
   },

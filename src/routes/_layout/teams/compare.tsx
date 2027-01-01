@@ -16,9 +16,12 @@ export const Route = createFileRoute(
 )({
   loaderDeps: ({ search: searchDeps }) => searchDeps,
   loader: async ({ deps }) => {
-    const compareMeta = await getCompareMeta({ data: deps })
     const data = getCompareTeams({ data: deps })
-    if (!data || !compareMeta)
+    // The page handles this error. Without a handler here, it would be
+    // unhandled if it came before the metadata.
+    data.catch(() => {})
+    const compareMeta = await getCompareMeta({ data: deps })
+    if (!compareMeta)
       throw new Error('Missing data')
 
     return { data, compareMeta }
@@ -32,7 +35,7 @@ export const Route = createFileRoute(
 
   staticData: {
     breadcrumb: (match) =>
-      match.loaderData?.breadCrumb ?? 'H2H',
+      match.loaderData?.compareMeta.breadCrumb ?? 'H2H',
   },
   head: ({ loaderData }) => ({
     meta: [

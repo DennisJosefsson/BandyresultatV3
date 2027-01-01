@@ -6,7 +6,7 @@ import { errorMiddleware } from '@/lib/middlewares/errors/errorMiddleware'
 import type { Game } from '@/lib/types/game'
 import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
-import { and, asc, eq, getTableColumns } from 'drizzle-orm'
+import { and, eq, getTableColumns } from 'drizzle-orm'
 import { cupGames } from './cupQueries'
 
 type CupGame = Omit<Game, 'season'> & {
@@ -86,7 +86,7 @@ export const getCupGames = createServerFn({ method: 'GET' })
         }
 
         const competitionSeries = await db
-          .select({ ...getTableColumns(series) })
+          .select({ serieId: series.serieId })
           .from(series)
           .where(
             eq(
@@ -94,27 +94,25 @@ export const getCupGames = createServerFn({ method: 'GET' })
               competition.competitionId,
             ),
           )
-          .orderBy(asc(series.level))
-          .then((res) => {
-            if (res.length === 0) return undefined
-            else return res
-          })
+          .limit(1)
 
-        if (!competitionSeries) {
+        if (competitionSeries.length === 0) {
           throw new Error404({
             message: 'Turneringen har inga serier än.',
           })
         }
 
-        const playedGames = await cupGames({
-          competitionId: competition.competitionId,
-          played: true,
-        })
-
-        const unplayedGames = await cupGames({
-          competitionId: competition.competitionId,
-          played: false,
-        })
+        const [playedGames, unplayedGames] =
+          await Promise.all([
+            cupGames({
+              competitionId: competition.competitionId,
+              played: true,
+            }),
+            cupGames({
+              competitionId: competition.competitionId,
+              played: false,
+            }),
+          ])
 
         const playedLength = playedGames.length
         const unplayedLength = unplayedGames.length

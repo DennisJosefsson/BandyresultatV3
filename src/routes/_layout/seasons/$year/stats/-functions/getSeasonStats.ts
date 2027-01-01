@@ -36,6 +36,12 @@ export const getSeasonStats = createServerFn({
           )
           .then((res) => res[0])
 
+        if (!seasonStats) {
+          throw new Error404({
+            message: 'Ingen statistik för säsongen.',
+          })
+        }
+
         const everyNull = Object.values(
           seasonStats.allStats,
         ).every((val) => val === null)

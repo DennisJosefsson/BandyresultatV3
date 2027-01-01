@@ -40,18 +40,6 @@ export type TeamBaseWithTeamGameId = TeamName & {
 }
 
 export type SingleTeam = Team & {
-  county: typeof county.$inferSelect
-} & {
-  municipality: typeof municipality.$inferSelect | null
-} & {
-  teamseasons: Array<{
-    qualification: boolean | null
-    season: {
-      seasonId: number
-      year: string
-    }
-  }>
-} & {
   teamname: TeamName & {
     logo: typeof teamlogos.$inferSelect | null
   }

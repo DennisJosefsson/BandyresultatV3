@@ -13,7 +13,6 @@ import { zd } from '@/lib/utils/zod'
 import { createServerFn } from '@tanstack/react-start'
 import {
   and,
-  asc,
   eq,
   getTableColumns,
   inArray,
@@ -79,36 +78,13 @@ export const getCupPlayoffTables = createServerFn({
         }
 
         const competitionSeries = await db
-          .select({ ...getTableColumns(series) })
+          .select({ serieId: series.serieId })
           .from(series)
           .where(
             and(
-              inArray(
+              eq(
                 series.competitionId,
-                db
-                  .select({
-                    competitionId:
-                      competitions.competitionId,
-                  })
-                  .from(competitions)
-                  .leftJoin(
-                    seasons,
-                    eq(
-                      seasons.seasonId,
-                      competitions.seasonId,
-                    ),
-                  )
-                  .where(
-                    and(
-                      eq(seasons.intYear, year),
-                      eq(seasons.women, women),
-                      eq(
-                        competitions.competitionName,
-                        competitionName,
-                      ),
-                      eq(competitions.isCup, true),
-                    ),
-                  ),
+                competition.competitionId,
               ),
               inArray(series.category, [
                 'cup-playoffseries',
@@ -120,13 +96,9 @@ export const getCupPlayoffTables = createServerFn({
               ]),
             ),
           )
-          .orderBy(asc(series.level), asc(series.group))
-          .then((res) => {
-            if (res.length === 0) return undefined
-            else return res
-          })
+          .limit(1)
 
-        if (!competitionSeries) {
+        if (competitionSeries.length === 0) {
           throw new Error404({
             message: 'Turneringen har inga serier än.',
           })

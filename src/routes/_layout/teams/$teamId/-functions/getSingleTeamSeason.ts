@@ -120,8 +120,8 @@ export const getSingleTeamSeason = createServerFn({
           }
         }
 
-        const teamSeason = db
-          .select()
+        const teamSeason = await db
+          .select({ teamId: teamseasons.teamId })
           .from(teamseasons)
           .where(
             and(
@@ -129,8 +129,20 @@ export const getSingleTeamSeason = createServerFn({
               eq(teamseasons.seasonId, season.seasonId),
             ),
           )
+          .limit(1)
 
-        if (!teamSeason) {
+        const seasonResultV3 =
+          await preparedSeasonResultArrayV3.execute({
+            teamId,
+            intYear: seasonId,
+            women: team.women,
+          })
+
+        // A few teams have a table for the season but no teamseason.
+        if (
+          teamSeason.length === 0 &&
+          seasonResultV3.length === 0
+        ) {
           return {
             status: 404,
             breadCrumb,
@@ -142,13 +154,6 @@ export const getSingleTeamSeason = createServerFn({
             message: `${team.teamname.casualName} har inte säsongen ${season.year} i databasen än.`,
           }
         }
-
-        const seasonResultV3 =
-          await preparedSeasonResultArrayV3.execute({
-            teamId,
-            intYear: seasonId,
-            women: team.women,
-          })
 
         const seasonObjects = await getSeasons({
           teamId,

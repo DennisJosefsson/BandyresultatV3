@@ -109,22 +109,14 @@ export const getDevData = createServerFn({ method: 'GET' })
         const hasGames = await db
           .select({ sel: sql`1` })
           .from(games)
-          .leftJoin(
-            series,
-            eq(series.serieId, games.serieId),
-          )
           .where(
             and(
-              eq(series.serieId, serie.serieId),
+              eq(games.serieId, serie.serieId),
               eq(games.played, true),
             ),
           )
-          .then((res) => {
-            if (res.length === 0) {
-              return false
-            }
-            return true
-          })
+          .limit(1)
+          .then((res) => res.length > 0)
 
         if (!hasGames) {
           return {

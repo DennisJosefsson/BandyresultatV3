@@ -58,7 +58,7 @@ export const Route = createFileRoute(
         },
         {
           property: 'og:url',
-          content: `https://bandyresultat.se/seasons/${match.params.year}}/cup/${match.params.competitionName}/games?women=${women}`,
+          content: `https://bandyresultat.se/seasons/${match.params.year}/cup/${match.params.competitionName}/games?women=${women}`,
         },
         {
           property: 'og:image',
