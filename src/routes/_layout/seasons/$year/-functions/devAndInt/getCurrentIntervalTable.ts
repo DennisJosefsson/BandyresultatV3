@@ -14,7 +14,7 @@ export const getCurrentIntervalTable = ({ range, tables }: FunctionProps) => {
   const start = range[0]
   const end = range[1]
 
-  if (end > tables.length) return
+  if (end >= tables.length) return
 
   const startDate = tables[start].date
   const endDate = tables[end].date
