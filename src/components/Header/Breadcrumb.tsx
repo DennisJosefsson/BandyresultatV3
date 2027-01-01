@@ -24,14 +24,39 @@ import {
   DropdownMenuTrigger,
 } from '../base/ui/dropdown-menu'
 
-export type BreadcrumbValue =
+/** The short label is shown on small screens, where a long one is cut off. */
+export type BreadcrumbLabel = {
+  label: string
+  shortLabel: string
+}
+
+type BreadcrumbItems =
   | string
+  | BreadcrumbLabel
   | Array<string>
-  | ((match: AnyRouteMatch) => string | Array<string>)
+
+export type BreadcrumbValue =
+  | BreadcrumbItems
+  | ((match: AnyRouteMatch) => BreadcrumbItems)
 
 type ResolvedBreadcrumbItem = {
   path: string
   label: string
+  shortLabel?: string
+}
+
+function CurrentLabel({
+  label,
+  shortLabel,
+}: Partial<ResolvedBreadcrumbItem>) {
+  if (shortLabel === undefined) return label
+
+  return (
+    <>
+      <span className="sm:hidden">{shortLabel}</span>
+      <span className="hidden sm:inline">{label}</span>
+    </>
+  )
 }
 
 export function RouterBreadcrumb() {
@@ -58,7 +83,7 @@ export function RouterBreadcrumb() {
         : [breadcrumbValue]
 
       return items.map((item) => ({
-        label: item,
+        ...(typeof item === 'string' ? { label: item } : item),
         path: match.pathname,
       }))
     })
@@ -150,7 +175,7 @@ export function RouterBreadcrumb() {
           <BreadcrumbItem>
             <BreadcrumbPage className="max-w-15 xxs:max-w-24 sm:max-w-none truncate sm:tracking-wider">
               <span className="text-xs font-semibold sm:tracking-wider md:text-sm truncate">
-                {last?.label}
+                <CurrentLabel {...last} />
               </span>
             </BreadcrumbPage>
           </BreadcrumbItem>
@@ -171,7 +196,7 @@ export function RouterBreadcrumb() {
                 {isLast ? (
                   <BreadcrumbPage className="max-w-15 xxs:max-w-24 sm:max-w-none truncate sm:tracking-wider">
                     <span className="text-xs font-semibold sm:tracking-wider md:text-sm truncate">
-                      {crumb.label}
+                      <CurrentLabel {...crumb} />
                     </span>
                   </BreadcrumbPage>
                 ) : (
