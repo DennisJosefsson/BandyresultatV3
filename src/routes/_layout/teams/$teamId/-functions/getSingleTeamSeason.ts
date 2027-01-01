@@ -163,7 +163,7 @@ export const getSingleTeamSeason = createServerFn({
         breadCrumb = season.year
         title = `Bandyresultat - ${team.teamname.name} - ${season.year}`
         description = `Information om ${team.teamname.name} ${season.year}`
-        url = `https://bandyresultat.se/teams/${team.teamId}/${seasonYear}?women=${team.women}`
+        url = `https://bandyresultat.se/teams/${team.teamId}/seasons/${seasonId}?women=${team.women}`
 
         return {
           status: 200,

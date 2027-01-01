@@ -39,7 +39,13 @@ test('finds the season of a team that has it', async () => {
   const [teamId] = await createTeams(['A'])
   await db.insert(teamseasons).values({ teamId, seasonId, women: false })
 
-  expect(await getSeason(teamId)).toMatchObject({ status: 200, seasonYear: '2023/2024' })
+  expect(await getSeason(teamId)).toMatchObject({
+    status: 200,
+    seasonYear: '2023/2024',
+    meta: {
+      url: `https://bandyresultat.se/teams/${teamId}/seasons/2024?women=false`,
+    },
+  })
 })
 
 test('shows a static table also when the team lacks the season', async () => {
