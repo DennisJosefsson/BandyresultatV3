@@ -1,5 +1,6 @@
 import { SignIn } from '@clerk/react'
 import { createFileRoute } from '@tanstack/react-router'
+import { useSwedishTexts } from '@/integrations/clerk/swedishTexts'
 
 export const Route = createFileRoute('/_layout/login/')({
   staticData: { breadcrumb: 'Inloggning' },
@@ -7,9 +8,11 @@ export const Route = createFileRoute('/_layout/login/')({
 })
 
 function RouteComponent() {
+  const hasTexts = useSwedishTexts()
+
   return (
     <div className="mt-8 flex justify-center sm:mt-16">
-      <SignIn oauthFlow="popup" />
+      {hasTexts && <SignIn oauthFlow="popup" />}
     </div>
   )
 }

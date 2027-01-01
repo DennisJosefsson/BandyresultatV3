@@ -5,9 +5,16 @@ import {
   SidebarMenuItem,
 } from '@/components/base/ui/sidebar'
 import ModeToggle from '@/components/Header/ModeToggle'
+import { useSwedishTexts } from '@/integrations/clerk/swedishTexts'
 import { Show, UserButton } from '@clerk/react'
 import { Link, useSearch } from '@tanstack/react-router'
 import { User } from 'lucide-react'
+
+/** Only rendered for users who are logged in. */
+function AccountButton() {
+  useSwedishTexts()
+  return <UserButton />
+}
 
 const FooterForSidebar = () => {
   const women = useSearch({
@@ -29,7 +36,7 @@ const FooterForSidebar = () => {
                   to="/logout"
                   search={{ women }}
                 >
-                  <UserButton />
+                  <AccountButton />
 
                   <span className="md:text-sm">
                     Logga ut
