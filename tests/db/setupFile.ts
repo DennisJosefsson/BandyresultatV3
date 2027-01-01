@@ -17,11 +17,6 @@ vi.mock('@clerk/tanstack-react-start/server', async (importOriginal) => {
   return {
     ...(await importOriginal<typeof ClerkServer>()),
     auth: () => Promise.resolve(getSession()),
-    clerkClient: () => ({
-      users: {
-        getUser: (id: string) => Promise.resolve({ id }),
-      },
-    }),
   }
 })
 
