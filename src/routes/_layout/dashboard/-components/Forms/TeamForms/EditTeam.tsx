@@ -477,8 +477,7 @@ const EditTeam = () => {
               <div className="h-100 w-full sm:h-140">
                 <Map
                   center={[15, 62]}
-                  zoom={4}
-                  fadeDuration={0}
+                  zoom={5}
                 >
                   <MapMarker
                     latitude={initLat}

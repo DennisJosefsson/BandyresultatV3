@@ -1,0 +1,49 @@
+/* In the base layer, so that the Tailwind classes of what is shown on the map win. */
+@import 'leaflet/dist/leaflet.css' layer(base);
+
+@layer base {
+  .leaflet-container {
+    background: transparent;
+    font: inherit;
+  }
+  .leaflet-container a {
+    color: inherit;
+  }
+  .leaflet-container .leaflet-control-attribution {
+    background: color-mix(in oklab, var(--background) 80%, transparent);
+    color: var(--muted-foreground);
+    font-size: 0.625rem;
+  }
+
+  /* The box around the content is drawn by the components in map.tsx. */
+  .leaflet-popup {
+    margin-bottom: 0;
+  }
+  .leaflet-popup-content-wrapper,
+  .leaflet-tooltip {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    box-shadow: none;
+  }
+  .leaflet-popup-content {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .leaflet-popup-content p {
+    margin: 0;
+  }
+  .leaflet-popup-tip-container,
+  .leaflet-tooltip::before {
+    display: none;
+  }
+  .leaflet-tooltip-top,
+  .leaflet-tooltip-bottom,
+  .leaflet-tooltip-left,
+  .leaflet-tooltip-right {
+    margin: 0;
+  }
+}

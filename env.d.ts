@@ -8,6 +8,7 @@ interface ImportMetaEnv {
   readonly VITE_SITE_DEV_URL: string
   readonly VITE_SITE_PROD_URL: string
   readonly VITE_IMG_CDN: string
+  readonly VITE_CARTO_KEY?: string
   //   readonly VITE_API_URL: string
   //   readonly VITE_AUTH0_DOMAIN: string
   //   readonly VITE_AUTH0_CLIENT_ID: string

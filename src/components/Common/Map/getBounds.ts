@@ -17,4 +17,4 @@ export const getBounds = (teams: Array<Position>): [[number, number], [number, n
 }
 
 /** Keeps the markers off the edges, and some of the surroundings in view. */
-export const fitOptions = { padding: 36, maxZoom: 9 }
+export const fitOptions = { padding: 36, maxZoom: 10 }

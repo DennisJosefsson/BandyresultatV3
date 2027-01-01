@@ -42,7 +42,6 @@ const Map = () => {
                 ref={mapRef}
                 bounds={getBounds(teamsIn([]))}
                 fitBoundsOptions={fitOptions}
-                fadeDuration={0}
               >
                 {teamsIn(available).map((team) => (
                   <TeamMarker

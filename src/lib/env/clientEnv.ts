@@ -8,5 +8,7 @@ export const clientEnv = createEnv({
     VITE_SITE_DEV_HOST: zd.string().min(1),
     VITE_SITE_PROD_URL: zd.string().min(1),
     VITE_IMG_CDN: zd.string().min(1),
+    // Without it, the maps work but say that a key is required.
+    VITE_CARTO_KEY: zd.string().min(1).optional(),
   },
 })
