@@ -117,7 +117,7 @@ export const getCompareMeta = createServerFn({
         label: names,
         shortLabel: `${compareHomeTeam.teamname.shortName} - ${compareAwayTeam.teamname.shortName}`,
       }
-      const title = `Bandyresultat - H2H: ${names}`
+      const title = `Bandyresultat - Inbördes möten: ${names}`
       const description = `Möten mellan ${compareHomeTeam.teamname.name} och ${compareAwayTeam.teamname.name}`
       const url = `https://bandyresultat.se/teams/compare?women=${women}&teamArray=[${compareHomeTeam.teamId},${compareAwayTeam.teamId}]`
 
@@ -128,7 +128,7 @@ export const getCompareMeta = createServerFn({
       }
     } catch (error) {
       if (error instanceof ZodError) {
-        const title = `Bandyresultat - H2H`
+        const title = `Bandyresultat - Inbördes möten`
         const description = ``
         const url = `https://bandyresultat.se/teams?women=${data.women}`
         const errorString = error.issues
@@ -141,7 +141,7 @@ export const getCompareMeta = createServerFn({
           status: 400,
         }
       } else if (error instanceof CompareRequestError) {
-        const title = `Bandyresultat - ${error.breadCrumb ?? 'H2H'}`
+        const title = `Bandyresultat - ${error.breadCrumb ?? 'Inbördes möten'}`
         const description = error.message
         const url =
           error.url ??

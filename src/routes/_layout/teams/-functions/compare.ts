@@ -180,7 +180,7 @@ export const getCompareTeams = createServerFn({
 
       if (catTables.length === 0) {
         const teamStrings = `${compareHomeTeam.team.name} och ${compareAwayTeam.team.name}`
-        const breadCrumb = `H2H: ${compareHomeTeam.team.name} - ${compareAwayTeam.team.name}`
+        const breadCrumb = `Inbördes möten: ${compareHomeTeam.team.name} - ${compareAwayTeam.team.name}`
 
         const message = `${teamStrings} har inga spelade matcher mot varandra i databasen.`
         const url = `https://bandyresultat.se/teams/compare?women=${women}&teamArray=[${compareHomeTeam.teamId},${compareAwayTeam.teamId}]`

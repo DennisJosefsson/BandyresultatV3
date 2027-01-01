@@ -14,6 +14,7 @@ test('names both teams in the breadcrumb, with short names for small screens', a
   expect(await getMeta(teamArray)).toMatchObject({
     status: 200,
     breadCrumb: { label: 'Spillersboda - Wattholma', shortLabel: 'Spille - Wattho' },
+    meta: { title: 'Bandyresultat - Inbördes möten: Spillersboda - Wattholma' },
   })
 })
 

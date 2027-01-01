@@ -42,25 +42,25 @@ export const Route = createFileRoute(
       {
         title:
           loaderData?.compareMeta.meta.title ??
-          'Bandyresultat - H2H: Fel',
+          'Bandyresultat - Inbördes möten: Fel',
       },
       {
         name: 'description',
         content:
           loaderData?.compareMeta.meta.description ??
-          'Bandyresultat - H2H: Fel',
+          'Bandyresultat - Inbördes möten: Fel',
       },
       {
         property: 'og:description',
         content:
           loaderData?.compareMeta.meta.description ??
-          'Bandyresultat - H2H: Fel',
+          'Bandyresultat - Inbördes möten: Fel',
       },
       {
         property: 'og:title',
         content:
           loaderData?.compareMeta.meta.title ??
-          'Bandyresultat - H2H: Fel',
+          'Bandyresultat - Inbördes möten: Fel',
       },
       {
         property: 'og:type',
